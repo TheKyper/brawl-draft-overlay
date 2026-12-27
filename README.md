@@ -1,5 +1,19 @@
 # Brawl Draft Overlay
 
+V27 : panneau réduit (retour Tristan 28 déc. 2026 : « c'est par dessus
+brawlers, je ne pourrai plus pick, il faut que ça soit moins large,
+toujours reduisable et je ne veut pas le texte en haut qui dit draft
+ranked, ensuite en général c'est trop grand »). Panneau paysage
+30 % de large et 72 % de haut au lieu de 54/84, titre retiré, bandeau
+fin toujours visible avec bouton Réduire/Agrandir : réduit, il devient
+une fine bande avec le premier pick et libère la grille pour picker.
+Cartes, boutons et libellés resserrés, boutons scan côte à côte et
+masqués après lecture. Build et plan de jeu en cartes compactes juste
+sous le premier pick : gadget, star power, gears conseillés selon map,
+classe et ennemis (nouveau Loadouts.gearsAdvice), hypercharge, puis
+comment jouer la partie. Aperçu overlay-v27-apercu.jpg composé sur sa
+capture. Non testé sur son Redmi.
+
 V26 : version affichée corrigée (retour Tristan 28 déc. 2026 :
 « j'ouvre l'App et ça dit que c'est toujours la version V20 et qu'il
 y a une maj disponible »). Diagnostic : l'installation par-dessus
