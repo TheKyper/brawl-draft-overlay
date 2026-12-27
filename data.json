@@ -1,6 +1,6 @@
 {
- "dataVersion": 20270101,
- "label": "meta recalibrée essais deepdraft 28 déc. 2026",
+ "dataVersion": 20270102,
+ "label": "meta calibrée deepdraft top3 28 déc. 2026",
  "modes": [
   "Gem Grab",
   "Brawl Ball",
@@ -1789,14 +1789,26 @@
   ]
  },
  "weights": {
-  "meta": 0.45,
-  "modeTopBase": 26,
-  "modeTopStep": 1.8,
-  "counterSpecific": 15,
-  "counteredSpecific": 10,
+  "meta": 1.5,
+  "modeTopBase": 60,
+  "modeTopStep": 3.6,
+  "counterSpecific": 6,
+  "counteredSpecific": 6,
   "banModeTopBase": 24,
   "banCounterPlan": 16,
   "banLastPick": 13,
-  "banPick23": 11
+  "banPick23": 11,
+  "mapTopBase": 60,
+  "mapTopStep": 3.4,
+  "lookahead": 0,
+  "classAdj": [
+   0,
+   -28,
+   3,
+   -3,
+   6,
+   -18,
+   -18
+  ]
  }
 }
