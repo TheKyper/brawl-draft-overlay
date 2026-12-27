@@ -1,6 +1,6 @@
 {
- "dataVersion": 20261227,
- "label": "meta fin décembre 2026",
+ "dataVersion": 20261228,
+ "label": "meta fin décembre 2026, noms corrigés",
  "modes": [
   "Gem Grab",
   "Brawl Ball",
@@ -351,7 +351,7 @@
    "traits": 49152
   },
   {
-   "name": "Seryus",
+   "name": "Sirius",
    "cls": 0,
    "meta": 88,
    "traits": 20480
@@ -591,7 +591,7 @@
    "traits": 264704
   },
   {
-   "name": "Barry",
+   "name": "Wendy",
    "cls": 6,
    "meta": 86,
    "traits": 25088
@@ -714,7 +714,7 @@
   "Colette",
   "Brock",
   "Rico",
-  "Barry"
+  "Wendy"
  ],
  "counters": {
   "Lou": [
