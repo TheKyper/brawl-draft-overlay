@@ -1,5 +1,51 @@
 # Brawl Draft Overlay
 
+V16 : mode accessibilité optionnel (Tristan a dit oui le 27 décembre 2026,
+après « Quand je veux scanner mes brawlers ça demande l'autorisation de
+regarder l'écran a chaque fois, comment je l'autorise une fois pour
+toute »). Android redemande le consentement MediaProjection à chaque
+session, impossible à autoriser une fois pour toutes en capture
+classique. Nouveau service d'accessibilité (`A11yService`, config
+`res/xml/accessibility_service_config.xml`, `canTakeScreenshot=true`,
+`canRetrieveWindowContent=false`) : une fois activé dans les réglages
+Android, « Lire l'écran », le scan de collection et le scan de détail
+prennent leur capture via `takeScreenshot()` (Android 11+) sans demande
+système, un réessai auto si Android limite le rythme (~1 capture/s).
+Capture uniquement sur tap de Tristan, OCR local inchangé, rien envoyé.
+Guide d'activation dans l'appli (section « Lecture sans redemander
+l'autorisation ») avec explication honnête de l'accès accordé et étapes
+Redmi, y compris « Autoriser les paramètres restreints » si l'activation
+est grisée (appli installée hors Play Store). Si le service n'est pas
+activé : capture classique MediaProjection en secours, comme avant.
+Non testé sur son Redmi : activation HyperOS et capture accessibilité
+à valider en vrai.
+
+V15 : combos de brawlers (Gray + Doug, Gene + Kit et 27 autres),
+matchups 1v1 par lane, ordre de pick, bans selon son pool, plan de jeu
+court, hypercharges décisives par mode ; quiz refaits en priorisant les
+joueurs de teams pro.
+
+V14 : lanes (retour Tristan 27 décembre 2026 : « la plupart du temps
+chaque map a trois lane, et souvent il faut un certain type de brawler
+au mid et d'autres en side, chercher sur yt »). Profils mid/sides pour
+les 24 maps ranked dans Data.LANES (picks nommés par lane + libellés),
+moteur : alliés assignés à leur lane naturelle, bonus au pick qui
+remplit la lane libre, pénalité si lane déjà prise, note de draft
+signalant mid ou sides manquants, plan de lanes affiché dans le
+panneau, suggestions teammates construites lane par lane. Sources :
+guides lane par map Draft Lookout 20-27 déc. 2026
+(draftlookout.com/maps/...), théorie 3 lanes AlexaPlaysGames
+« How to Draft » (YouTube : mid = control/sniper/support, sides =
+aggro et anti-aggro), BobbyBS. Validation tests : 24/24 maps,
+Undermine side pris -> mid Janet/Mr. P/Bo, Sneaky mid pris -> El Primo,
+Shooting Star mid pris -> Mr. P. Correction vérification de maj
+(retour Tristan : « Dans l'appli v11 ça me dit que c'est a jour alors
+que la v13 est sortie ») : cause, un échec de vérification du manifest
+s'affichait « À jour » et les données étaient vérifiées avant le
+manifest avec retries longs. Corrigé : manifest en premier, en-têtes
+no-cache, version distante affichée, échec = « non vérifiée » avec
+bouton Revérifier, jamais « à jour » sans manifest lu.
+
 V13 : scan de l'écran de détail d'un brawler (retour Tristan : « l'écran du jeu des brawlers affiche bien si j'ai les gadjet star power et hyper mais on ne peut pas voir lesquels »). Bouton « Scanner ce brawler » dans le panneau : sur l'écran de détail, lit le nom et la possession gadget/star/hyper affichée en texte, retient sans dégrader, retour visible du texte lu. Quels objets précisément : correction manuelle par appui long dans l'appli, retenue aussi, pas besoin de tout refaire.
 
 V12 : tout appliquer (retours Tristan 27 décembre 2026 : « Ajoute les
@@ -286,3 +332,20 @@ les procédures ci-dessus, sans réinstallation manuelle pour Tristan.
 Note connecteur : un push groupé de ~6,6 Mo échoue en HTTP 413
 (« request body too large ») ; publier en lots de ~2,8 Mo maximum
 (4 morceaux base64 par push passent).
+
+## v15 (27 décembre 2026) : combos et entraînement pro
+
+Demande de Tristan : combos en priorité (Gray + Doug, Gene + Kit), matchups
+1v1 par lane, ordre de pick et risque de counter, synergies, bans selon son
+pool de maxés, plan de jeu court, hypercharges décisives par mode. Quiz
+refaits en priorisant les créateurs légitimes en draft, puis précision :
+« Priorise les jours qui sont dans des team pro et qui sont pro ingame » et
+« Ne fais pas que en fonction de drage bobby et spenLC [...] Il y aurait
+aussi sans et plein d'autres qui sont pro ». Critère d'entraînement retenu :
+joueurs en team pro et pro en jeu (Drage, BobbyBS, SpenLC, Sans, Tensai,
+Symantec, iKaoss, Guesti et autres pros/coachs reconnus), quiz anciens
+pondérés par la meta actuelle, pas de correction de logique sur un quiz
+dépassé sans le signaler. Aucun quiz public de Drage, Sans ou des pros
+ci-dessus trouvé le 27 décembre 2026 : seuls les ban quiz BobbyBS Part 2 et
+la cheat sheet SpenLC saison 57 ont servi de tests, plus les quiz AshBS
+déjà présents à titre secondaire.
