@@ -1,5 +1,32 @@
 # Brawl Draft Overlay
 
+V26 : version affichée corrigée (retour Tristan 28 déc. 2026 :
+« j'ouvre l'App et ça dit que c'est toujours la version V20 et qu'il
+y a une maj disponible »). Diagnostic : l'installation par-dessus
+remplaçait bien l'appli (même package fr.tristan.brawldraft, même
+signature, versionCode APK 21 à 25 croissants, vérifiés par aapt2 et
+apksigner), mais Updater gardait des constantes APP_VERSION_CODE=20 /
+APP_VERSION_NAME="20.0" figées depuis la v20 : affichage et
+comparaison de mise à jour utilisaient toujours 20, donc maj
+éternellement « disponible ». Corrigé : version lue depuis le package
+installé via PackageManager, plus aucune constante à oublier. Données
+conservées, installation par-dessus comme d'habitude, sans désinstaller.
+
+V25 : overlay refait dans le style Brawl Stars (demande Tristan
+28 déc. 2026 : « Je veux un overlay propre et beau dans le style
+brawlstar qui épouse bien l'interface de draft ranked »). Panneau
+ancré bas-droite en paysage (54 % de large, 84 % de haut) au lieu du
+plein écran centré : picks alliés/ennemis à gauche, timer et bandeau
+mode/map en haut restent visibles, seule la partie basse de la grille
+est couverte, bandeau déplaçable au doigt. Style inspiré du jeu sans
+ses assets : bleu allié, rouge ennemi, jaune étoile, cyan des
+bandeaux, contours noirs épais, boutons chunky avec tranche sombre,
+titres gras condensés majuscules avec ombre. Recommandations en
+cartes : premier pick en grande carte dorée, alternatives bleues,
+bans rouges ; phase de ban = bans d'abord, draft commencée = ton
+pick d'abord. Bulle jaune ★ DRAFT. Maquette de rendu composée sur
+sa capture de draft Bounty Hideout. Non testé sur son Redmi.
+
 V24 : gears affichés (retours Tristan 28 déc. 2026 : « Il manque
 aussi les gear dans les infos de mes brawlers », « A moins que ce ne
 soit pas affiché »). Diagnostic : l'import par tag récupérait bien le
