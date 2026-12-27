@@ -1,0 +1,1220 @@
+{
+ "dataVersion": 20261227,
+ "label": "meta fin décembre 2026",
+ "modes": [
+  "Gem Grab",
+  "Brawl Ball",
+  "Heist",
+  "Hot Zone",
+  "Bounty",
+  "Knockout"
+ ],
+ "maps": [
+  [
+   "Double Swoosh",
+   "Gem Fort",
+   "Hard Rock Mine",
+   "Undermine"
+  ],
+  [
+   "Center Stage",
+   "Pinball Dreams",
+   "Sneaky Fields",
+   "Triple Dribble"
+  ],
+  [
+   "Bridge Too Far",
+   "Hot Potato",
+   "Kaboom Canyon",
+   "Safe Zone"
+  ],
+  [
+   "Dueling Beetles",
+   "Open Business",
+   "Parallel Plays",
+   "Ring of Fire"
+  ],
+  [
+   "Dry Season",
+   "Hideout",
+   "Layer Cake",
+   "Shooting Star"
+  ],
+  [
+   "Belle's Rock",
+   "Flaring Phoenix",
+   "New Horizons",
+   "Out in the Open"
+  ]
+ ],
+ "mapTypes": [
+  [
+   2,
+   1,
+   2,
+   2
+  ],
+  [
+   1,
+   2,
+   2,
+   1
+  ],
+  [
+   0,
+   2,
+   1,
+   0
+  ],
+  [
+   1,
+   1,
+   1,
+   2
+  ],
+  [
+   0,
+   1,
+   1,
+   0
+  ],
+  [
+   1,
+   1,
+   0,
+   0
+  ]
+ ],
+ "brawlers": [
+  {
+   "name": "Surge",
+   "cls": 2,
+   "meta": 94,
+   "traits": 331778
+  },
+  {
+   "name": "Lou",
+   "cls": 2,
+   "meta": 92,
+   "traits": 20738
+  },
+  {
+   "name": "Colette",
+   "cls": 2,
+   "meta": 92,
+   "traits": 274432
+  },
+  {
+   "name": "Otis",
+   "cls": 2,
+   "meta": 90,
+   "traits": 4354
+  },
+  {
+   "name": "Chester",
+   "cls": 2,
+   "meta": 90,
+   "traits": 4102
+  },
+  {
+   "name": "Crow",
+   "cls": 2,
+   "meta": 90,
+   "traits": 259
+  },
+  {
+   "name": "Colt",
+   "cls": 2,
+   "meta": 90,
+   "traits": 12417
+  },
+  {
+   "name": "Emz",
+   "cls": 2,
+   "meta": 88,
+   "traits": 16658
+  },
+  {
+   "name": "Cordelius",
+   "cls": 2,
+   "meta": 88,
+   "traits": 266498
+  },
+  {
+   "name": "Spike",
+   "cls": 2,
+   "meta": 86,
+   "traits": 20496
+  },
+  {
+   "name": "R-T",
+   "cls": 2,
+   "meta": 86,
+   "traits": 131331
+  },
+  {
+   "name": "Bea",
+   "cls": 2,
+   "meta": 85,
+   "traits": 135425
+  },
+  {
+   "name": "Griff",
+   "cls": 2,
+   "meta": 84,
+   "traits": 4230
+  },
+  {
+   "name": "Clancy",
+   "cls": 2,
+   "meta": 84,
+   "traits": 12288
+  },
+  {
+   "name": "Gale",
+   "cls": 2,
+   "meta": 84,
+   "traits": 386
+  },
+  {
+   "name": "Maisie",
+   "cls": 2,
+   "meta": 84,
+   "traits": 262402
+  },
+  {
+   "name": "Shelly",
+   "cls": 2,
+   "meta": 78,
+   "traits": 262
+  },
+  {
+   "name": "Mr. P",
+   "cls": 3,
+   "meta": 95,
+   "traits": 16392
+  },
+  {
+   "name": "Bo",
+   "cls": 3,
+   "meta": 94,
+   "traits": 16393
+  },
+  {
+   "name": "Jessie",
+   "cls": 3,
+   "meta": 92,
+   "traits": 73752
+  },
+  {
+   "name": "Janet",
+   "cls": 3,
+   "meta": 90,
+   "traits": 16417
+  },
+  {
+   "name": "Rico",
+   "cls": 3,
+   "meta": 90,
+   "traits": 12304
+  },
+  {
+   "name": "Amber",
+   "cls": 3,
+   "meta": 90,
+   "traits": 28672
+  },
+  {
+   "name": "Nita",
+   "cls": 3,
+   "meta": 90,
+   "traits": 16392
+  },
+  {
+   "name": "Gene",
+   "cls": 3,
+   "meta": 88,
+   "traits": 769
+  },
+  {
+   "name": "Sandy",
+   "cls": 3,
+   "meta": 88,
+   "traits": 18688
+  },
+  {
+   "name": "8-Bit",
+   "cls": 3,
+   "meta": 88,
+   "traits": 28672
+  },
+  {
+   "name": "Lumi",
+   "cls": 3,
+   "meta": 88,
+   "traits": 16642
+  },
+  {
+   "name": "Stu",
+   "cls": 3,
+   "meta": 88,
+   "traits": 262402
+  },
+  {
+   "name": "Leon",
+   "cls": 3,
+   "meta": 86,
+   "traits": 264196
+  },
+  {
+   "name": "Squeak",
+   "cls": 3,
+   "meta": 80,
+   "traits": 16640
+  },
+  {
+   "name": "Penny",
+   "cls": 3,
+   "meta": 76,
+   "traits": 24584
+  },
+  {
+   "name": "Vince",
+   "cls": 4,
+   "meta": 92,
+   "traits": 521
+  },
+  {
+   "name": "Mandy",
+   "cls": 4,
+   "meta": 90,
+   "traits": 196609
+  },
+  {
+   "name": "Belle",
+   "cls": 4,
+   "meta": 90,
+   "traits": 131329
+  },
+  {
+   "name": "Angelo",
+   "cls": 4,
+   "meta": 90,
+   "traits": 393281
+  },
+  {
+   "name": "Brock",
+   "cls": 4,
+   "meta": 90,
+   "traits": 41089
+  },
+  {
+   "name": "Pierce",
+   "cls": 4,
+   "meta": 90,
+   "traits": 131089
+  },
+  {
+   "name": "Piper",
+   "cls": 4,
+   "meta": 88,
+   "traits": 393219
+  },
+  {
+   "name": "Pearl",
+   "cls": 4,
+   "meta": 88,
+   "traits": 66563
+  },
+  {
+   "name": "Byron",
+   "cls": 4,
+   "meta": 86,
+   "traits": 131585
+  },
+  {
+   "name": "Gus",
+   "cls": 4,
+   "meta": 86,
+   "traits": 1281
+  },
+  {
+   "name": "Juju",
+   "cls": 0,
+   "meta": 93,
+   "traits": 16456
+  },
+  {
+   "name": "Tick",
+   "cls": 0,
+   "meta": 90,
+   "traits": 49152
+  },
+  {
+   "name": "Seryus",
+   "cls": 0,
+   "meta": 88,
+   "traits": 20480
+  },
+  {
+   "name": "Larry & Lawrie",
+   "cls": 0,
+   "meta": 88,
+   "traits": 24584
+  },
+  {
+   "name": "Berry",
+   "cls": 0,
+   "meta": 86,
+   "traits": 25088
+  },
+  {
+   "name": "Barley",
+   "cls": 0,
+   "meta": 84,
+   "traits": 24576
+  },
+  {
+   "name": "Willow",
+   "cls": 0,
+   "meta": 84,
+   "traits": 4352
+  },
+  {
+   "name": "Ziggy",
+   "cls": 0,
+   "meta": 84,
+   "traits": 16640
+  },
+  {
+   "name": "Dynamike",
+   "cls": 0,
+   "meta": 82,
+   "traits": 16420
+  },
+  {
+   "name": "Sprout",
+   "cls": 0,
+   "meta": 80,
+   "traits": 16512
+  },
+  {
+   "name": "Grom",
+   "cls": 0,
+   "meta": 78,
+   "traits": 16512
+  },
+  {
+   "name": "Melodie",
+   "cls": 1,
+   "meta": 94,
+   "traits": 271360
+  },
+  {
+   "name": "Chuck",
+   "cls": 1,
+   "meta": 94,
+   "traits": 270368
+  },
+  {
+   "name": "Nori",
+   "cls": 1,
+   "meta": 93,
+   "traits": 270400
+  },
+  {
+   "name": "Edgar",
+   "cls": 1,
+   "meta": 90,
+   "traits": 294944
+  },
+  {
+   "name": "Mortis",
+   "cls": 1,
+   "meta": 90,
+   "traits": 295424
+  },
+  {
+   "name": "Alli",
+   "cls": 1,
+   "meta": 90,
+   "traits": 296960
+  },
+  {
+   "name": "Kenji",
+   "cls": 1,
+   "meta": 88,
+   "traits": 295936
+  },
+  {
+   "name": "Shade",
+   "cls": 1,
+   "meta": 88,
+   "traits": 294944
+  },
+  {
+   "name": "Kaze",
+   "cls": 1,
+   "meta": 88,
+   "traits": 296960
+  },
+  {
+   "name": "Fang",
+   "cls": 1,
+   "meta": 86,
+   "traits": 295168
+  },
+  {
+   "name": "Darryl",
+   "cls": 1,
+   "meta": 86,
+   "traits": 262212
+  },
+  {
+   "name": "Buzz",
+   "cls": 1,
+   "meta": 84,
+   "traits": 295232
+  },
+  {
+   "name": "Lily",
+   "cls": 1,
+   "meta": 84,
+   "traits": 264196
+  },
+  {
+   "name": "Mico",
+   "cls": 1,
+   "meta": 82,
+   "traits": 294944
+  },
+  {
+   "name": "Moe",
+   "cls": 1,
+   "meta": 84,
+   "traits": 270340
+  },
+  {
+   "name": "El Primo",
+   "cls": 5,
+   "meta": 94,
+   "traits": 270624
+  },
+  {
+   "name": "Hank",
+   "cls": 5,
+   "meta": 93,
+   "traits": 17408
+  },
+  {
+   "name": "Bibi",
+   "cls": 5,
+   "meta": 92,
+   "traits": 270592
+  },
+  {
+   "name": "Bolt",
+   "cls": 5,
+   "meta": 92,
+   "traits": 263168
+  },
+  {
+   "name": "Ash",
+   "cls": 5,
+   "meta": 88,
+   "traits": 262152
+  },
+  {
+   "name": "Buster",
+   "cls": 5,
+   "meta": 88,
+   "traits": 263424
+  },
+  {
+   "name": "Frank",
+   "cls": 5,
+   "meta": 86,
+   "traits": 8452
+  },
+  {
+   "name": "Draco",
+   "cls": 5,
+   "meta": 86,
+   "traits": 278528
+  },
+  {
+   "name": "Trunk",
+   "cls": 5,
+   "meta": 86,
+   "traits": 278528
+  },
+  {
+   "name": "Damian",
+   "cls": 5,
+   "meta": 86,
+   "traits": 262400
+  },
+  {
+   "name": "Bull",
+   "cls": 5,
+   "meta": 84,
+   "traits": 270468
+  },
+  {
+   "name": "Rosa",
+   "cls": 5,
+   "meta": 84,
+   "traits": 17408
+  },
+  {
+   "name": "Ollie",
+   "cls": 5,
+   "meta": 84,
+   "traits": 263424
+  },
+  {
+   "name": "Jacky",
+   "cls": 5,
+   "meta": 80,
+   "traits": 16390
+  },
+  {
+   "name": "Max",
+   "cls": 6,
+   "meta": 88,
+   "traits": 262658
+  },
+  {
+   "name": "Kit",
+   "cls": 6,
+   "meta": 88,
+   "traits": 264704
+  },
+  {
+   "name": "Barry",
+   "cls": 6,
+   "meta": 86,
+   "traits": 25088
+  },
+  {
+   "name": "Poco",
+   "cls": 6,
+   "meta": 82,
+   "traits": 784
+  },
+  {
+   "name": "Pam",
+   "cls": 6,
+   "meta": 80,
+   "traits": 16904
+  },
+  {
+   "name": "Doug",
+   "cls": 6,
+   "meta": 78,
+   "traits": 516
+  }
+ ],
+ "modeTop": [
+  [
+   "Surge",
+   "Bo",
+   "Janet",
+   "Mr. P",
+   "Lou",
+   "Emz",
+   "Edgar",
+   "Mortis",
+   "Gene",
+   "Sandy",
+   "Rico",
+   "Crow"
+  ],
+  [
+   "El Primo",
+   "Lou",
+   "Rico",
+   "Surge",
+   "Bibi",
+   "Edgar",
+   "Stu",
+   "Hank",
+   "Melodie",
+   "Chester",
+   "Colette",
+   "Max"
+  ],
+  [
+   "Melodie",
+   "Nori",
+   "Colette",
+   "8-Bit",
+   "Colt",
+   "Jessie",
+   "Nita",
+   "Chuck",
+   "Bibi",
+   "Berry",
+   "Crow",
+   "Brock"
+  ],
+  [
+   "Chuck",
+   "Surge",
+   "Bo",
+   "Emz",
+   "Lou",
+   "Juju",
+   "Amber",
+   "Bibi",
+   "Tick",
+   "Sandy",
+   "Hank",
+   "Draco"
+  ],
+  [
+   "Mr. P",
+   "Vince",
+   "Brock",
+   "Mandy",
+   "Tick",
+   "Mortis",
+   "Piper",
+   "Belle",
+   "Gene",
+   "Edgar",
+   "Angelo",
+   "Gus"
+  ],
+  [
+   "Brock",
+   "Mr. P",
+   "Mandy",
+   "Pearl",
+   "Edgar",
+   "Piper",
+   "Belle",
+   "Angelo",
+   "Vince",
+   "Tick",
+   "Gus",
+   "Byron"
+  ]
+ ],
+ "safeDmg": [
+  "Colt",
+  "Melodie",
+  "Nori",
+  "Chuck",
+  "Jessie",
+  "8-Bit",
+  "Bibi",
+  "Berry",
+  "Bull",
+  "Colette",
+  "Brock",
+  "Rico",
+  "Barry"
+ ],
+ "counters": {
+  "Lou": [
+   "Edgar",
+   "Mortis",
+   "El Primo",
+   "Bibi",
+   "Fang",
+   "Bull"
+  ],
+  "Surge": [
+   "Edgar",
+   "Mortis",
+   "El Primo",
+   "Hank"
+  ],
+  "Colette": [
+   "El Primo",
+   "Hank",
+   "Frank",
+   "Ash",
+   "Bibi",
+   "Chuck"
+  ],
+  "Chester": [
+   "Edgar",
+   "Mortis",
+   "El Primo"
+  ],
+  "Gale": [
+   "Edgar",
+   "Mortis",
+   "El Primo",
+   "Fang"
+  ],
+  "Emz": [
+   "Edgar",
+   "Mortis",
+   "El Primo",
+   "Hank"
+  ],
+  "Shelly": [
+   "Edgar",
+   "Mortis",
+   "Bull",
+   "El Primo"
+  ],
+  "Jacky": [
+   "Bull",
+   "El Primo",
+   "Mortis",
+   "Edgar"
+  ],
+  "Buzz": [
+   "Tick",
+   "Barley",
+   "Dynamike",
+   "Sprout",
+   "Piper"
+  ],
+  "Edgar": [
+   "Tick",
+   "Barley",
+   "Dynamike",
+   "Piper",
+   "Mandy",
+   "Sprout",
+   "Byron"
+  ],
+  "Mortis": [
+   "Tick",
+   "Barley",
+   "Dynamike",
+   "Piper",
+   "Mandy",
+   "Sprout",
+   "Mr. P"
+  ],
+  "Alli": [
+   "Tick",
+   "Piper",
+   "Mandy",
+   "Mr. P"
+  ],
+  "Belle": [
+   "Frank",
+   "El Primo",
+   "Hank",
+   "Byron"
+  ],
+  "Brock": [
+   "Tick",
+   "Barley",
+   "Dynamike",
+   "Sprout"
+  ],
+  "Gene": [
+   "Piper",
+   "Mandy",
+   "Tick"
+  ],
+  "Cordelius": [
+   "El Primo",
+   "Hank",
+   "Edgar",
+   "Kit"
+  ],
+  "Otis": [
+   "Edgar",
+   "Mortis",
+   "Melodie",
+   "El Primo"
+  ],
+  "Crow": [
+   "El Primo",
+   "Hank",
+   "Ash"
+  ],
+  "Amber": [
+   "El Primo",
+   "Hank",
+   "Bibi"
+  ],
+  "Rico": [
+   "El Primo",
+   "Hank",
+   "Frank"
+  ],
+  "Spike": [
+   "El Primo",
+   "Hank",
+   "Frank"
+  ],
+  "Bull": [
+   "Edgar",
+   "Mortis",
+   "El Primo"
+  ],
+  "El Primo": [
+   "Edgar",
+   "Mortis",
+   "Stu",
+   "Rico"
+  ],
+  "Stu": [
+   "Edgar",
+   "Mortis",
+   "El Primo"
+  ],
+  "Max": [
+   "Edgar",
+   "Mortis"
+  ],
+  "Kit": [
+   "Tick",
+   "Piper"
+  ],
+  "Mr. P": [
+   "Piper",
+   "Mandy",
+   "Belle"
+  ],
+  "Tick": [
+   "Mr. P",
+   "Bo"
+  ],
+  "Bo": [
+   "Tick",
+   "Barley"
+  ]
+ },
+ "loadouts": {
+  "Surge": [
+   "Power Shield",
+   "Serve Ice Cold",
+   "Hypercharge pour le teamfight, pas en 1v1",
+   "Power Shield obligatoire contre l'agro"
+  ],
+  "Lou": [
+   "Ice Block",
+   "Hypothermia",
+   "Hypercharge sur la zone/objective",
+   "Ice Block pour survivre au dive"
+  ],
+  "Colette": [
+   "Gotcha!",
+   "Mass Tax",
+   "Hypercharge aller-retour sur le tank/coffre",
+   "Na-ah! si beaucoup de dégâts entrants"
+  ],
+  "Otis": [
+   "Dormant Star",
+   "Stencil Glue",
+   "Hypercharge pour lock le carry ennemi",
+   "Dormant Star contre l'assassin"
+  ],
+  "Chester": [
+   "Candy Beans",
+   "Bell'O'Mania",
+   "Hypercharge selon le super tiré, garde le stun",
+   "Spicy Dice si tu veux forcer le stun"
+  ],
+  "Crow": [
+   "Slowing Toxin",
+   "Extra Toxic",
+   "Hypercharge pour finir les low HP",
+   "Defense Booster contre l'agro"
+  ],
+  "Colt": [
+   "Silver Bullet",
+   "Magnum Special",
+   "Hypercharge en ligne sur le coffre/zone",
+   "Speedloader si map fermée"
+  ],
+  "Emz": [
+   "Friendzoner",
+   "Bad Karma",
+   "Hypercharge pour tenir la zone",
+   "Friendzoner contre les tanks qui rushent"
+  ],
+  "Cordelius": [
+   "Poison Mushroom",
+   "Comboshrooms",
+   "Hypercharge sur le carry isolé",
+   "Replanting pour esquiver"
+  ],
+  "Spike": [
+   "Life Plant",
+   "Curveball",
+   "Hypercharge sur le choke",
+   "Popping Pincushion contre l'agro proche"
+  ],
+  "Mr. P": [
+   "Porter Reinforcements",
+   "Handle With Care",
+   "Hypercharge pour saturer les snipers",
+   "Service Bell si tes porteurs meurent vite"
+  ],
+  "Bo": [
+   "Tripwire",
+   "Snatch 'n' Grab",
+   "Hypercharge pour verrouiller le mid",
+   "Super Totem si compo super-dépendante"
+  ],
+  "Jessie": [
+   "Spark Plug",
+   "Energize",
+   "Hypercharge tourelle sur l'objectif",
+   "Recoil Spring si tourelle focus"
+  ],
+  "Rico": [
+   "Bouncy Castle",
+   "Super Bouncy",
+   "Hypercharge dans les couloirs",
+   "Multiball Launcher contre l'agro proche"
+  ],
+  "Amber": [
+   "Dancing Flames",
+   "Wild Flames",
+   "Hypercharge pour brûler la zone",
+   "Dancing Flames contre l'assassin"
+  ],
+  "Nita": [
+   "Faux Fur",
+   "Hyper Bear",
+   "Hypercharge ours sur l'objectif",
+   "Bear Paws pour stun l'agro"
+  ],
+  "Gene": [
+   "Lamp Blowout",
+   "Magic Puffs",
+   "Hypercharge pull sur le carry",
+   "Lamp Blowout contre l'assassin"
+  ],
+  "Sandy": [
+   "Sweet Dreams",
+   "Rude Sands",
+   "Hypercharge pour l'engage d'équipe",
+   "Sleep Stimulator pour survivre"
+  ],
+  "Stu": [
+   "Speed Zone",
+   "Zero Drag",
+   "Hypercharge dashs enchaînés",
+   "Breakthrough contre les murs/throwers"
+  ],
+  "Leon": [
+   "Lollipop Drop",
+   "Invisiheal",
+   "Hypercharge invisibilité pour le flank",
+   "Clone Projector pour bait les supers"
+  ],
+  "Mandy": [
+   "Hard Candy",
+   "In My Sights",
+   "Hypercharge en ligne droite sur l'objectif",
+   "Cookie Crumbs si map fermée"
+  ],
+  "Belle": [
+   "Reverse Polarity",
+   "Grounded",
+   "Hypercharge marque sur le tank",
+   "Nest Egg contre l'assassin"
+  ],
+  "Brock": [
+   "Rocket Fuel",
+   "Rocket No. Four",
+   "Hypercharge pour ouvrir la map",
+   "Rocket Laces pour fuir l'agro"
+  ],
+  "Piper": [
+   "Auto Aimer",
+   "Snappy Sniping",
+   "Hypercharge pour fuir/repositionner",
+   "Homemade Recipe si map fermée"
+  ],
+  "Byron": [
+   "Shot In The Arm",
+   "Malaise",
+   "Hypercharge heal/dégâts sur le teamfight",
+   "Booster Shots si compo tank"
+  ],
+  "Gus": [
+   "Kooky Popper",
+   "Health Bonanza",
+   "Hypercharge bouclier sur le carry",
+   "Soul Switcher en urgence"
+  ],
+  "Tick": [
+   "Last Hurrah",
+   "Well Oiled",
+   "Hypercharge tête sur l'objectif",
+   "Last Hurrah contre l'assassin"
+  ],
+  "Barley": [
+   "Sticky Syrup Mixer",
+   "Medical Use",
+   "Hypercharge sur la zone",
+   "Herbal Tonic pour tenir"
+  ],
+  "Dynamike": [
+   "Satchel Charge",
+   "Demolition",
+   "Hypercharge sur le regroupement",
+   "Fidget Spinner pour fuir"
+  ],
+  "Edgar": [
+   "Hardcore",
+   "Fisticuffs",
+   "Hypercharge jump sur la backline",
+   "Let's Fly pour jump plus souvent"
+  ],
+  "Mortis": [
+   "Survival Shovel",
+   "Coiled Snake",
+   "Hypercharge dashs sur les low HP",
+   "Combo Spinner contre les spawns"
+  ],
+  "Fang": [
+   "Roundhouse Kick",
+   "Fresh Kicks",
+   "Hypercharge chaîne sur les squishies",
+   "Corn-Fu contre l'agro proche"
+  ],
+  "Buzz": [
+   "X-Ray Shades",
+   "Eyes Sharp",
+   "Hypercharge stun sur le carry",
+   "Reserve Buoy pour revenir"
+  ],
+  "El Primo": [
+   "Asteroid Belt",
+   "Meteor Rush",
+   "Hypercharge jump sur le regroupement",
+   "Suplex Supplement pour sortir un tank"
+  ],
+  "Bibi": [
+   "Vitamin Booster",
+   "Home Run",
+   "Hypercharge bulle sur l'objectif",
+   "Extra Sticky contre les fuyards"
+  ],
+  "Ash": [
+   "Chill Pill",
+   "Mad As Heck",
+   "Hypercharge rats sur la zone",
+   "Rotten Banana pour la rage"
+  ],
+  "Frank": [
+   "Active Noise Canceling",
+   "Sponge",
+   "Hypercharge stun de zone",
+   "Irresistible Attraction pour grouper"
+  ],
+  "Bull": [
+   "Stomper",
+   "Tough Guy",
+   "Hypercharge charge sur l'objectif",
+   "T-Bone Injector pour tenir"
+  ],
+  "Rosa": [
+   "Grow Light",
+   "Thorny Gloves",
+   "Hypercharge bouclier pour tenir la zone",
+   "Unfriendly Bushes contre les campeurs"
+  ],
+  "Max": [
+   "Phase Shifter",
+   "Super Charged",
+   "Hypercharge vitesse d'équipe pour l'objectif",
+   "Sneaky Sneakers pour reset"
+  ],
+  "Kit": [
+   "Cardboard Box",
+   "Overly Attached",
+   "Hypercharge sur le tank allié",
+   "Cheeseburger pour heal"
+  ],
+  "Poco": [
+   "Tuning Fork",
+   "Da Capo!",
+   "Hypercharge heal d'équipe",
+   "Protective Tunes contre les CC"
+  ],
+  "Shelly": [
+   "Fast Forward",
+   "Shell Shock",
+   "Hypercharge super sur l'agro",
+   "Clay Pigeons si map ouverte"
+  ],
+  "Bea": [
+   "Honey Molasses",
+   "Insta Beaload",
+   "Hypercharge ralentissement de zone",
+   "Rattled Hive contre l'agro"
+  ],
+  "Griff": [
+   "Piggy Bank",
+   "Keep The Change",
+   "Hypercharge dégâts de zone",
+   "Coin Shower pour finir"
+  ],
+  "Gale": [
+   "Twister",
+   "Blustery Blow",
+   "Hypercharge pour repousser de l'objectif",
+   "Spring Ejector pour la mobilité"
+  ],
+  "Janet": [
+   "Drop The Bass",
+   "Vocal Warm Up",
+   "Hypercharge sur la zone",
+   "Backstage Pass pour fuir"
+  ],
+  "8-Bit": [
+   "Cheat Cartridge",
+   "Boosted Booster",
+   "Hypercharge tourelle dégâts",
+   "Extra Credits pour repositionner"
+  ],
+  "Penny": [
+   "Salty Barrel",
+   "Master Blaster",
+   "Hypercharge mortier sur l'objectif",
+   "Pocket Detonator contre l'agro"
+  ],
+  "Squeak": [
+   "Windup",
+   "Chain Reaction",
+   "Hypercharge sur le regroupement",
+   "Residue pour ralentir"
+  ],
+  "Darryl": [
+   "Recoiling Rotator",
+   "Steel Hoops",
+   "Hypercharge double roll sur la backline",
+   "Tar Barrel pour ralentir"
+  ],
+  "Jacky": [
+   "Pneumatic Booster",
+   "Counter Crush",
+   "Hypercharge pour grouper les ennemis",
+   "Rebuild pour ouvrir les murs"
+  ],
+  "Pam": [
+   "Scrapsucker",
+   "Mama's Hug",
+   "Hypercharge tourelle heal sur la zone",
+   "Pulse Modulator pour burst heal"
+  ]
+ },
+ "weights": {
+  "meta": 0.45,
+  "modeTopBase": 26,
+  "modeTopStep": 1.8,
+  "counterSpecific": 15,
+  "counteredSpecific": 10,
+  "banModeTopBase": 24,
+  "banCounterPlan": 16,
+  "banLastPick": 13,
+  "banPick23": 11
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "appVersionCode": 4,
+ "appVersionName": "4.0",
+ "apkFile": "BrawlDraftOverlay-v4.apk",
+ "apkSize": 4981620,
+ "apkSha256": "fbfcea3a13df9a55dbb6ab90722228e889afb71a894330256fab6430ecf03246",
+ "apkChunks": [
+  "apk-v4/part-00.b64",
+  "apk-v4/part-01.b64",
+  "apk-v4/part-02.b64",
+  "apk-v4/part-03.b64",
+  "apk-v4/part-04.b64",
+  "apk-v4/part-05.b64",
+  "apk-v4/part-06.b64",
+  "apk-v4/part-07.b64",
+  "apk-v4/part-08.b64",
+  "apk-v4/part-09.b64"
+ ],
+ "dataVersion": 20261227
+}
