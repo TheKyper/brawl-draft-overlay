@@ -1,6 +1,6 @@
 {
- "dataVersion": 20261228,
- "label": "meta fin décembre 2026, noms corrigés",
+ "dataVersion": 20261229,
+ "label": "meta fin décembre 2026, roster complet 111, tops par map",
  "modes": [
   "Gem Grab",
   "Brawl Ball",
@@ -593,7 +593,7 @@
   {
    "name": "Wendy",
    "cls": 6,
-   "meta": 86,
+   "meta": 76,
    "traits": 25088
   },
   {
@@ -613,6 +613,144 @@
    "cls": 6,
    "meta": 78,
    "traits": 516
+  },
+  {
+   "name": "Bonnie",
+   "cls": 4,
+   "meta": 84,
+   "traits": 204839
+  },
+  {
+   "name": "Carl",
+   "cls": 3,
+   "meta": 88,
+   "traits": 283665
+  },
+  {
+   "name": "Charlie",
+   "cls": 3,
+   "meta": 88,
+   "traits": 131849
+  },
+  {
+   "name": "Cosmo",
+   "cls": 3,
+   "meta": 78,
+   "traits": 16643
+  },
+  {
+   "name": "Eve",
+   "cls": 4,
+   "meta": 88,
+   "traits": 21097
+  },
+  {
+   "name": "Finx",
+   "cls": 3,
+   "meta": 84,
+   "traits": 278785
+  },
+  {
+   "name": "Gigi",
+   "cls": 1,
+   "meta": 84,
+   "traits": 264740
+  },
+  {
+   "name": "Glowy",
+   "cls": 6,
+   "meta": 84,
+   "traits": 262914
+  },
+  {
+   "name": "Gray",
+   "cls": 6,
+   "meta": 88,
+   "traits": 427905
+  },
+  {
+   "name": "Jae-yong",
+   "cls": 6,
+   "meta": 74,
+   "traits": 262929
+  },
+  {
+   "name": "Lola",
+   "cls": 2,
+   "meta": 78,
+   "traits": 275977
+  },
+  {
+   "name": "Meeple",
+   "cls": 3,
+   "meta": 78,
+   "traits": 147779
+  },
+  {
+   "name": "Meg",
+   "cls": 5,
+   "meta": 78,
+   "traits": 30465
+  },
+  {
+   "name": "Mina",
+   "cls": 1,
+   "meta": 84,
+   "traits": 262918
+  },
+  {
+   "name": "Najia",
+   "cls": 3,
+   "meta": 84,
+   "traits": 20760
+  },
+  {
+   "name": "Nani",
+   "cls": 4,
+   "meta": 84,
+   "traits": 394725
+  },
+  {
+   "name": "Rey",
+   "cls": 4,
+   "meta": 84,
+   "traits": 132359
+  },
+  {
+   "name": "Ruby",
+   "cls": 3,
+   "meta": 84,
+   "traits": 21265
+  },
+  {
+   "name": "Ruffs",
+   "cls": 6,
+   "meta": 74,
+   "traits": 65929
+  },
+  {
+   "name": "Sam",
+   "cls": 1,
+   "meta": 78,
+   "traits": 271124
+  },
+  {
+   "name": "Starr Nova",
+   "cls": 1,
+   "meta": 90,
+   "traits": 336436
+  },
+  {
+   "name": "Tara",
+   "cls": 3,
+   "meta": 88,
+   "traits": 17309
+  },
+  {
+   "name": "Thunder Frogs",
+   "cls": 0,
+   "meta": 90,
+   "traits": 58213
   }
  ],
  "modeTop": [
@@ -701,6 +839,200 @@
    "Byron"
   ]
  ],
+ "mapTop": {
+  "Gem Grab|Double Swoosh": [
+   "Surge",
+   "Bo",
+   "Edgar",
+   "Janet",
+   "Mortis",
+   "Emz"
+  ],
+  "Gem Grab|Gem Fort": [
+   "Surge",
+   "Bo",
+   "Janet",
+   "Emz",
+   "Lou",
+   "Rico"
+  ],
+  "Gem Grab|Hard Rock Mine": [
+   "Bo",
+   "Rico",
+   "Surge",
+   "Emz",
+   "Janet",
+   "Mortis"
+  ],
+  "Gem Grab|Undermine": [
+   "Surge",
+   "Bo",
+   "Edgar",
+   "Mortis",
+   "Janet",
+   "Lou"
+  ],
+  "Brawl Ball|Center Stage": [
+   "Rico",
+   "El Primo",
+   "Lou",
+   "Surge",
+   "Edgar",
+   "Stu"
+  ],
+  "Brawl Ball|Pinball Dreams": [
+   "Bibi",
+   "Surge",
+   "El Primo",
+   "Lou",
+   "Edgar",
+   "Chester"
+  ],
+  "Brawl Ball|Sneaky Fields": [
+   "Bibi",
+   "Emz",
+   "El Primo",
+   "Edgar",
+   "Lou",
+   "Surge"
+  ],
+  "Brawl Ball|Triple Dribble": [
+   "Thunder Frogs",
+   "Bibi",
+   "El Primo",
+   "Rico",
+   "Lou",
+   "Max"
+  ],
+  "Heist|Bridge Too Far": [
+   "8-Bit",
+   "Jessie",
+   "Melodie",
+   "Nori",
+   "Colt",
+   "Colette"
+  ],
+  "Heist|Hot Potato": [
+   "Nori",
+   "Nita",
+   "Melodie",
+   "Jessie",
+   "Berry",
+   "Colette"
+  ],
+  "Heist|Kaboom Canyon": [
+   "Melodie",
+   "Nori",
+   "Colt",
+   "Colette",
+   "8-Bit",
+   "Brock"
+  ],
+  "Heist|Safe Zone": [
+   "Nori",
+   "Jessie",
+   "Melodie",
+   "8-Bit",
+   "Colette",
+   "Colt"
+  ],
+  "Hot Zone|Dueling Beetles": [
+   "Chuck",
+   "Bibi",
+   "Bo",
+   "Surge",
+   "Emz",
+   "Lou"
+  ],
+  "Hot Zone|Open Business": [
+   "Chuck",
+   "Tick",
+   "Surge",
+   "Bo",
+   "Emz",
+   "Lou"
+  ],
+  "Hot Zone|Parallel Plays": [
+   "Juju",
+   "Lou",
+   "Chuck",
+   "Bo",
+   "Emz",
+   "Surge"
+  ],
+  "Hot Zone|Ring of Fire": [
+   "Bo",
+   "Chuck",
+   "Surge",
+   "Bibi",
+   "Emz",
+   "Juju"
+  ],
+  "Bounty|Dry Season": [
+   "Mr. P",
+   "Tick",
+   "Vince",
+   "Brock",
+   "Mandy",
+   "Mortis"
+  ],
+  "Bounty|Hideout": [
+   "Vince",
+   "Tick",
+   "Mr. P",
+   "Brock",
+   "Piper",
+   "Gene"
+  ],
+  "Bounty|Layer Cake": [
+   "Edgar",
+   "Tick",
+   "Mr. P",
+   "Mortis",
+   "Vince",
+   "Brock"
+  ],
+  "Bounty|Shooting Star": [
+   "Mandy",
+   "Tick",
+   "Brock",
+   "Mr. P",
+   "Piper",
+   "Belle"
+  ],
+  "Knockout|Belle's Rock": [
+   "Brock",
+   "Tick",
+   "Mr. P",
+   "Pearl",
+   "Mandy",
+   "Edgar"
+  ],
+  "Knockout|Flaring Phoenix": [
+   "Edgar",
+   "Tick",
+   "Brock",
+   "Mr. P",
+   "Pearl",
+   "Angelo"
+  ],
+  "Knockout|New Horizons": [
+   "Brock",
+   "Mr. P",
+   "Mandy",
+   "Pearl",
+   "Belle",
+   "Vince"
+  ],
+  "Knockout|Out in the Open": [
+   "Brock",
+   "Mr. P",
+   "Mandy",
+   "Piper",
+   "Belle",
+   "Gus"
+  ]
+ },
  "safeDmg": [
   "Colt",
   "Melodie",
@@ -714,7 +1046,14 @@
   "Colette",
   "Brock",
   "Rico",
-  "Wendy"
+  "Wendy",
+  "Bonnie",
+  "Lola",
+  "Meg",
+  "Sam",
+  "Starr Nova",
+  "Thunder Frogs",
+  "Eve"
  ],
  "counters": {
   "Lou": [
@@ -884,6 +1223,63 @@
   "Bo": [
    "Tick",
    "Barley"
+  ],
+  "Charlie": [
+   "Edgar",
+   "Mortis",
+   "El Primo",
+   "Melodie"
+  ],
+  "Tara": [
+   "Edgar",
+   "Mortis",
+   "El Primo"
+  ],
+  "Eve": [
+   "El Primo",
+   "Hank",
+   "Frank"
+  ],
+  "Carl": [
+   "El Primo",
+   "Hank"
+  ],
+  "Gray": [
+   "Tick",
+   "Barley",
+   "Dynamike"
+  ],
+  "Starr Nova": [
+   "Tick",
+   "Piper",
+   "Mandy"
+  ],
+  "Sam": [
+   "Tick",
+   "Barley"
+  ],
+  "Thunder Frogs": [
+   "Piper",
+   "Mandy",
+   "Mr. P"
+  ],
+  "Rey": [
+   "Piper",
+   "Mandy"
+  ],
+  "Ruby": [
+   "Edgar",
+   "Mortis",
+   "El Primo"
+  ],
+  "Bonnie": [
+   "Piper",
+   "Mandy"
+  ],
+  "Nani": [
+   "Piper",
+   "Mandy",
+   "Belle"
   ]
  },
  "loadouts": {
@@ -1198,6 +1594,144 @@
    "Counter Crush",
    "Hypercharge pour grouper les ennemis",
    "Rebuild pour ouvrir les murs"
+  ],
+  "Bonnie": [
+   "Crash Test",
+   "Black Powder",
+   "Hypercharge stun sur le regroupement",
+   "Sugar Rush pour fuir l'agro"
+  ],
+  "Carl": [
+   "Flying Hook",
+   "Power Throw",
+   "Hypercharge spin sur l'objectif",
+   "Heat Ejector pour tenir la zone"
+  ],
+  "Charlie": [
+   "Spiders",
+   "Digestive",
+   "Hypercharge cocoon sur le carry",
+   "Personal Space contre l'assassin"
+  ],
+  "Cosmo": [
+   "Planetary Pushback",
+   "Precession",
+   "Hypercharge root sur le regroupement",
+   "Planetary Pushback contre l'agro"
+  ],
+  "Eve": [
+   "Gotta Go!",
+   "Unnatural Order",
+   "Hypercharge hatchlings sur la zone",
+   "Motherly Love pour heal"
+  ],
+  "Finx": [
+   "Back to the Finxture",
+   "Hieroglyph Halt",
+   "Hypercharge zone temporelle sur l'objectif",
+   "No Escape contre l'assassin"
+  ],
+  "Gigi": [
+   "Disappearing Act",
+   "Plié Protection",
+   "Hypercharge téléport sur la backline",
+   "Longer Strings pour la portée"
+  ],
+  "Glowy": [
+   "Slippery Savior",
+   "Biotic Ecosystem",
+   "Hypercharge fear sur le regroupement",
+   "More Lumens! pour le tether"
+  ],
+  "Gray": [
+   "Walking Cane",
+   "Fake Injury",
+   "Hypercharge portails pour l'engage",
+   "Grand Piano pour ouvrir les murs"
+  ],
+  "Jae-yong": [
+   "Time For a Slow Song",
+   "The Crowd Goes Mild",
+   "Hypercharge mode selon l'équipe groupée",
+   "Weekend Warrior pour la vitesse"
+  ],
+  "Lola": [
+   "Stunt Double",
+   "Improvise",
+   "Hypercharge clone sur l'objectif",
+   "Freeze Frame pour swap et heal"
+  ],
+  "Meeple": [
+   "Ragequit",
+   "Do Not Pass Go",
+   "Hypercharge à travers murs sur la zone",
+   "Mansions of Meeple pour piéger"
+  ],
+  "Meg": [
+   "Jolting Volts",
+   "Force Field",
+   "Hypercharge mecha sur l'objectif",
+   "Repurpose pour heal le mecha"
+  ],
+  "Mina": [
+   "Windmill",
+   "Zum Zum Zum",
+   "Hypercharge sur le regroupement",
+   "Capo-What? contre les projectiles"
+  ],
+  "Najia": [
+   "Najia Jar",
+   "Poisonous Protector",
+   "Hypercharge serpents sur la zone",
+   "Poison Puddles pour la zone poison"
+  ],
+  "Nani": [
+   "Warpin' Time",
+   "Autofocus",
+   "Hypercharge Peep sur le regroupement",
+   "Return to Sender contre les snipers"
+  ],
+  "Rey": [
+   "Queen's Gambit",
+   "Clock Management",
+   "Hypercharge marques sur l'équipe ennemie",
+   "Rey Lopez pour repousser l'assassin"
+  ],
+  "Ruby": [
+   "Shuffle and Cut",
+   "Lucky Number",
+   "Hypercharge zone anti-dash sur l'objectif",
+   "Stack the Deck pour heal"
+  ],
+  "Ruffs": [
+   "Take Cover",
+   "Air Superiority",
+   "Hypercharge buff sur le carry allié",
+   "Air Support pour ouvrir les murs"
+  ],
+  "Sam": [
+   "Magnetic Field",
+   "Hearty Recovery",
+   "Hypercharge poings sur l'objectif",
+   "Pulse Repellent contre l'agro"
+  ],
+  "Starr Nova": [
+   "Floaty Time",
+   "Power Level: Maximum!",
+   "Hypercharge invulnérable sur la backline",
+   "Shining Starr pour heal l'équipe"
+  ],
+  "Tara": [
+   "Psychic Enhancer",
+   "Black Portal",
+   "Hypercharge pull sur le regroupement",
+   "Support from Beyond pour les ombres"
+  ],
+  "Thunder Frogs": [
+   "Double Jumpers",
+   "Leech Landing",
+   "Hypercharge sauts sur l'objectif",
+   "Soothing Shock pour heal"
   ],
   "Pam": [
    "Scrapsucker",

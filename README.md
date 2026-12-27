@@ -1,0 +1,286 @@
+# Brawl Draft Overlay
+
+V12 : tout appliquer (retours Tristan 27 décembre 2026 : « Ajoute les
+avec leurs kit », « Essais de tout appliquer », alourdissement raisonnable
+accepté, instructions du haut retirées, scan collection qui ne détectait
+rien). Roster complet : les 23 brawlers manquants ajoutés (Bonnie, Carl,
+Charlie, Cosmo, Eve, Finx, Gigi, Glowy, Gray, Jae-yong, Lola, Meeple,
+Meg, Mina, Najia, Nani, Rey, Ruby, Ruffs, Sam, Starr Nova, Tara, Thunder
+Frogs), kits vérifiés sur le wiki, classe Bobby, spécificités et loadouts
+comme les autres, meta BrawlLab ranked 27 déc. 2026 (Rey/Ruby sans
+données ranked fiables, score provisoire prudent ; Wendy tier D ranked).
+Meta par map : tops des 24 maps ranked (TrophyCoach par map 19 nov.-16
+déc. + StarrStats 26 déc. + Draft Lookout 20-27 déc.), mécanisme de maj
+régulière = data.json distant sur GitHub, régénéré et republié à chaque
+patch/saison sans réinstallation ; source JSON publique repérée pour
+automatiser plus tard : BRAWL LAB (brawl-lab.sozai-hub.com, JSON publics,
+recalcul 2x/jour, fenêtre 60 jours). Apprentissage historique : picks et
+V/D par map/mode influencent les recommandations, lissage bayésien,
+minimum 3 parties effectives, bonus plafonné ±8. Quiz : 3 quiz AshBS
+19-20 déc. ajoutés aux tests, corrections de logique (space maker vs tank,
+couverture thrower last pick en Heist siège 5, équipe sans DPS, pression
+tank Brawl Ball) ; résultat 5/8 cas quiz dans le top 3, ratés assumés
+(Belle's Rock, Sneaky Fields AshBS ancien, Open Business : Colt attendu
+hors top 3). Lecture des portraits : pack de templates téléchargé
+séparément à la première utilisation depuis le CDN Brawlify (bouton dans
+l'appli, hors APK de base), descripteurs couleur 32x32, deux jeux
+(portraits picks, pins bans), corrélation normalisée, seuil strict +
+marge, complète l'OCR sans le remplacer ; positions de slots estimées,
+non calibrées sur capture réelle, à ajuster avec les retours de Tristan.
+Scan collection corrigé : seuil de correspondance abaissé avec meilleur
+match par mot, OCR deux passes (normale + agrandie x2), retour visible
+(texte lu, nombre détecté, cause probable si zéro). Bloc d'instructions
+retiré du haut de l'écran principal. APK v12 : environ 3,4 Mo, pack
+portraits séparé de quelques Mo au premier téléchargement.
+
+V11 : scan de collection incrémental et mémorisé (retour Tristan
+27 décembre 2026 : « a chaque fois tu retiens ce que tu as vu les fois
+précédentes pour ne pas avoir a tout remontrer et tu update les infos si
+tu vois des changements, notamment si j'ai maxé un nouveau brawler ou si
+g un nouveau buffies ou star power »). La fusion ne dégrade jamais une
+info connue (un niveau lu plus bas que le niveau mémorisé est ignoré,
+erreur OCR probable), chaque changement réel est affiché après le scan
+et journalisé dans l'appli (section « Collection mémorisée » : connus,
+niveau 11, dernier scan, derniers changements). Star powers ajoutés aux
+infos par brawler (appui long, badge ★, pénalité moteur si aucun).
+Correction Berry : l'alias OCR « barry » pointait vers Wendy depuis la
+v8, il pointe vers Berry (thrower) ; Wendy (support) est un brawler
+distinct, présent séparément. Un ancien « Barry » stocké dans le pool ou
+la collection est migré en Berry. Noms vérifiés caractère par caractère
+contre la liste publiée du wiki Brawl Stars (Category:Brawlers, 111
+brawlers, consultée le 27 décembre 2026) : les 88 noms du roster couvert
+correspondent exactement, aucun nom inventé ; 23 brawlers officiels hors
+roster couvert ne sont pas dans l'appli (Bonnie, Carl, Charlie, Cosmo,
+Eve, Finx, Gigi, Glowy, Gray, Jae-yong, Lola, Meeple, Meg, Mina, Najia,
+Nani, Rey, Ruby, Ruffs, Sam, Starr Nova, Tara, Thunder Frogs).
+
+Overlay Android flottant pour la draft Ranked Brawl Stars. V7 : téléchargement
+de mise à jour robuste réseau faible (retour Tristan 27 décembre 2026 :
+« Le téléchargement a partir de l'overlay a l'air de vraiment galérer, je
+suis dans sla version 4 », puis « Le fichier est devenu tres lourd »).
+Progression affichée (barre + pourcentage + étape) dans l'appli, nouveaux
+essais automatiques par morceau avec attente croissante, reprise : morceaux
+déjà téléchargés et vérifiés (SHA-256 par morceau dans le manifest)
+conservés sur le téléphone, jamais de recommencer à zéro, timeouts longs,
+erreur claire avec cause probable et bouton « Réessayer ». Morceaux réduits
+à 350 Ko base64. APK allégé de 4 985 716 à 3 375 988 octets : retrait du
+dictionnaire anglais du modèle OCR (lstm-word-dawg, composant optionnel,
+3,7 Mo ; modèle eng fast sans dictionnaire = 418 Ko, voir
+`remote/strip_tessdata.py`, modèle complet gardé dans
+`toolchain/eng-full.traineddata`), compression zip maximale. Déjà en place
+avant : libs natives arm64 uniquement et strippées, une seule langue OCR
+(anglais fast). Pas de téléchargement du modèle à la première utilisation :
+le gain serait nul au total et ajouterait un échec possible en mauvaise
+connexion, tout reste embarqué mais léger. Compromis OCR : sans
+dictionnaire, la lecture de noms propres (brawlers) ne devrait pas souffrir,
+le matcher flou corrige ; à valider en vraie draft sur le Redmi, retour
+arrière possible en remettant le modèle complet. V6 : overlay =
+draft uniquement (retours de Tristan, 27 décembre 2026 : « Pourquoi il est
+dans l'overlay le bouton » pour « Mettre à jour », et « Il faut que dans
+l'overlay il n'y ait vraiment que ce qui me permet de draft, le reste ça
+peut être directement dans l'appli, notamment le choix du pool de
+brawleurs »). Le panneau ne contient que : lire l'écran, pastilles de
+correction, bans conseillés, top 3, suggestions teammates, loadout, note
+de draft, alerte counter, verdict Victoire/Défaite, nouvelle draft, et au
+plus une ligne discrète si une maj existe. Tout le reste est dans l'appli
+(écran principal) : choix du pool (grille visuelle, `PoolUi.java`),
+historique, mise à jour (version actuelle, vérification automatique à
+l'ouverture, gros bouton seulement si une nouvelle version existe, sinon
+« À jour »), version des données. V5 : interface lecture d'écran
+uniquement (« je veux exclusivement l'option lire le contenu a l'ecran »). Aucun sélecteur manuel
+dans l'interface principale : le panneau s'ouvre sur « Lire l'écran », la
+lecture détecte mode, map, bans, picks et siège, puis les recommandations
+s'affichent. Un élément lu faux se corrige en le tapotant (petit choix de
+remplacement). Échec de lecture = cause précise + « Réessayer », jamais de
+retour au manuel. Capture standard MediaProjection + OCR Tesseract embarqué.
+Aucune lecture mémoire du jeu, aucune injection. Données meta et mises à
+jour de l'appli hébergées sur GitHub (voir « Hébergement et mises à jour »),
+plus besoin de réinstaller pour une maj de meta ni de code.
+
+## Nom de fichier des livraisons (Tristan, 27 décembre 2026)
+
+« Tu peux les nommer différents a chaque fois pour pas que je me trompé,
+genre tu mets un numéro a la fin du fichier » : chaque livraison = nouveau
+numéro dans le nom de fichier (`BrawlDraftOverlay-v3.apk`, puis v4, v5...),
+jamais le même nom pour deux versions. Le numéro du fichier, le version-code
+et le version-name de l'APK avancent ensemble.
+
+## Règle permanente (Tristan, 27 décembre 2026)
+
+« A chaque mise a jour il faudra que tu réétudié la meta et mette a jour ta
+réflexion de draft » : à chaque mise à jour Brawl Stars (balance, nouveau
+brawler, nouvelle saison ranked), réétudier la meta, mettre à jour la
+réflexion de draft et les données (`Data.java`, `Loadouts.java`), régénérer
+`remote/data.json` et le publier sur GitHub (maj de données, aucune
+réinstallation pour Tristan). Nouvel APK seulement si le code change.
+
+## Installation (Redmi Note 12 Pro+ 5G)
+
+1. Ouvre `BrawlDraftOverlay-v7.apk` (ou, depuis la v5, bouton « Mettre à jour » dans l'appli ; en v5 le bouton était encore dans le panneau), autorise l'installation depuis cette source si Android le demande.
+2. Ouvre l'appli, tapote « Autoriser l'affichage par-dessus », active l'autorisation.
+3. Tapote « Démarrer l'overlay », ouvre Brawl Stars. La bulle « Draft » se déplace au doigt, un tap ouvre le panneau.
+4. Lecture d'écran : tapote le gros bouton « 📷 Lire l'écran ». La première fois, Android demande l'autorisation de capture (une fois par session d'overlay) : accepte (« Commencer maintenant »), la lecture se lance toute seule juste après, pas de deuxième tap. Ensuite chaque tap sur « Lire l'écran » relit la draft en cours. Si la capture est refusée ou si rien n'est détecté, le panneau dit pourquoi et quoi faire.
+5. Coche ton pool niveau 11 dans l'appli (section « Mon pool maxés » de l'écran principal) : grille visuelle cherchable, un tap coche/décoche (vert + ✓ = maxé), compteur visible, tout cocher / tout décocher, tri par classe Bobby ou A → Z. Tes picks conseillés ne seront que des brawlers maxés (filtre strict). L'historique des drafts est aussi dans l'appli, sous le pool.
+6. Si la bulle disparaît (MIUI/HyperOS) : batterie de l'appli sur « Sans restriction » et démarrage automatique autorisé.
+
+## Utilisation
+
+« Lire l'écran » détecte mode, map, bans, alliés, ennemis et siège
+(inféré du nombre de picks lockés, snake 1-2-2-1) ; le statut sous le
+bouton dit ce qui a été lu ou pourquoi ça a échoué. Les éléments lus
+s'affichent en pastilles : tapoter un élément faux ouvre un petit choix de
+remplacement (mode, map, siège/first pick, ou brawler de remplacement /
+retrait). Aucun formulaire, aucune grille de saisie générale, aucun accès
+pool/historique/maj dans le panneau (v6) : tout ça est dans l'appli.
+Affichés dans l'ordre, sans ralentir la lecture : bans conseillés selon
+l'ordre de pick (avec ban à suggérer), ton top 3 parmi tes maxés uniquement,
+gadget/star power/hypercharge à équiper pour le top pick, alerte si un ennemi
+counter ton pick envisagé (avec plan B), note de la draft (avantage + manques
+de ton équipe), picks à suggérer à tes teammates par siège restant. Après la
+partie : Victoire/Défaite en un tap, verdict sur la draft et historique local
+(stats V/D par pick et par mode, rien ne sort du téléphone). Reset en un tap.
+
+## Lecture d'écran : ce qui est détecté, limites honnêtes
+
+OCR Tesseract (anglais, embarqué) sur la capture, correspondance floue au
+roster (ex. « C0lette » → Colette ; noms courts en exact seulement, Rico ≠
+Mico). Zones supposées de l'écran de draft : mode/map en haut, bans en haut
+dans les coins, alliés colonne gauche, ennemis colonne droite, centre ignoré
+(grille de sélection). Fiable si les noms sont affichés en texte net dans ces
+zones ; approximatif si la mise en page diffère, si les noms sont petits/
+stylisés, ou en phase de ban où la grille couvre l'écran. Pas de reconnaissance
+des portraits. V5 : noms de mode cherchés en anglais et en français
+(Braquage, Zone réservée, Chasse aux étoiles, Hors-jeu, Razzia de gemmes),
+mode déduit d'une map reconnue si le nom du mode n'est pas lu, siège et
+first pick inférés des picks lockés (ambigu à 1-1 et 2-2 : valeur gardée,
+corrigeable en tapotant la pastille siège). C'est une détection assistée :
+les pastilles disent ce qui a été lu, correction en tapotant l'élément.
+Non testé sur le Redmi de Tristan : précision réelle à valider en vraie
+draft, zones à ajuster ensuite si besoin.
+
+## Logique de draft : BobbyBS (stable)
+
+Manière de penser = les deux guides BobbyBS « The Best Draft Guide EVER »
+(parties 1 et 2) : 7 classes (throwers, space makers, anti-tanks, control,
+snipers, tanks, support), triangle control > anti-tank, tank > control,
+anti-tank > tank/agro. Modes agressifs (Brawl Ball, Hot Zone, Gem Grab) :
+first pick = meilleur anti-tank, picks 2-3 anti-tank/agro, late space maker
+ou tank si pas de réponse, last pick exploite le manque ennemi (thrower si
+personne peut l'atteindre). Heist : anti-tanks + dégâts au coffre. Bounty /
+Knockout : first pick solide qui survit à l'agro, Hypercharges valorisées en
+Knockout. Throwers gardés en last pick sauf protection d'équipe. Bans : ennemi
+first pick = les 3 plus forts de la map ; nous first pick = fort pick 2-3
+ennemi ou fort last pick dur à counter, sans bannir notre first pick.
+Sources : https://www.youtubesummary.com/summary/Vn13u4Uggqc et
+https://www.youtubesummary.com/summary/XHp3r_D9rAA
+
+## Spécificités par brawler (traits)
+
+Au-delà des exemples cités par Tristan, chaque brawler du roster couvert a ses
+traits draft dans `Data.java` : longue portée, anti-assassin, burst corps à
+corps, spawn d'entités (fort contre single shooters), tir traversant,
+passage au-dessus des murs, marche sur l'eau, wall-break, stun/knockback/
+silence, heal, bouclier, invisibilité, DPS anti-tank, dégâts au coffre,
+contrôle de zone, anti-thrower, Hypercharge forte, single-shot (faible
+contre les spawns), dash/mobilité. Le scoring utilise ces traits en
+interaction (spawner vs single shooters, pierce vs spawns, anti-assassin vs
+space makers, wall-jump sur map fermée, etc.) et les raisons affichées les
+citent quand c'est le facteur décisif.
+
+Couverture : 78 brawlers jouables/meta en ranked, traits renseignés pour
+chacun. Les brawlers hors meta ou très récents non listés (ex. Rey, Ruby,
+pas encore en ranked fin déc. 2026) ne sont pas couverts : couverture donc
+partielle sur le roster total, complète sur le pool ranked utile.
+
+## Meta datée : fin décembre 2026 (à mettre à jour)
+
+Par-dessus la logique Bobby : tops par mode et scores meta croisant
+Draft Lookout (20-27 déc. 2026, Chuck/Surge/Mr. P en tête), GamesNews
+(best brawlers by mode, données BrawlLab/TrophyCoach), StarrStats et les
+maps ranked de la saison (24 maps, 4 par mode, TrophyCoach). Les scores
+meta sont des estimations éditoriales, pas des stats officielles Supercell.
+À chaque patch d'équilibrage, mettre à jour `MODE_TOP` et les scores dans
+`app/src/main/java/fr/tristan/brawldraft/Data.java`, régénérer
+`remote/data.json` (`python3 remote/make_data.py <version> "<label>"`) et le
+publier sur GitHub.
+
+## Validation sur quiz d'autres créateurs
+
+Moteur testé (`tests/EngineTest.java`) sur les quiz AshBS et BrawlPick, sans
+changer la logique Bobby : 4 réponses attendues sur 5 dans le top 3 proposé
+(BrawlPick Hard Rock Mine, Sneaky Fields, Belle's Rock ; AshBS Layer Cake).
+Raté : AshBS Sneaky Fields (attendu Bull/Darryl/Moe, moteur propose
+Lou/Surge/Chester, anti-tanks défendables mais pas la réponse du quiz).
+Quiz bans Bobby : la logique est appliquée mais les noms proposés suivent la
+meta fin déc. 2026, pas celle de sa vidéo (ex. Double Swoosh ennemi first :
+Surge/Lou/Emz au lieu de Crow/Colette/Otis).
+
+## Limites honnêtes
+
+- Reconnaissance d'écran assistée, pas parfaite (voir ci-dessus) ; siège
+  inféré, à corriger via sa pastille si l'inférence se trompe.
+- Loadouts : builds classiques pour ~55 brawlers, noms à vérifier en jeu ;
+  absent de la table = « donnée inconnue » affiché, pas inventé.
+- Meta à mettre à jour à chaque patch, sinon les conseils vieillissent.
+- APK signé avec une clé debug locale, installation manuelle (pas de Play Store).
+  La maj depuis l'appli demande quand même la confirmation système Android.
+- Hébergement GitHub : dépôt public, fichiers lisibles par quiconque a l'URL
+  (meta/draft et appli uniquement, aucune donnée personnelle). L'APK y est
+  découpé en morceaux base64 texte (limite du connecteur GitHub : UTF-8
+  seulement), réassemblé et vérifié (taille + SHA-256) par l'appli avant
+  installation.
+- Compilé et vérifié (signature, permissions) sur la VM, pas encore testé sur
+  le téléphone de Tristan : bulle, capture, OCR en vraie draft, panneau
+  paysage et survie MIUI à valider en vrai.
+
+## Hébergement et mises à jour (v4, GitHub)
+
+Décision de Tristan (27 décembre 2026) : hébergement sur GitHub, compte
+TheKyper, dépôt public `brawl-draft-overlay`. Rien sur son Drive.
+URLs codées en dur dans l'appli (`RemoteData.java`) :
+
+- Données : https://raw.githubusercontent.com/TheKyper/brawl-draft-overlay/main/data.json
+- Manifest : https://raw.githubusercontent.com/TheKyper/brawl-draft-overlay/main/manifest.json
+- APK : morceaux `apk-v<N>/part-XX.b64` listés dans le manifest.
+
+Côté Tristan : rien à faire pour les maj de données (téléchargées à
+l'ouverture de l'appli et du panneau, cache local, secours embarqué hors
+ligne, version affichée dans l'appli). Pour une maj de code : ouvrir
+l'appli, vérification automatique, gros bouton « Mettre à jour » si une
+nouvelle version existe (sinon « À jour »), un tap, puis confirmer
+l'installation dans la fenêtre Android (inévitable hors Play Store).
+L'overlay signale au plus, en une ligne discrète, qu'une maj est dispo
+dans l'appli.
+
+Procédure maj données (Michel) : éditer `Data.java`/`Loadouts.java`,
+`python3 remote/make_data.py <dataVersion> "<label>"`, publier
+`remote/data.json` sur GitHub (même chemin `data.json`, ID/URL stables),
+vérifier le téléchargement raw non authentifié. Aucune réinstallation.
+
+Procédure maj code (Michel) : incrémenter version-code/name et le numéro
+du fichier APK ensemble, `./build.sh`, `python3 remote/make_release.py
+<N> <N.0>` (découpe base64 + `remote/manifest.json` avec taille et
+SHA-256), publier `manifest.json` et `apk-v<N>/*.b64` sur GitHub, vérifier
+les téléchargements raw non authentifiés (reassemblage = même SHA-256).
+
+État au 27 décembre 2026 au soir : v7 publiée (téléchargement robuste +
+APK allégé 3,38 Mo, 13 morceaux ; Tristan en v4 la reçoit directement via
+le manifest, saut de version OK). Avant : v6 publiée (overlay draft uniquement,
+pool/historique/maj dans l'appli ; commits 2253b262, efbc5218, 87f488b7,
+0458e9c5 manifest en dernier ; manifest raw vérifié, APK reconstitué
+depuis les morceaux = 4 981 620 octets, SHA-256 conforme b7b74338…).
+Tristan la reçoit via « Mettre à jour » dans le panneau de la v5, puis les
+maj suivantes se feront depuis l'appli. Avant : v5 publiée (interface
+lecture d'écran uniquement, pool visuel ; commits 30548e64, 0367a2a8,
+f9854777, 735647de ; SHA-256 e31b78e0…). Publication v4 initiale : faite. Tristan a créé le
+dépôt public `brawl-draft-overlay` et l'a ajouté à la sélection de l'app
+Muse ; Michel a publié `data.json`, `manifest.json` et
+`apk-v4/part-00..09.b64` sur `main` (commits fde72b65, cdafefe3,
+f6c8ab76). Téléchargements raw non authentifiés vérifiés : data et
+manifest identiques aux fichiers locaux (SHA-256), APK reconstitué depuis
+les 10 morceaux = 4 981 620 octets, SHA-256 conforme au manifest
+(fbfcea3a…). Les maj de données et de code passent donc par GitHub selon
+les procédures ci-dessus, sans réinstallation manuelle pour Tristan.
+Note connecteur : un push groupé de ~6,6 Mo échoue en HTTP 413
+(« request body too large ») ; publier en lots de ~2,8 Mo maximum
+(4 morceaux base64 par push passent).
