@@ -1,6 +1,6 @@
 {
- "dataVersion": 20261230,
- "label": "meta fin décembre 2026 + combos v15",
+ "dataVersion": 20261231,
+ "label": "meta recalibrée essais deepdraft 28 déc. 2026",
  "modes": [
   "Gem Grab",
   "Brawl Ball",
@@ -89,625 +89,625 @@
   {
    "name": "Surge",
    "cls": 2,
-   "meta": 94,
+   "meta": 97,
    "traits": 331778
   },
   {
    "name": "Lou",
    "cls": 2,
-   "meta": 92,
+   "meta": 96,
    "traits": 20738
   },
   {
    "name": "Colette",
    "cls": 2,
-   "meta": 92,
+   "meta": 93,
    "traits": 274432
   },
   {
    "name": "Otis",
    "cls": 2,
-   "meta": 90,
+   "meta": 80,
    "traits": 4354
   },
   {
    "name": "Chester",
    "cls": 2,
-   "meta": 90,
+   "meta": 95,
    "traits": 4102
   },
   {
    "name": "Crow",
    "cls": 2,
-   "meta": 90,
+   "meta": 69,
    "traits": 259
   },
   {
    "name": "Colt",
    "cls": 2,
-   "meta": 90,
+   "meta": 96,
    "traits": 12417
   },
   {
    "name": "Emz",
    "cls": 2,
-   "meta": 88,
+   "meta": 89,
    "traits": 16658
   },
   {
    "name": "Cordelius",
    "cls": 2,
-   "meta": 88,
+   "meta": 75,
    "traits": 266498
   },
   {
    "name": "Spike",
    "cls": 2,
-   "meta": 86,
+   "meta": 91,
    "traits": 20496
   },
   {
    "name": "R-T",
    "cls": 2,
-   "meta": 86,
+   "meta": 76,
    "traits": 131331
   },
   {
    "name": "Bea",
    "cls": 2,
-   "meta": 85,
+   "meta": 78,
    "traits": 135425
   },
   {
    "name": "Griff",
    "cls": 2,
-   "meta": 84,
+   "meta": 85,
    "traits": 4230
   },
   {
    "name": "Clancy",
    "cls": 2,
-   "meta": 84,
+   "meta": 69,
    "traits": 12288
   },
   {
    "name": "Gale",
    "cls": 2,
-   "meta": 84,
+   "meta": 88,
    "traits": 386
   },
   {
    "name": "Maisie",
    "cls": 2,
-   "meta": 84,
+   "meta": 74,
    "traits": 262402
   },
   {
    "name": "Shelly",
    "cls": 2,
-   "meta": 78,
+   "meta": 73,
    "traits": 262
   },
   {
    "name": "Mr. P",
    "cls": 3,
-   "meta": 95,
+   "meta": 89,
    "traits": 16392
   },
   {
    "name": "Bo",
    "cls": 3,
-   "meta": 94,
+   "meta": 78,
    "traits": 16393
   },
   {
    "name": "Jessie",
    "cls": 3,
-   "meta": 92,
+   "meta": 66,
    "traits": 73752
   },
   {
    "name": "Janet",
    "cls": 3,
-   "meta": 90,
+   "meta": 83,
    "traits": 16417
   },
   {
    "name": "Rico",
    "cls": 3,
-   "meta": 90,
+   "meta": 97,
    "traits": 12304
   },
   {
    "name": "Amber",
    "cls": 3,
-   "meta": 90,
+   "meta": 96,
    "traits": 28672
   },
   {
    "name": "Nita",
    "cls": 3,
-   "meta": 90,
+   "meta": 72,
    "traits": 16392
   },
   {
    "name": "Gene",
    "cls": 3,
-   "meta": 88,
+   "meta": 78,
    "traits": 769
   },
   {
    "name": "Sandy",
    "cls": 3,
-   "meta": 88,
+   "meta": 67,
    "traits": 18688
   },
   {
    "name": "8-Bit",
    "cls": 3,
-   "meta": 88,
+   "meta": 86,
    "traits": 28672
   },
   {
    "name": "Lumi",
    "cls": 3,
-   "meta": 88,
+   "meta": 81,
    "traits": 16642
   },
   {
    "name": "Stu",
    "cls": 3,
-   "meta": 88,
+   "meta": 92,
    "traits": 262402
   },
   {
    "name": "Leon",
    "cls": 3,
-   "meta": 86,
+   "meta": 75,
    "traits": 264196
   },
   {
    "name": "Squeak",
    "cls": 3,
-   "meta": 80,
+   "meta": 88,
    "traits": 16640
   },
   {
    "name": "Penny",
    "cls": 3,
-   "meta": 76,
+   "meta": 79,
    "traits": 24584
   },
   {
    "name": "Vince",
    "cls": 4,
-   "meta": 92,
+   "meta": 94,
    "traits": 521
   },
   {
    "name": "Mandy",
    "cls": 4,
-   "meta": 90,
+   "meta": 92,
    "traits": 196609
   },
   {
    "name": "Belle",
    "cls": 4,
-   "meta": 90,
+   "meta": 83,
    "traits": 131329
   },
   {
    "name": "Angelo",
    "cls": 4,
-   "meta": 90,
+   "meta": 88,
    "traits": 393281
   },
   {
    "name": "Brock",
    "cls": 4,
-   "meta": 90,
+   "meta": 95,
    "traits": 41089
   },
   {
    "name": "Pierce",
    "cls": 4,
-   "meta": 90,
+   "meta": 87,
    "traits": 131089
   },
   {
    "name": "Piper",
    "cls": 4,
-   "meta": 88,
+   "meta": 92,
    "traits": 393219
   },
   {
    "name": "Pearl",
    "cls": 4,
-   "meta": 88,
+   "meta": 83,
    "traits": 66563
   },
   {
    "name": "Byron",
    "cls": 4,
-   "meta": 86,
+   "meta": 83,
    "traits": 131585
   },
   {
    "name": "Gus",
    "cls": 4,
-   "meta": 86,
+   "meta": 88,
    "traits": 1281
   },
   {
    "name": "Juju",
    "cls": 0,
-   "meta": 93,
+   "meta": 77,
    "traits": 16456
   },
   {
    "name": "Tick",
    "cls": 0,
-   "meta": 90,
+   "meta": 70,
    "traits": 49152
   },
   {
    "name": "Sirius",
    "cls": 0,
-   "meta": 88,
+   "meta": 84,
    "traits": 20480
   },
   {
    "name": "Larry & Lawrie",
    "cls": 0,
-   "meta": 88,
+   "meta": 77,
    "traits": 24584
   },
   {
    "name": "Berry",
    "cls": 0,
-   "meta": 86,
+   "meta": 81,
    "traits": 25088
   },
   {
    "name": "Barley",
    "cls": 0,
-   "meta": 84,
+   "meta": 80,
    "traits": 24576
   },
   {
    "name": "Willow",
    "cls": 0,
-   "meta": 84,
+   "meta": 79,
    "traits": 4352
   },
   {
    "name": "Ziggy",
    "cls": 0,
-   "meta": 84,
+   "meta": 73,
    "traits": 16640
   },
   {
    "name": "Dynamike",
    "cls": 0,
-   "meta": 82,
+   "meta": 71,
    "traits": 16420
   },
   {
    "name": "Sprout",
    "cls": 0,
-   "meta": 80,
+   "meta": 82,
    "traits": 16512
   },
   {
    "name": "Grom",
    "cls": 0,
-   "meta": 78,
+   "meta": 62,
    "traits": 16512
   },
   {
    "name": "Melodie",
    "cls": 1,
-   "meta": 94,
+   "meta": 98,
    "traits": 271360
   },
   {
    "name": "Chuck",
    "cls": 1,
-   "meta": 94,
+   "meta": 86,
    "traits": 270368
   },
   {
    "name": "Nori",
    "cls": 1,
-   "meta": 93,
+   "meta": 90,
    "traits": 270400
   },
   {
    "name": "Edgar",
    "cls": 1,
-   "meta": 90,
+   "meta": 91,
    "traits": 294944
   },
   {
    "name": "Mortis",
    "cls": 1,
-   "meta": 90,
+   "meta": 92,
    "traits": 295424
   },
   {
    "name": "Alli",
    "cls": 1,
-   "meta": 90,
+   "meta": 83,
    "traits": 296960
   },
   {
    "name": "Kenji",
    "cls": 1,
-   "meta": 88,
+   "meta": 77,
    "traits": 295936
   },
   {
    "name": "Shade",
    "cls": 1,
-   "meta": 88,
+   "meta": 77,
    "traits": 294944
   },
   {
    "name": "Kaze",
    "cls": 1,
-   "meta": 88,
+   "meta": 84,
    "traits": 296960
   },
   {
    "name": "Fang",
    "cls": 1,
-   "meta": 86,
+   "meta": 75,
    "traits": 295168
   },
   {
    "name": "Darryl",
    "cls": 1,
-   "meta": 86,
+   "meta": 75,
    "traits": 262212
   },
   {
    "name": "Buzz",
    "cls": 1,
-   "meta": 84,
+   "meta": 79,
    "traits": 295232
   },
   {
    "name": "Lily",
    "cls": 1,
-   "meta": 84,
+   "meta": 75,
    "traits": 264196
   },
   {
    "name": "Mico",
    "cls": 1,
-   "meta": 82,
+   "meta": 76,
    "traits": 294944
   },
   {
    "name": "Moe",
    "cls": 1,
-   "meta": 84,
+   "meta": 82,
    "traits": 270340
   },
   {
    "name": "El Primo",
    "cls": 5,
-   "meta": 94,
+   "meta": 81,
    "traits": 270624
   },
   {
    "name": "Hank",
    "cls": 5,
-   "meta": 93,
+   "meta": 81,
    "traits": 17408
   },
   {
    "name": "Bibi",
    "cls": 5,
-   "meta": 92,
+   "meta": 77,
    "traits": 270592
   },
   {
    "name": "Bolt",
    "cls": 5,
-   "meta": 92,
+   "meta": 80,
    "traits": 263168
   },
   {
    "name": "Ash",
    "cls": 5,
-   "meta": 88,
+   "meta": 80,
    "traits": 262152
   },
   {
    "name": "Buster",
    "cls": 5,
-   "meta": 88,
+   "meta": 70,
    "traits": 263424
   },
   {
    "name": "Frank",
    "cls": 5,
-   "meta": 86,
+   "meta": 72,
    "traits": 8452
   },
   {
    "name": "Draco",
    "cls": 5,
-   "meta": 86,
+   "meta": 72,
    "traits": 278528
   },
   {
    "name": "Trunk",
    "cls": 5,
-   "meta": 86,
+   "meta": 69,
    "traits": 278528
   },
   {
    "name": "Damian",
    "cls": 5,
-   "meta": 86,
+   "meta": 69,
    "traits": 262400
   },
   {
    "name": "Bull",
    "cls": 5,
-   "meta": 84,
+   "meta": 79,
    "traits": 270468
   },
   {
    "name": "Rosa",
    "cls": 5,
-   "meta": 84,
+   "meta": 74,
    "traits": 17408
   },
   {
    "name": "Ollie",
    "cls": 5,
-   "meta": 84,
+   "meta": 75,
    "traits": 263424
   },
   {
    "name": "Jacky",
    "cls": 5,
-   "meta": 80,
+   "meta": 60,
    "traits": 16390
   },
   {
    "name": "Max",
    "cls": 6,
-   "meta": 88,
+   "meta": 86,
    "traits": 262658
   },
   {
    "name": "Kit",
    "cls": 6,
-   "meta": 88,
+   "meta": 73,
    "traits": 264704
   },
   {
    "name": "Wendy",
    "cls": 6,
-   "meta": 76,
+   "meta": 68,
    "traits": 25088
   },
   {
    "name": "Poco",
    "cls": 6,
-   "meta": 82,
+   "meta": 69,
    "traits": 784
   },
   {
    "name": "Pam",
    "cls": 6,
-   "meta": 80,
+   "meta": 63,
    "traits": 16904
   },
   {
    "name": "Doug",
    "cls": 6,
-   "meta": 78,
+   "meta": 77,
    "traits": 516
   },
   {
    "name": "Bonnie",
    "cls": 4,
-   "meta": 84,
+   "meta": 73,
    "traits": 204839
   },
   {
    "name": "Carl",
    "cls": 3,
-   "meta": 88,
+   "meta": 81,
    "traits": 283665
   },
   {
    "name": "Charlie",
    "cls": 3,
-   "meta": 88,
+   "meta": 75,
    "traits": 131849
   },
   {
    "name": "Cosmo",
    "cls": 3,
-   "meta": 78,
+   "meta": 74,
    "traits": 16643
   },
   {
    "name": "Eve",
    "cls": 4,
-   "meta": 88,
+   "meta": 71,
    "traits": 21097
   },
   {
    "name": "Finx",
    "cls": 3,
-   "meta": 84,
+   "meta": 75,
    "traits": 278785
   },
   {
    "name": "Gigi",
    "cls": 1,
-   "meta": 84,
+   "meta": 79,
    "traits": 264740
   },
   {
    "name": "Glowy",
    "cls": 6,
-   "meta": 84,
+   "meta": 76,
    "traits": 262914
   },
   {
    "name": "Gray",
    "cls": 6,
-   "meta": 88,
+   "meta": 89,
    "traits": 427905
   },
   {
    "name": "Jae-yong",
    "cls": 6,
-   "meta": 74,
+   "meta": 68,
    "traits": 262929
   },
   {
    "name": "Lola",
    "cls": 2,
-   "meta": 78,
+   "meta": 69,
    "traits": 275977
   },
   {
    "name": "Meeple",
    "cls": 3,
-   "meta": 78,
+   "meta": 76,
    "traits": 147779
   },
   {
    "name": "Meg",
    "cls": 5,
-   "meta": 78,
+   "meta": 68,
    "traits": 30465
   },
   {
    "name": "Mina",
    "cls": 1,
-   "meta": 84,
+   "meta": 89,
    "traits": 262918
   },
   {
    "name": "Najia",
    "cls": 3,
-   "meta": 84,
+   "meta": 87,
    "traits": 20760
   },
   {
    "name": "Nani",
    "cls": 4,
-   "meta": 84,
+   "meta": 81,
    "traits": 394725
   },
   {
@@ -725,312 +725,360 @@
   {
    "name": "Ruffs",
    "cls": 6,
-   "meta": 74,
+   "meta": 78,
    "traits": 65929
   },
   {
    "name": "Sam",
    "cls": 1,
-   "meta": 78,
+   "meta": 62,
    "traits": 271124
   },
   {
    "name": "Starr Nova",
    "cls": 1,
-   "meta": 90,
+   "meta": 88,
    "traits": 336436
   },
   {
    "name": "Tara",
    "cls": 3,
-   "meta": 88,
+   "meta": 73,
    "traits": 17309
   },
   {
    "name": "Thunder Frogs",
    "cls": 0,
-   "meta": 90,
+   "meta": 86,
    "traits": 58213
   }
  ],
  "modeTop": [
   [
-   "Surge",
-   "Bo",
-   "Janet",
-   "Mr. P",
-   "Lou",
-   "Emz",
-   "Edgar",
-   "Mortis",
-   "Gene",
-   "Sandy",
-   "Rico",
-   "Crow"
-  ],
-  [
-   "El Primo",
-   "Lou",
-   "Rico",
-   "Surge",
-   "Bibi",
-   "Edgar",
-   "Stu",
-   "Hank",
-   "Melodie",
    "Chester",
-   "Colette",
-   "Max"
+   "Surge",
+   "Rico",
+   "Lou",
+   "Melodie",
+   "Amber",
+   "Stu",
+   "Mortis",
+   "Spike",
+   "Janet",
+   "Vince",
+   "Gale"
   ],
   [
+   "Rico",
+   "Surge",
+   "Chester",
+   "Lou",
+   "Amber",
+   "Stu",
+   "Melodie",
+   "Spike",
+   "Colt",
+   "Vince",
+   "Emz",
+   "Edgar"
+  ],
+  [
+   "Colt",
+   "Colette",
    "Melodie",
    "Nori",
-   "Colette",
-   "8-Bit",
-   "Colt",
-   "Jessie",
-   "Nita",
-   "Chuck",
-   "Bibi",
-   "Berry",
-   "Crow",
-   "Brock"
-  ],
-  [
-   "Chuck",
-   "Surge",
-   "Bo",
-   "Emz",
-   "Lou",
-   "Juju",
    "Amber",
-   "Bibi",
-   "Tick",
-   "Sandy",
-   "Hank",
-   "Draco"
+   "Brock",
+   "8-Bit",
+   "Rico",
+   "Kaze",
+   "Angelo",
+   "Surge",
+   "Lou"
   ],
   [
-   "Mr. P",
+   "Surge",
+   "Amber",
+   "Melodie",
+   "Chester",
+   "Lou",
+   "Stu",
    "Vince",
+   "Spike",
+   "Emz",
+   "Chuck",
+   "Gale",
+   "Rico"
+  ],
+  [
    "Brock",
+   "Melodie",
    "Mandy",
-   "Tick",
+   "Piper",
    "Mortis",
-   "Piper",
-   "Belle",
-   "Gene",
-   "Edgar",
-   "Angelo",
-   "Gus"
+   "Mina",
+   "Gray",
+   "Najia",
+   "Vince",
+   "Lou",
+   "Amber",
+   "Surge"
   ],
   [
    "Brock",
-   "Mr. P",
    "Mandy",
-   "Pearl",
-   "Edgar",
    "Piper",
-   "Belle",
-   "Angelo",
+   "Gray",
+   "Rico",
+   "Najia",
    "Vince",
-   "Tick",
-   "Gus",
-   "Byron"
+   "Melodie",
+   "Mina",
+   "Lou",
+   "Angelo",
+   "Edgar"
   ]
  ],
  "mapTop": {
   "Gem Grab|Double Swoosh": [
+   "Chester",
    "Surge",
-   "Bo",
-   "Edgar",
-   "Janet",
-   "Mortis",
+   "Lou",
+   "Amber",
+   "Melodie",
+   "Stu",
+   "Spike",
    "Emz"
   ],
   "Gem Grab|Gem Fort": [
-   "Surge",
-   "Bo",
-   "Janet",
-   "Emz",
-   "Lou",
-   "Rico"
-  ],
-  "Gem Grab|Hard Rock Mine": [
-   "Bo",
    "Rico",
    "Surge",
-   "Emz",
-   "Janet",
+   "Chester",
+   "Lou",
+   "Melodie",
+   "Amber",
+   "Mortis",
+   "Stu"
+  ],
+  "Gem Grab|Hard Rock Mine": [
+   "Surge",
+   "Rico",
+   "Chester",
+   "Lou",
+   "Melodie",
+   "Amber",
+   "Stu",
    "Mortis"
   ],
   "Gem Grab|Undermine": [
+   "Chester",
+   "Rico",
    "Surge",
-   "Bo",
-   "Edgar",
-   "Mortis",
-   "Janet",
-   "Lou"
+   "Lou",
+   "Melodie",
+   "Amber",
+   "Stu",
+   "Mortis"
   ],
   "Brawl Ball|Center Stage": [
    "Rico",
-   "El Primo",
-   "Lou",
+   "Chester",
    "Surge",
-   "Edgar",
-   "Stu"
-  ],
-  "Brawl Ball|Pinball Dreams": [
-   "Bibi",
-   "Surge",
-   "El Primo",
    "Lou",
-   "Edgar",
-   "Chester"
-  ],
-  "Brawl Ball|Sneaky Fields": [
-   "Bibi",
-   "Emz",
-   "El Primo",
-   "Edgar",
-   "Lou",
-   "Surge"
-  ],
-  "Brawl Ball|Triple Dribble": [
-   "Thunder Frogs",
-   "Bibi",
-   "El Primo",
-   "Rico",
-   "Lou",
-   "Max"
-  ],
-  "Heist|Bridge Too Far": [
-   "8-Bit",
-   "Jessie",
+   "Amber",
+   "Spike",
    "Melodie",
-   "Nori",
-   "Colt",
-   "Colette"
-  ],
-  "Heist|Hot Potato": [
-   "Nori",
-   "Nita",
-   "Melodie",
-   "Jessie",
-   "Berry",
-   "Colette"
-  ],
-  "Heist|Kaboom Canyon": [
-   "Melodie",
-   "Nori",
-   "Colt",
-   "Colette",
-   "8-Bit",
-   "Brock"
-  ],
-  "Heist|Safe Zone": [
-   "Nori",
-   "Jessie",
-   "Melodie",
-   "8-Bit",
-   "Colette",
    "Colt"
   ],
-  "Hot Zone|Dueling Beetles": [
-   "Chuck",
-   "Bibi",
-   "Bo",
+  "Brawl Ball|Pinball Dreams": [
+   "Rico",
    "Surge",
+   "Chester",
+   "Lou",
+   "Stu",
+   "Melodie",
+   "Amber",
+   "Colt"
+  ],
+  "Brawl Ball|Sneaky Fields": [
+   "Rico",
+   "Surge",
+   "Chester",
+   "Lou",
+   "Amber",
+   "Spike",
    "Emz",
+   "Stu"
+  ],
+  "Brawl Ball|Triple Dribble": [
+   "Rico",
+   "Surge",
+   "Lou",
+   "Chester",
+   "Melodie",
+   "Stu",
+   "Amber",
+   "Spike"
+  ],
+  "Heist|Bridge Too Far": [
+   "Colt",
+   "Colette",
+   "Melodie",
+   "Brock",
+   "Piper",
+   "8-Bit",
+   "Nori",
+   "Amber"
+  ],
+  "Heist|Hot Potato": [
+   "Colt",
+   "Melodie",
+   "Colette",
+   "Rico",
+   "Surge",
+   "Nori",
+   "Amber",
    "Lou"
+  ],
+  "Heist|Kaboom Canyon": [
+   "Colt",
+   "Colette",
+   "Melodie",
+   "Amber",
+   "Nori",
+   "8-Bit",
+   "Brock",
+   "Angelo"
+  ],
+  "Heist|Safe Zone": [
+   "Colt",
+   "Colette",
+   "Melodie",
+   "Brock",
+   "8-Bit",
+   "Nori",
+   "Amber",
+   "Angelo"
+  ],
+  "Hot Zone|Dueling Beetles": [
+   "Surge",
+   "Amber",
+   "Chester",
+   "Melodie",
+   "Lou",
+   "Stu",
+   "Emz",
+   "Spike"
   ],
   "Hot Zone|Open Business": [
-   "Chuck",
-   "Tick",
    "Surge",
-   "Bo",
+   "Amber",
+   "Chester",
+   "Stu",
+   "Melodie",
+   "Lou",
    "Emz",
-   "Lou"
+   "Spike"
   ],
   "Hot Zone|Parallel Plays": [
-   "Juju",
+   "Surge",
+   "Melodie",
    "Lou",
-   "Chuck",
-   "Bo",
-   "Emz",
-   "Surge"
+   "Chester",
+   "Amber",
+   "Stu",
+   "Juju",
+   "Nori"
   ],
   "Hot Zone|Ring of Fire": [
-   "Bo",
-   "Chuck",
    "Surge",
-   "Bibi",
-   "Emz",
-   "Juju"
+   "Amber",
+   "Chester",
+   "Melodie",
+   "Lou",
+   "Rico",
+   "Colette",
+   "Vince"
   ],
   "Bounty|Dry Season": [
-   "Mr. P",
-   "Tick",
-   "Vince",
    "Brock",
    "Mandy",
-   "Mortis"
+   "Melodie",
+   "Mortis",
+   "Piper",
+   "Mina",
+   "Lou",
+   "Najia"
   ],
   "Bounty|Hideout": [
-   "Vince",
-   "Tick",
-   "Mr. P",
    "Brock",
    "Piper",
-   "Gene"
+   "Melodie",
+   "Mandy",
+   "Mortis",
+   "Mina",
+   "Max",
+   "Najia"
   ],
   "Bounty|Layer Cake": [
-   "Edgar",
-   "Tick",
-   "Mr. P",
+   "Brock",
+   "Mandy",
+   "Surge",
+   "Melodie",
+   "Rico",
    "Mortis",
-   "Vince",
-   "Brock"
+   "Lou",
+   "Amber"
   ],
   "Bounty|Shooting Star": [
-   "Mandy",
-   "Tick",
-   "Brock",
-   "Mr. P",
    "Piper",
-   "Belle"
+   "Brock",
+   "Melodie",
+   "Mandy",
+   "Angelo",
+   "Gray",
+   "Mina",
+   "Najia"
   ],
   "Knockout|Belle's Rock": [
    "Brock",
-   "Tick",
-   "Mr. P",
-   "Pearl",
+   "Rico",
    "Mandy",
+   "Gray",
+   "Piper",
+   "Najia",
+   "Vince",
    "Edgar"
   ],
   "Knockout|Flaring Phoenix": [
-   "Edgar",
-   "Tick",
    "Brock",
-   "Mr. P",
-   "Pearl",
-   "Angelo"
+   "Mandy",
+   "Gray",
+   "Piper",
+   "Edgar",
+   "Lou",
+   "Vince",
+   "Najia"
   ],
   "Knockout|New Horizons": [
    "Brock",
-   "Mr. P",
+   "Piper",
    "Mandy",
-   "Pearl",
-   "Belle",
-   "Vince"
+   "Gray",
+   "Colt",
+   "Melodie",
+   "Rico",
+   "Mina"
   ],
   "Knockout|Out in the Open": [
-   "Brock",
-   "Mr. P",
-   "Mandy",
    "Piper",
-   "Belle",
-   "Gus"
+   "Brock",
+   "Mandy",
+   "Angelo",
+   "Pearl",
+   "Najia",
+   "Vince",
+   "Mina"
   ]
  },
  "safeDmg": [

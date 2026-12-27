@@ -1,5 +1,38 @@
 # Brawl Draft Overlay
 
+V23 : 1000 essais sur deepdraft pour de vrai (correction Tristan
+28 déc. 2026 : « Quand je t'ai dit de faire 1000 essais c'était sur
+deepdraft »). Exploration : pas de page puzzle sur deepdraft.fr, mais
+son moteur Deep Draft v2.1.2 (profil fit) tourne dans le navigateur
+depuis des fichiers publics (engine.worker.js + statistiques par map
+per_map_draft_analytics.json, map_gamemodes.json, brawler_boosts.json).
+Téléchargés une fois, exécutés en local sous Node, jamais commités ni
+redistribués. Protocole : mêmes 1000 positions que Train1000 (800
+picks + 200 bans, 24 maps, sièges variés, pool restreint 40 %), notre
+top 1 jugé par deepdraft : regret en points de victoire estimés entre
+la suite optimale après notre pick et après son meilleur pick.
+Avant correction : pick identique au sien 254/800, son meilleur dans
+notre top 3 441/800, regret moyen 5,35 points, médian 2,88.
+Diagnostic : meta datée, Rico/Surge/Piper/Chester/Brock/Amber/Mandy
+sous-évalués, El Primo/Bo/Mr. P/Edgar sur-évalués.
+Corrections : scores meta, tops par mode et tops par map recalibrés
+sur la force de base deepdraft par map (winrate x userate^0,85,
+agrégée), poids du top map relevé dans Engine.
+Après correction, mêmes positions : pick identique 399/800, son
+meilleur dans notre top 3 629/800, regret moyen 2,78, médian 0.
+Validation sur 1000 positions fraîches jamais utilisées pour corriger :
+418/800 identiques, 643/800 top 3, regret moyen 2,71.
+Bans : identique 14/200 puis 22/200 en frais, regret moyen environ
+1 point ; le modèle de ban deepdraft est séquentiel (bleu x3 puis
+rouge x3) alors que le jeu ban en aveugle simultané, comparaison
+indicative seulement. Limites : positions générées plausibles, pas de
+vraies drafts ; deepdraft juge avec sa propre évaluation apprise sur
+des parties ranked, ce n'est pas une vérité terrain indépendante ;
+siège 6 sans regret calculable (pas de suite), compté en identité
+seulement. Harnais : tests/DeepDraft1000.java exporte les positions ;
+le juge deepdraft reste local, hors dépôt. À chaque mise à jour du
+jeu : retélécharger ses fichiers publics et rejouer le protocole.
+
 V20 : import par tag + entraînement intensif deepdraft (retours Tristan
 27 décembre 2026 : « Sinon tu ne peux pas récupérer les données de mes
 brawlers avec mon # ? », « Entraîne toi énormément sur deepdraft ça a
@@ -440,3 +473,17 @@ et Open Business (Colt attendu, moteur Chuck/Surge meta Hot Zone actuelle) :
 Leçons intégrées sans surajustement : anticipation du last pick ennemi
 (pression dur à counter, picks hard-counterables pénalisés), manque de DPS
 d'équipe comblé par DPS wall-break, pression Brawl Ball map fermée.
+
+V21/V22 : 1000 essais d'entraînement (demande Tristan 28 déc. 2026 :
+« Continue a t'entraîner, tu fais 1000 essais et tu me dis combien sont
+bons et tu corrige »). Protocole `tests/Train1000.java` : 800 picks +
+200 bans stratifiés 6 modes x 4 maps, sièges et pools variés, oracle
+indépendant à poids différents, pick bon = regret oracle <= 3.
+Avant correction : 688/1000 bons. Corrections : lookahead renforcé
+(1,15 -> 2,0, 16 candidats), anti-tank moins empilé, control contre
+anti-tank relevé, principe Tristan « parfois certains picks off meta
+sont meilleurs que la meta » : bonus counter proportionnel au nombre
+d'ennemis counterés, compensant en partie un retard de meta, sans
+règle rigide. Après : 696/1000 sur la graine d'entraînement, 716 et
+712 sur deux graines fraîches. Limite : oracle maison, pas des
+parties réelles ni deepdraft rejoué.
