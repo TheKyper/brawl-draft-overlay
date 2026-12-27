@@ -1,5 +1,29 @@
 # Brawl Draft Overlay
 
+V20 : import par tag + entraînement intensif deepdraft (retours Tristan
+27 décembre 2026 : « Sinon tu ne peux pas récupérer les données de mes
+brawlers avec mon # ? », « Entraîne toi énormément sur deepdraft ça a
+l'air très bien », compte rendu d'entraînement demandé).
+Import : API officielle Brawl Stars, GET /v1/players/{tag}, via le proxy
+public RoyaleAPI (bsproxy.royaleapi.dev, IP 45.79.218.79 à mettre en
+liste blanche à la création de la clé sur developer.brawlstars.com).
+Aucune clé secrète dans l'APK ni dans le dépôt : Tristan saisit son tag
+et sa propre clé dans l'appli, stockés sur son téléphone seul.
+L'API donne niveau, gadgets, star powers et gears de chaque brawler
+débloqué ; elle n'expose ni hypercharge ni buffies (vérifié le
+27 décembre 2026), donc fusion incrémentale sans dégrader les infos
+scan/manuelles, pool complété avec les niveau 11 importés.
+Deepdraft : ses positions sont en JavaScript, non lisibles en texte ;
+principes statistiques intégrés au moteur : évaluation de position
+entière (meta, counters par paires, triangle, lanes, combos, manques)
+et lookahead sur la suite du snake (réponse ennemie la plus
+punissante, puis notre meilleure réponse). Bonus combo allié renforcé
+(Gray + Doug de nouveau dans le top 3, Gene + Kit en premier choix).
+Mesure simulation (240 positions seedées, 24 maps) : pick du moteur
+meilleur que le pick meta pur sur la valeur de position dans 110 cas,
+égal 92, pire 38. Quiz : voir compte rendu dans le channel.
+Non testé sur son Redmi : import réel avec sa clé à valider.
+
 V18 : lecture de draft calibrée sur capture réelle (draft Bounty Hideout
 de Tristan, 27 décembre 2026) et interfaces cherchées sur internet
 (phase de ban simultanée aveugle, même disposition ; écran de détail :
