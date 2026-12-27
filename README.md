@@ -1,5 +1,7 @@
 # Brawl Draft Overlay
 
+V13 : scan de l'écran de détail d'un brawler (retour Tristan : « l'écran du jeu des brawlers affiche bien si j'ai les gadjet star power et hyper mais on ne peut pas voir lesquels »). Bouton « Scanner ce brawler » dans le panneau : sur l'écran de détail, lit le nom et la possession gadget/star/hyper affichée en texte, retient sans dégrader, retour visible du texte lu. Quels objets précisément : correction manuelle par appui long dans l'appli, retenue aussi, pas besoin de tout refaire.
+
 V12 : tout appliquer (retours Tristan 27 décembre 2026 : « Ajoute les
 avec leurs kit », « Essais de tout appliquer », alourdissement raisonnable
 accepté, instructions du haut retirées, scan collection qui ne détectait
