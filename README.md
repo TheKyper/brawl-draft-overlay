@@ -1,5 +1,18 @@
 # Brawl Draft Overlay
 
+V24 : gears affichés (retours Tristan 28 déc. 2026 : « Il manque
+aussi les gear dans les infos de mes brawlers », « A moins que ce ne
+soit pas affiché »). Diagnostic : l'import par tag récupérait bien le
+compte de gears et le moteur le comptait, mais le badge « G n/2 »
+était en fin de texte long sur les boutons du pool, tronqué à
+l'écran, et les noms des gears n'étaient pas gardés. Corrigé : noms
+des gears récupérés par l'API et mémorisés, badge « ⚙n/2 » tôt dans
+le badge, boutons du pool sur deux lignes (nom puis infos), noms
+visibles en appui long avec les gadgets, journal d'import avec les
+noms. Au passage : scan détail, le mot gadget remplit les gadgets
+(il remplissait les gears), le mot gear remplit les gears ; moteur,
+pénalité si aucun gadget. Test tests/V24Test.java vert.
+
 V23 : 1000 essais sur deepdraft pour de vrai (correction Tristan
 28 déc. 2026 : « Quand je t'ai dit de faire 1000 essais c'était sur
 deepdraft »). Exploration : pas de page puzzle sur deepdraft.fr, mais
