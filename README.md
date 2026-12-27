@@ -1,5 +1,22 @@
 # Brawl Draft Overlay
 
+V18 : lecture de draft calibrée sur capture réelle (draft Bounty Hideout
+de Tristan, 27 décembre 2026) et interfaces cherchées sur internet
+(phase de ban simultanée aveugle, même disposition ; écran de détail :
+slots étiquetés GADGET/GEAR/STAR POWER/GEAR/HYPERCHARGE à droite).
+Vraie disposition : mode/map dans le bandeau haut centre, alliés en
+lignes à gauche, ennemis en bas à gauche, grille de sélection en
+portraits sans noms à droite, bans en pins barrés. Zones OCR et slots
+portraits recalibrés sur ces positions, passe zoomée sur le bandeau
+mode/map, la grille ne peut plus inventer de pick (MAX lu comme Max).
+Simulation du matching portraits sur sa capture avec les templates
+Brawlify : corrélation couleur faible en général, match sûr à 0,58
+(Vince), slots vides sous 0,46, pins de ban sous 0,37. Seuil abaissé de
+0,72 (jamais atteint) à 0,50 avec marge 0,08 : seuls les picks certains
+sont remplis, le reste se corrige en tapotant les pastilles. Honnête :
+picks et bans en portraits restent la partie faible, à améliorer avec
+ses retours de vraie draft.
+
 V17 : scan de collection calibré sur capture réelle (retour Tristan
 27 décembre 2026 : « Ça n'arrive pas a détecter les brawlers quand je
 suis dans brawler in-game, sans avoir lancé de partie de ranked »,
