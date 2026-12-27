@@ -1,5 +1,29 @@
 # Brawl Draft Overlay
 
+V17 : scan de collection calibré sur capture réelle (retour Tristan
+27 décembre 2026 : « Ça n'arrive pas a détecter les brawlers quand je
+suis dans brawler in-game, sans avoir lancé de partie de ranked »,
+capture de l'écran collection trié par classe, section TANKS fournie).
+Diagnostic : les noms sont grands et nets sur la capture, zéro
+détection venait donc de l'OCR plein écran sur grille colorée et/ou de
+la capture, pas de l'écran. Corrections : OCR collection en tuiles 3x2
+agrandies x2 avec recouvrement, passes binarisées et PSM 12 en secours
+si moins de 3 brawlers reconnus, diagnostic visible par passe, texte lu
+et presque-reconnus affichés, miniature de ce qui a été capturé montrée
+dans le panneau en cas d'échec. Deux bugs trouvés par le calibrage :
+le badge niveau rose est en haut à droite de la carte, très au-dessus
+du nom, hors de l'ancienne fenêtre d'association ; et norm() convertissait
+« 11 » en « ll », le niveau 11 n'était jamais associé. Association du
+niveau recalibrée sur la capture (position attendue du badge, écarte rang
+et compteur de buffies), tolérance de correspondance relevée avec marge
+meilleur/deuxième, paire de mots réservée aux noms en deux mots.
+Test `tests/V17Test.java` sur les coordonnées de la capture : 12/12
+brawlers reconnus avec les bons niveaux. La bulle visible à droite sur
+sa capture système ne masque rien dans la capture de l'appli : le
+panneau se ferme et la bulle est retirée avant la prise. Reste à valider
+sur son Redmi, miniature et diagnostic diront ce qui bloque si ça rate
+encore.
+
 V16 : mode accessibilité optionnel (Tristan a dit oui le 27 décembre 2026,
 après « Quand je veux scanner mes brawlers ça demande l'autorisation de
 regarder l'écran a chaque fois, comment je l'autorise une fois pour
