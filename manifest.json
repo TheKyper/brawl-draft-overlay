@@ -1,20 +1,20 @@
 {
- "appVersionCode": 5,
- "appVersionName": "5.0",
- "apkFile": "BrawlDraftOverlay-v5.apk",
+ "appVersionCode": 6,
+ "appVersionName": "6.0",
+ "apkFile": "BrawlDraftOverlay-v6.apk",
  "apkSize": 4981620,
- "apkSha256": "e31b78e0e2aedfea84da936c3221277f996bfbd83c252d5804c754f432c45668",
+ "apkSha256": "b7b74338cf2725fddd68c55dfc030b2ef96c0846b15685e011f5cd3797a34b9b",
  "apkChunks": [
-  "apk-v5/part-00.b64",
-  "apk-v5/part-01.b64",
-  "apk-v5/part-02.b64",
-  "apk-v5/part-03.b64",
-  "apk-v5/part-04.b64",
-  "apk-v5/part-05.b64",
-  "apk-v5/part-06.b64",
-  "apk-v5/part-07.b64",
-  "apk-v5/part-08.b64",
-  "apk-v5/part-09.b64"
+  "apk-v6/part-00.b64",
+  "apk-v6/part-01.b64",
+  "apk-v6/part-02.b64",
+  "apk-v6/part-03.b64",
+  "apk-v6/part-04.b64",
+  "apk-v6/part-05.b64",
+  "apk-v6/part-06.b64",
+  "apk-v6/part-07.b64",
+  "apk-v6/part-08.b64",
+  "apk-v6/part-09.b64"
  ],
  "dataVersion": 20261227
 }
