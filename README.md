@@ -390,3 +390,29 @@ dépassé sans le signaler. Aucun quiz public de Drage, Sans ou des pros
 ci-dessus trouvé le 27 décembre 2026 : seuls les ban quiz BobbyBS Part 2 et
 la cheat sheet SpenLC saison 57 ont servi de tests, plus les quiz AshBS
 déjà présents à titre secondaire.
+
+
+## v19 (27 décembre 2026) : scan collection, détail, entraînement quiz
+
+Retours Tristan : instructions d'accessibilité retirées de l'appli (service
+gardé), scan de collection incomplet (78/111 après scroll complet) et Bull
+détecté comme Hank sur sa page de détail. Causes : les passes tuiles OCR ne
+se lançaient que si moins de 3 brawlers reconnus, alors que le plein écran
+seul en reconnaît ~7 sur ~12 visibles ; le scan détail prenait le premier
+nom d'une HashMap. Corrections : tuiles tant que ~11 noms non atteints avec
+arrêt anticipé, tuiles x1,5 au lieu de x2, noms courts tolérant 1 erreur,
+meilleure occurrence gardée, retour des manquants par nom ; détail pondéré
+par la taille du titre, rien enregistré si ambigu. Tests `tests/V19Test.java`.
+
+Entraînement (demande Tristan : « Entraîne toi grâce aux deux ») :
+deepdraft.fr (moteur statistique, puzzles et arena en JavaScript, positions
+non lisibles en texte le 27 décembre, principes retenus : évaluation de
+position par stats ranked récentes) et Draft Quiz AshBS Instagram/X
+(19-20 décembre, plus Dueling Beetles 10 décembre). Mesure moteur : quiz
+AshBS récents, réponse attendue dans le top 3 sur Easy Sneaky et Layer Cake,
+ratés sur Hot Potato (Edgar attendu, moteur Nori/Chuck meta Heist actuelle)
+et Open Business (Colt attendu, moteur Chuck/Surge meta Hot Zone actuelle) :
+écarts assumés, meta fin décembre pondérée au-dessus de la réponse quiz.
+Leçons intégrées sans surajustement : anticipation du last pick ennemi
+(pression dur à counter, picks hard-counterables pénalisés), manque de DPS
+d'équipe comblé par DPS wall-break, pression Brawl Ball map fermée.
