@@ -1,5 +1,17 @@
 # Brawl Draft Overlay
 
+V28 : build en chiffres et alignement (retours Tristan 28 déc. 2026 :
+« Pour la suggestion de build pas besoin de dire le nom des gadget et
+star power, dis simplement le premier ou le deuxième pour chacun »,
+« Écrits le en chiffres dans l'overlay », « Sur la photo, le dernier
+texte de l'overlay semble un peu trop bas par rapport au cadre »).
+La carte Build affiche « Gadget 1/2 • Star power 1/2 », variante agro
+comprise (« le gadget 1 si... »), plus aucun nom. Ordre 1/2 vérifié
+sur la liste publiée des kits, Rey et Ruby compris, pour les 76
+builds. Dernier texte des cartes calé en haut du cadre, sans le
+padding de police par défaut, marge basse du panneau relevée.
+Test tests/V28Test.java vert. Non testé sur son Redmi.
+
 V27 : panneau réduit (retour Tristan 28 déc. 2026 : « c'est par dessus
 brawlers, je ne pourrai plus pick, il faut que ça soit moins large,
 toujours reduisable et je ne veut pas le texte en haut qui dit draft

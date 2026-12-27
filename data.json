@@ -1,5 +1,5 @@
 {
- "dataVersion": 20261231,
+ "dataVersion": 20270101,
  "label": "meta recalibrée essais deepdraft 28 déc. 2026",
  "modes": [
   "Gem Grab",
@@ -1332,460 +1332,460 @@
  },
  "loadouts": {
   "Surge": [
-   "Power Shield",
-   "Serve Ice Cold",
+   "2",
+   "2",
    "Hypercharge pour le teamfight, pas en 1v1",
-   "Power Shield obligatoire contre l'agro"
+   "le gadget 2 obligatoire contre l'agro"
   ],
   "Lou": [
-   "Ice Block",
-   "Hypothermia",
+   "1",
+   "2",
    "Hypercharge sur la zone/objective",
-   "Ice Block pour survivre au dive"
+   "le gadget 1 pour survivre au dive"
   ],
   "Colette": [
-   "Gotcha!",
-   "Mass Tax",
+   "2",
+   "2",
    "Hypercharge aller-retour sur le tank/coffre",
-   "Na-ah! si beaucoup de dégâts entrants"
+   "le gadget 1 si beaucoup de dégâts entrants"
   ],
   "Otis": [
-   "Dormant Star",
-   "Stencil Glue",
+   "1",
+   "1",
    "Hypercharge pour lock le carry ennemi",
-   "Dormant Star contre l'assassin"
+   "le gadget 1 contre l'assassin"
   ],
   "Chester": [
-   "Candy Beans",
-   "Bell'O'Mania",
+   "2",
+   "1",
    "Hypercharge selon le super tiré, garde le stun",
-   "Spicy Dice si tu veux forcer le stun"
+   "le gadget 1 si tu veux forcer le stun"
   ],
   "Crow": [
-   "Slowing Toxin",
-   "Extra Toxic",
+   "2",
+   "1",
    "Hypercharge pour finir les low HP",
-   "Defense Booster contre l'agro"
+   "le gadget 1 contre l'agro"
   ],
   "Colt": [
-   "Silver Bullet",
-   "Magnum Special",
+   "2",
+   "2",
    "Hypercharge en ligne sur le coffre/zone",
-   "Speedloader si map fermée"
+   "le gadget 1 si map fermée"
   ],
   "Emz": [
-   "Friendzoner",
-   "Bad Karma",
+   "1",
+   "1",
    "Hypercharge pour tenir la zone",
-   "Friendzoner contre les tanks qui rushent"
+   "le gadget 1 contre les tanks qui rushent"
   ],
   "Cordelius": [
-   "Poison Mushroom",
-   "Comboshrooms",
+   "2",
+   "1",
    "Hypercharge sur le carry isolé",
-   "Replanting pour esquiver"
+   "le gadget 1 pour esquiver"
   ],
   "Spike": [
-   "Life Plant",
-   "Curveball",
+   "2",
+   "2",
    "Hypercharge sur le choke",
-   "Popping Pincushion contre l'agro proche"
+   "le gadget 1 contre l'agro proche"
   ],
   "Mr. P": [
-   "Porter Reinforcements",
-   "Handle With Care",
+   "2",
+   "1",
    "Hypercharge pour saturer les snipers",
-   "Service Bell si tes porteurs meurent vite"
+   "le gadget 1 si tes porteurs meurent vite"
   ],
   "Bo": [
-   "Tripwire",
-   "Snatch 'n' Grab",
+   "2",
+   "2",
    "Hypercharge pour verrouiller le mid",
-   "Super Totem si compo super-dépendante"
+   "le gadget 1 si compo super-dépendante"
   ],
   "Jessie": [
-   "Spark Plug",
-   "Energize",
+   "1",
+   "1",
    "Hypercharge tourelle sur l'objectif",
-   "Recoil Spring si tourelle focus"
+   "le gadget 2 si tourelle focus"
   ],
   "Rico": [
-   "Bouncy Castle",
-   "Super Bouncy",
+   "2",
+   "1",
    "Hypercharge dans les couloirs",
-   "Multiball Launcher contre l'agro proche"
+   "le gadget 1 contre l'agro proche"
   ],
   "Amber": [
-   "Dancing Flames",
-   "Wild Flames",
+   "2",
+   "1",
    "Hypercharge pour brûler la zone",
-   "Dancing Flames contre l'assassin"
+   "le gadget 2 contre l'assassin"
   ],
   "Nita": [
-   "Faux Fur",
-   "Hyper Bear",
+   "2",
+   "2",
    "Hypercharge ours sur l'objectif",
-   "Bear Paws pour stun l'agro"
+   "le gadget 1 pour stun l'agro"
   ],
   "Gene": [
-   "Lamp Blowout",
-   "Magic Puffs",
+   "1",
+   "1",
    "Hypercharge pull sur le carry",
-   "Lamp Blowout contre l'assassin"
+   "le gadget 1 contre l'assassin"
   ],
   "Sandy": [
-   "Sweet Dreams",
-   "Rude Sands",
+   "2",
+   "2",
    "Hypercharge pour l'engage d'équipe",
-   "Sleep Stimulator pour survivre"
+   "le gadget 1 pour survivre"
   ],
   "Stu": [
-   "Speed Zone",
-   "Zero Drag",
+   "1",
+   "1",
    "Hypercharge dashs enchaînés",
-   "Breakthrough contre les murs/throwers"
+   "le gadget 2 contre les murs/throwers"
   ],
   "Leon": [
-   "Lollipop Drop",
-   "Invisiheal",
+   "2",
+   "2",
    "Hypercharge invisibilité pour le flank",
-   "Clone Projector pour bait les supers"
+   "le gadget 1 pour bait les supers"
   ],
   "Mandy": [
-   "Hard Candy",
-   "In My Sights",
+   "1",
+   "1",
    "Hypercharge en ligne droite sur l'objectif",
-   "Cookie Crumbs si map fermée"
+   "le gadget 2 si map fermée"
   ],
   "Belle": [
-   "Reverse Polarity",
-   "Grounded",
+   "2",
+   "2",
    "Hypercharge marque sur le tank",
-   "Nest Egg contre l'assassin"
+   "le gadget 1 contre l'assassin"
   ],
   "Brock": [
-   "Rocket Fuel",
-   "Rocket No. Four",
+   "2",
+   "2",
    "Hypercharge pour ouvrir la map",
-   "Rocket Laces pour fuir l'agro"
+   "le gadget 1 pour fuir l'agro"
   ],
   "Piper": [
-   "Auto Aimer",
-   "Snappy Sniping",
+   "1",
+   "2",
    "Hypercharge pour fuir/repositionner",
-   "Homemade Recipe si map fermée"
+   "le gadget 2 si map fermée"
   ],
   "Byron": [
-   "Shot In The Arm",
-   "Malaise",
+   "1",
+   "1",
    "Hypercharge heal/dégâts sur le teamfight",
-   "Booster Shots si compo tank"
+   "le gadget 2 si compo tank"
   ],
   "Gus": [
-   "Kooky Popper",
-   "Health Bonanza",
+   "1",
+   "1",
    "Hypercharge bouclier sur le carry",
-   "Soul Switcher en urgence"
+   "le gadget 2 en urgence"
   ],
   "Tick": [
-   "Last Hurrah",
-   "Well Oiled",
+   "2",
+   "1",
    "Hypercharge tête sur l'objectif",
-   "Last Hurrah contre l'assassin"
+   "le gadget 2 contre l'assassin"
   ],
   "Barley": [
-   "Sticky Syrup Mixer",
-   "Medical Use",
+   "1",
+   "1",
    "Hypercharge sur la zone",
-   "Herbal Tonic pour tenir"
+   "le gadget 2 pour tenir"
   ],
   "Dynamike": [
-   "Satchel Charge",
-   "Demolition",
+   "2",
+   "2",
    "Hypercharge sur le regroupement",
-   "Fidget Spinner pour fuir"
+   "le gadget 1 pour fuir"
   ],
   "Edgar": [
-   "Hardcore",
-   "Fisticuffs",
+   "2",
+   "2",
    "Hypercharge jump sur la backline",
-   "Let's Fly pour jump plus souvent"
+   "le gadget 1 pour jump plus souvent"
   ],
   "Mortis": [
-   "Survival Shovel",
-   "Coiled Snake",
+   "2",
+   "2",
    "Hypercharge dashs sur les low HP",
-   "Combo Spinner contre les spawns"
+   "le gadget 1 contre les spawns"
   ],
   "Fang": [
-   "Roundhouse Kick",
-   "Fresh Kicks",
+   "2",
+   "1",
    "Hypercharge chaîne sur les squishies",
-   "Corn-Fu contre l'agro proche"
+   "le gadget 1 contre l'agro proche"
   ],
   "Buzz": [
-   "X-Ray Shades",
-   "Eyes Sharp",
+   "2",
+   "2",
    "Hypercharge stun sur le carry",
-   "Reserve Buoy pour revenir"
+   "le gadget 1 pour revenir"
   ],
   "El Primo": [
-   "Asteroid Belt",
-   "Meteor Rush",
+   "2",
+   "2",
    "Hypercharge jump sur le regroupement",
-   "Suplex Supplement pour sortir un tank"
+   "le gadget 1 pour sortir un tank"
   ],
   "Bibi": [
-   "Vitamin Booster",
-   "Home Run",
+   "1",
+   "1",
    "Hypercharge bulle sur l'objectif",
-   "Extra Sticky contre les fuyards"
+   "le gadget 2 contre les fuyards"
   ],
   "Ash": [
-   "Chill Pill",
-   "Mad As Heck",
+   "1",
+   "2",
    "Hypercharge rats sur la zone",
-   "Rotten Banana pour la rage"
+   "le gadget 2 pour la rage"
   ],
   "Frank": [
-   "Active Noise Canceling",
-   "Sponge",
+   "1",
+   "2",
    "Hypercharge stun de zone",
-   "Irresistible Attraction pour grouper"
+   "le gadget 2 pour grouper"
   ],
   "Bull": [
-   "Stomper",
-   "Tough Guy",
+   "2",
+   "2",
    "Hypercharge charge sur l'objectif",
-   "T-Bone Injector pour tenir"
+   "le gadget 1 pour tenir"
   ],
   "Rosa": [
-   "Grow Light",
-   "Thorny Gloves",
+   "1",
+   "2",
    "Hypercharge bouclier pour tenir la zone",
-   "Unfriendly Bushes contre les campeurs"
+   "le gadget 2 contre les campeurs"
   ],
   "Max": [
-   "Phase Shifter",
-   "Super Charged",
+   "1",
+   "1",
    "Hypercharge vitesse d'équipe pour l'objectif",
-   "Sneaky Sneakers pour reset"
+   "le gadget 2 pour reset"
   ],
   "Kit": [
-   "Cardboard Box",
-   "Overly Attached",
+   "1",
+   "2",
    "Hypercharge sur le tank allié",
-   "Cheeseburger pour heal"
+   "le gadget 2 pour heal"
   ],
   "Poco": [
-   "Tuning Fork",
-   "Da Capo!",
+   "1",
+   "1",
    "Hypercharge heal d'équipe",
-   "Protective Tunes contre les CC"
+   "le gadget 2 contre les CC"
   ],
   "Shelly": [
-   "Fast Forward",
-   "Shell Shock",
+   "1",
+   "1",
    "Hypercharge super sur l'agro",
-   "Clay Pigeons si map ouverte"
+   "le gadget 2 si map ouverte"
   ],
   "Bea": [
-   "Honey Molasses",
-   "Insta Beaload",
+   "1",
+   "1",
    "Hypercharge ralentissement de zone",
-   "Rattled Hive contre l'agro"
+   "le gadget 2 contre l'agro"
   ],
   "Griff": [
-   "Piggy Bank",
-   "Keep The Change",
+   "1",
+   "1",
    "Hypercharge dégâts de zone",
-   "Coin Shower pour finir"
+   "le gadget 2 pour finir"
   ],
   "Gale": [
-   "Twister",
-   "Blustery Blow",
+   "2",
+   "2",
    "Hypercharge pour repousser de l'objectif",
-   "Spring Ejector pour la mobilité"
+   "le gadget 1 pour la mobilité"
   ],
   "Janet": [
-   "Drop The Bass",
-   "Vocal Warm Up",
+   "1",
+   "2",
    "Hypercharge sur la zone",
-   "Backstage Pass pour fuir"
+   "le gadget 2 pour fuir"
   ],
   "8-Bit": [
-   "Cheat Cartridge",
-   "Boosted Booster",
+   "1",
+   "1",
    "Hypercharge tourelle dégâts",
-   "Extra Credits pour repositionner"
+   "le gadget 2 pour repositionner"
   ],
   "Penny": [
-   "Salty Barrel",
-   "Master Blaster",
+   "1",
+   "2",
    "Hypercharge mortier sur l'objectif",
-   "Pocket Detonator contre l'agro"
+   "le gadget 2 contre l'agro"
   ],
   "Squeak": [
-   "Windup",
-   "Chain Reaction",
+   "1",
+   "1",
    "Hypercharge sur le regroupement",
-   "Residue pour ralentir"
+   "le gadget 2 pour ralentir"
   ],
   "Darryl": [
-   "Recoiling Rotator",
-   "Steel Hoops",
+   "1",
+   "1",
    "Hypercharge double roll sur la backline",
-   "Tar Barrel pour ralentir"
+   "le gadget 2 pour ralentir"
   ],
   "Jacky": [
-   "Pneumatic Booster",
-   "Counter Crush",
+   "1",
+   "1",
    "Hypercharge pour grouper les ennemis",
-   "Rebuild pour ouvrir les murs"
+   "le gadget 2 pour ouvrir les murs"
   ],
   "Bonnie": [
-   "Crash Test",
-   "Black Powder",
+   "2",
+   "1",
    "Hypercharge stun sur le regroupement",
-   "Sugar Rush pour fuir l'agro"
+   "le gadget 1 pour fuir l'agro"
   ],
   "Carl": [
-   "Flying Hook",
-   "Power Throw",
+   "2",
+   "1",
    "Hypercharge spin sur l'objectif",
-   "Heat Ejector pour tenir la zone"
+   "le gadget 1 pour tenir la zone"
   ],
   "Charlie": [
-   "Spiders",
-   "Digestive",
+   "1",
+   "1",
    "Hypercharge cocoon sur le carry",
-   "Personal Space contre l'assassin"
+   "le gadget 2 contre l'assassin"
   ],
   "Cosmo": [
-   "Planetary Pushback",
-   "Precession",
+   "1",
+   "1",
    "Hypercharge root sur le regroupement",
-   "Planetary Pushback contre l'agro"
+   "le gadget 1 contre l'agro"
   ],
   "Eve": [
-   "Gotta Go!",
-   "Unnatural Order",
+   "1",
+   "1",
    "Hypercharge hatchlings sur la zone",
-   "Motherly Love pour heal"
+   "le gadget 2 pour heal"
   ],
   "Finx": [
-   "Back to the Finxture",
-   "Hieroglyph Halt",
+   "1",
+   "1",
    "Hypercharge zone temporelle sur l'objectif",
-   "No Escape contre l'assassin"
+   "le gadget 2 contre l'assassin"
   ],
   "Gigi": [
-   "Disappearing Act",
-   "Plié Protection",
+   "2",
+   "1",
    "Hypercharge téléport sur la backline",
-   "Longer Strings pour la portée"
+   "le gadget 1 pour la portée"
   ],
   "Glowy": [
-   "Slippery Savior",
-   "Biotic Ecosystem",
+   "1",
+   "1",
    "Hypercharge fear sur le regroupement",
-   "More Lumens! pour le tether"
+   "le gadget 2 pour le tether"
   ],
   "Gray": [
-   "Walking Cane",
-   "Fake Injury",
+   "1",
+   "1",
    "Hypercharge portails pour l'engage",
-   "Grand Piano pour ouvrir les murs"
+   "le gadget 2 pour ouvrir les murs"
   ],
   "Jae-yong": [
-   "Time For a Slow Song",
-   "The Crowd Goes Mild",
+   "2",
+   "1",
    "Hypercharge mode selon l'équipe groupée",
-   "Weekend Warrior pour la vitesse"
+   "le gadget 1 pour la vitesse"
   ],
   "Lola": [
-   "Stunt Double",
-   "Improvise",
+   "2",
+   "1",
    "Hypercharge clone sur l'objectif",
-   "Freeze Frame pour swap et heal"
+   "le gadget 1 pour swap et heal"
   ],
   "Meeple": [
-   "Ragequit",
-   "Do Not Pass Go",
+   "2",
+   "1",
    "Hypercharge à travers murs sur la zone",
-   "Mansions of Meeple pour piéger"
+   "le gadget 1 pour piéger"
   ],
   "Meg": [
-   "Jolting Volts",
-   "Force Field",
+   "1",
+   "1",
    "Hypercharge mecha sur l'objectif",
-   "Repurpose pour heal le mecha"
+   "le gadget 2 pour heal le mecha"
   ],
   "Mina": [
-   "Windmill",
-   "Zum Zum Zum",
+   "1",
+   "1",
    "Hypercharge sur le regroupement",
-   "Capo-What? contre les projectiles"
+   "le gadget 2 contre les projectiles"
   ],
   "Najia": [
-   "Najia Jar",
-   "Poisonous Protector",
+   "2",
+   "1",
    "Hypercharge serpents sur la zone",
-   "Poison Puddles pour la zone poison"
+   "le gadget 1 pour la zone poison"
   ],
   "Nani": [
-   "Warpin' Time",
-   "Autofocus",
+   "1",
+   "1",
    "Hypercharge Peep sur le regroupement",
-   "Return to Sender contre les snipers"
+   "le gadget 2 contre les snipers"
   ],
   "Rey": [
-   "Queen's Gambit",
-   "Clock Management",
+   "1",
+   "1",
    "Hypercharge marques sur l'équipe ennemie",
-   "Rey Lopez pour repousser l'assassin"
+   "le gadget 2 pour repousser l'assassin"
   ],
   "Ruby": [
-   "Shuffle and Cut",
-   "Lucky Number",
+   "1",
+   "1",
    "Hypercharge zone anti-dash sur l'objectif",
-   "Stack the Deck pour heal"
+   "le gadget 2 pour heal"
   ],
   "Ruffs": [
-   "Take Cover",
-   "Air Superiority",
+   "1",
+   "1",
    "Hypercharge buff sur le carry allié",
-   "Air Support pour ouvrir les murs"
+   "le gadget 2 pour ouvrir les murs"
   ],
   "Sam": [
-   "Magnetic Field",
-   "Hearty Recovery",
+   "1",
+   "1",
    "Hypercharge poings sur l'objectif",
-   "Pulse Repellent contre l'agro"
+   "le gadget 2 contre l'agro"
   ],
   "Starr Nova": [
-   "Floaty Time",
-   "Power Level: Maximum!",
+   "1",
+   "1",
    "Hypercharge invulnérable sur la backline",
-   "Shining Starr pour heal l'équipe"
+   "le gadget 2 pour heal l'équipe"
   ],
   "Tara": [
-   "Psychic Enhancer",
-   "Black Portal",
+   "1",
+   "2",
    "Hypercharge pull sur le regroupement",
-   "Support from Beyond pour les ombres"
+   "le gadget 2 pour les ombres"
   ],
   "Thunder Frogs": [
-   "Double Jumpers",
-   "Leech Landing",
+   "1",
+   "1",
    "Hypercharge sauts sur l'objectif",
-   "Soothing Shock pour heal"
+   "le gadget 2 pour heal"
   ],
   "Pam": [
-   "Scrapsucker",
-   "Mama's Hug",
+   "2",
+   "1",
    "Hypercharge tourelle heal sur la zone",
-   "Pulse Modulator pour burst heal"
+   "le gadget 1 pour burst heal"
   ]
  },
  "weights": {
