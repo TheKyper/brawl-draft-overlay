@@ -27,7 +27,7 @@ import java.util.*;
  * extraits de vidéos publiques ranked (nouvelle interface, nov.-déc.
  * 2026). Points qui changeaient tout :
  * - Un pick n'est confirmé que par le tick de validation vert à côté du
- *   slot (dit par Tristan). L'icône seule peut être un pré-pick : elle
+ *   slot (dit par Tristan). L'icône seule peut être un pre-pick : elle
  *   ne compte ni pour la phase, ni pour le siège, ni pour les picks.
  * - Géométrie ancrée sur le panneau bleu (haut/bas détectés par la
  *   couleur, ligne verte de la phase de ban incluse) et interpolée
@@ -57,7 +57,7 @@ public class Portraits {
         float[] ban;
     }
     static List<Tpl> templates=null;
-    public static String status="portraits non téléchargés";
+    public static String status="portraits not downloaded";
     public static String lastDiag="";
 
     static File file(Context c){return new File(c.getFilesDir(),"portraits.bin");}
@@ -111,7 +111,7 @@ public class Portraits {
                 Tpl t=makeTpl(w[0],fetchBytes(w[1]),fetchBytes(w[2]),fetchBytes(w[3]));
                 if(t!=null)out.put(w[0],t);
             }
-            if(out.size()<50)return "pack portraits incomplet ("+out.size()+"), réessaie";
+            if(out.size()<50)return "portrait pack incomplete ("+out.size()+"), try again";
             DataOutputStream d=new DataOutputStream(new BufferedOutputStream(
                 new FileOutputStream(file(c))));
             d.writeInt(PACK_MAGIC);
@@ -123,9 +123,9 @@ public class Portraits {
             }
             d.close();
             templates=new ArrayList<>(out.values());
-            status="portraits : "+out.size()+" brawlers";
-            return status+" téléchargés";
-        }catch(Exception e){return "échec portraits : "+e.getMessage();}
+            status="portraits: "+out.size()+" brawlers";
+            return status+" downloaded";
+        }catch(Exception e){return "portraits failed: "+e.getMessage();}
     }
     static Tpl makeTpl(String name,byte[] img,byte[] full,byte[] pin){
         Tpl t=new Tpl();t.name=name;
@@ -186,7 +186,7 @@ public class Portraits {
                 t.pickBlue=readVecs(d);t.pickRed=readVecs(d);t.ban=readVec(d);
                 out.add(t);}
             d.close();templates=out;
-            status="portraits : "+n+" brawlers";
+            status="portraits: "+n+" brawlers";
             return true;
         }catch(Exception e){return false;}
     }
@@ -461,7 +461,7 @@ public class Portraits {
             det.enemyLocked[i]=eneState[i]==2;
             det.enemyFilled[i]=eneState[i]>0;
         }
-        if(!load(c)){lastDiag="pack portraits absent ou ancien, téléchargement en cours";return;}
+        if(!load(c)){lastDiag="portrait pack missing or outdated, downloading";return;}
         StringBuilder diag=new StringBuilder();
         // V41 : crops bans carrés en pixels, taille réelle du pin
         // (~0,046 de la largeur), offsets égaux en pixels x/y.
@@ -593,8 +593,8 @@ public class Portraits {
         });
         for(int i:order){
             if(state[i]==0)continue;
-            diag.append(ally?"allié":"ennemi").append(i+1)
-                .append(state[i]==2?" locké ":" pré-pick ")
+            diag.append(ally?"ally":"enemy").append(i+1)
+                .append(state[i]==2?" locked ":" pre-pick ")
                 .append(fmt(cands.get(i))).append(" ; ");
             for(Cand cd:cands.get(i)){
                 if(used.contains(cd.name))continue;

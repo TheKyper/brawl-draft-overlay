@@ -84,16 +84,16 @@ public class Collection {
                 Info i=new Info(); i.lastSeen=nowSec;
                 if(read>0)i.power=read;
                 coll.put(name,i);
-                changes.add(read==11?name+" : nouveau, niveau 11 (maxé !)"
-                    :read>0?name+" : nouveau, niveau "+read
-                    :name+" : nouveau (niveau non lu)");
+                changes.add(read==11?name+": new, power 11 (maxed!)"
+                    :read>0?name+": new, power "+read
+                    :name+": new (power not read)");
             }else{
                 old.lastSeen=nowSec;
                 if(read>0&&read>old.power){
                     changes.add(old.power>0
-                        ?name+" : niveau "+old.power+" → "+read
-                            +(read==11?" (maxé !)":"")
-                        :name+" : niveau "+read+(read==11?" (maxé !)":""));
+                        ?name+": power "+old.power+" → "+read
+                            +(read==11?" (maxed!)":"")
+                        :name+": power "+read+(read==11?" (maxed!)":""));
                     old.power=read;
                 }
                 // read <= old.power : rien à changer, info déjà mémorisée
@@ -105,18 +105,18 @@ public class Collection {
     public static List<String> diff(String name,Info before,Info after){
         List<String> out=new ArrayList<>();
         if(after.power!=before.power&&after.power>0)
-            out.add(name+" : niveau "+after.power+(after.power==11?" (maxé !)":""));
+            out.add(name+": power "+after.power+(after.power==11?" (maxed!)":""));
         if(after.hyper!=before.hyper&&after.hyper>=0)
-            out.add(name+" : hypercharge "+(after.hyper==1?"obtenue":"absente"));
+            out.add(name+": hypercharge "+(after.hyper==1?"unlocked":"missing"));
         if(after.buffies!=before.buffies&&after.buffies>=0)
-            out.add(name+" : buffies "+after.buffies+"/3");
+            out.add(name+": buffies "+after.buffies+"/3");
         if(after.gears!=before.gears&&after.gears>=0)
-            out.add(name+" : gears "+after.gears+"/2"
+            out.add(name+": gears "+after.gears+"/2"
                 +(after.gearNames.isEmpty()?"":" ("+after.gearNames+")"));
         if(after.stars!=before.stars&&after.stars>=0)
-            out.add(name+" : star powers "+after.stars+"/2");
+            out.add(name+": star powers "+after.stars+"/2");
         if(after.gadgets!=before.gadgets&&after.gadgets>=0)
-            out.add(name+" : gadgets "+after.gadgets+"/2");
+            out.add(name+": gadgets "+after.gadgets+"/2");
         return out;
     }
     /** Journalise les changements (30 derniers) + date du dernier scan. */
@@ -139,7 +139,7 @@ public class Collection {
             prefs.getStringSet("collectionChanges",new HashSet<>()));
         log.sort((a,b)->b.compareTo(a));
         List<String> out=new ArrayList<>();
-        SimpleDateFormat df=new SimpleDateFormat("d MMM HH:mm",Locale.FRANCE);
+        SimpleDateFormat df=new SimpleDateFormat("MMM d h:mm a",Locale.US);
         for(String e:log){
             int cut=e.indexOf('|'); if(cut<0)continue;
             try{out.add(df.format(new Date(Long.parseLong(e.substring(0,cut))*1000))
@@ -149,17 +149,17 @@ public class Collection {
     }
     public static String lastScanText(SharedPreferences prefs){
         long t=prefs.getLong("lastCollectionScan",0);
-        if(t==0)return "jamais scannée";
-        return "dernier scan le "+new SimpleDateFormat("d MMM à HH:mm",
-            Locale.FRANCE).format(new Date(t*1000));
+        if(t==0)return "never scanned";
+        return "last scan "+new SimpleDateFormat("MMM d 'at' h:mm a",
+            Locale.US).format(new Date(t*1000));
     }
     /** Badge court pour la grille du pool. */
     public static String badge(Info i){
         if(i==null)return "";
         StringBuilder sb=new StringBuilder();
         if(i.power>0&&i.power<11)sb.append(" p").append(i.power);
-        if(i.hyper==1)sb.append(" ⚡"); else if(i.hyper==0)sb.append(" sans⚡");
-        if(i.stars==0)sb.append(" sans★");
+        if(i.hyper==1)sb.append(" ⚡"); else if(i.hyper==0)sb.append(" no⚡");
+        if(i.stars==0)sb.append(" no★");
         else if(i.stars>0)sb.append(" ★").append(i.stars);
         if(i.gears>=0)sb.append(" ⚙").append(i.gears).append("/2");
         if(i.buffies>=0)sb.append(" B").append(i.buffies).append("/3");

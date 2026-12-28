@@ -4,90 +4,92 @@ import java.util.*;
 
 /**
  * Gadget / star power / hypercharge conseillés pour le pick choisi.
- * Noms de builds classiques, à vérifier en jeu (les builds changent avec
- * les patches). Brawler absent = donnée inconnue, on le dit.
- * Format : {gadget, star power, hypercharge, variante si agro ennemi}
+ * Tristan (28 déc. 2026) : pas les noms, juste le chiffre, 1 ou 2,
+ * comme dans l'écran de détail du jeu. Ordre vérifié sur la liste
+ * publiée des kits (gadget 1/2, star power 1/2), Rey et Ruby compris.
+ * Brawler absent = donnée inconnue, on le dit.
+ * Format : {gadget 1|2, star power 1|2, hypercharge, variante agro}
  */
 public class Loadouts {
     static final Map<String,String[]> M=new HashMap<>();
     static{
-        put("Surge","Power Shield","Serve Ice Cold","Hypercharge pour le teamfight, pas en 1v1","Power Shield obligatoire contre l'agro");
-        put("Lou","Ice Block","Hypothermia","Hypercharge sur la zone/objective","Ice Block pour survivre au dive");
-        put("Colette","Gotcha!","Mass Tax","Hypercharge aller-retour sur le tank/coffre","Na-ah! si beaucoup de dégâts entrants");
-        put("Otis","Dormant Star","Stencil Glue","Hypercharge pour lock le carry ennemi","Dormant Star contre l'assassin");
-        put("Chester","Candy Beans","Bell'O'Mania","Hypercharge selon le super tiré, garde le stun","Spicy Dice si tu veux forcer le stun");
-        put("Crow","Slowing Toxin","Extra Toxic","Hypercharge pour finir les low HP","Defense Booster contre l'agro");
-        put("Colt","Silver Bullet","Magnum Special","Hypercharge en ligne sur le coffre/zone","Speedloader si map fermée");
-        put("Emz","Friendzoner","Bad Karma","Hypercharge pour tenir la zone","Friendzoner contre les tanks qui rushent");
-        put("Cordelius","Poison Mushroom","Comboshrooms","Hypercharge sur le carry isolé","Replanting pour esquiver");
-        put("Spike","Life Plant","Curveball","Hypercharge sur le choke","Popping Pincushion contre l'agro proche");
-        put("Mr. P","Porter Reinforcements","Handle With Care","Hypercharge pour saturer les snipers","Service Bell si tes porteurs meurent vite");
-        put("Bo","Tripwire","Snatch 'n' Grab","Hypercharge pour verrouiller le mid","Super Totem si compo super-dépendante");
-        put("Jessie","Spark Plug","Energize","Hypercharge tourelle sur l'objectif","Recoil Spring si tourelle focus");
-        put("Rico","Bouncy Castle","Super Bouncy","Hypercharge dans les couloirs","Multiball Launcher contre l'agro proche");
-        put("Amber","Dancing Flames","Wild Flames","Hypercharge pour brûler la zone","Dancing Flames contre l'assassin");
-        put("Nita","Faux Fur","Hyper Bear","Hypercharge ours sur l'objectif","Bear Paws pour stun l'agro");
-        put("Gene","Lamp Blowout","Magic Puffs","Hypercharge pull sur le carry","Lamp Blowout contre l'assassin");
-        put("Sandy","Sweet Dreams","Rude Sands","Hypercharge pour l'engage d'équipe","Sleep Stimulator pour survivre");
-        put("Stu","Speed Zone","Zero Drag","Hypercharge dashs enchaînés","Breakthrough contre les murs/throwers");
-        put("Leon","Lollipop Drop","Invisiheal","Hypercharge invisibilité pour le flank","Clone Projector pour bait les supers");
-        put("Mandy","Hard Candy","In My Sights","Hypercharge en ligne droite sur l'objectif","Cookie Crumbs si map fermée");
-        put("Belle","Reverse Polarity","Grounded","Hypercharge marque sur le tank","Nest Egg contre l'assassin");
-        put("Brock","Rocket Fuel","Rocket No. Four","Hypercharge pour ouvrir la map","Rocket Laces pour fuir l'agro");
-        put("Piper","Auto Aimer","Snappy Sniping","Hypercharge pour fuir/repositionner","Homemade Recipe si map fermée");
-        put("Byron","Shot In The Arm","Malaise","Hypercharge heal/dégâts sur le teamfight","Booster Shots si compo tank");
-        put("Gus","Kooky Popper","Health Bonanza","Hypercharge bouclier sur le carry","Soul Switcher en urgence");
-        put("Tick","Last Hurrah","Well Oiled","Hypercharge tête sur l'objectif","Last Hurrah contre l'assassin");
-        put("Barley","Sticky Syrup Mixer","Medical Use","Hypercharge sur la zone","Herbal Tonic pour tenir");
-        put("Dynamike","Satchel Charge","Demolition","Hypercharge sur le regroupement","Fidget Spinner pour fuir");
-        put("Edgar","Hardcore","Fisticuffs","Hypercharge jump sur la backline","Let's Fly pour jump plus souvent");
-        put("Mortis","Survival Shovel","Coiled Snake","Hypercharge dashs sur les low HP","Combo Spinner contre les spawns");
-        put("Fang","Roundhouse Kick","Fresh Kicks","Hypercharge chaîne sur les squishies","Corn-Fu contre l'agro proche");
-        put("Buzz","X-Ray Shades","Eyes Sharp","Hypercharge stun sur le carry","Reserve Buoy pour revenir");
-        put("El Primo","Asteroid Belt","Meteor Rush","Hypercharge jump sur le regroupement","Suplex Supplement pour sortir un tank");
-        put("Bibi","Vitamin Booster","Home Run","Hypercharge bulle sur l'objectif","Extra Sticky contre les fuyards");
-        put("Ash","Chill Pill","Mad As Heck","Hypercharge rats sur la zone","Rotten Banana pour la rage");
-        put("Frank","Active Noise Canceling","Sponge","Hypercharge stun de zone","Irresistible Attraction pour grouper");
-        put("Bull","Stomper","Tough Guy","Hypercharge charge sur l'objectif","T-Bone Injector pour tenir");
-        put("Rosa","Grow Light","Thorny Gloves","Hypercharge bouclier pour tenir la zone","Unfriendly Bushes contre les campeurs");
-        put("Max","Phase Shifter","Super Charged","Hypercharge vitesse d'équipe pour l'objectif","Sneaky Sneakers pour reset");
-        put("Kit","Cardboard Box","Overly Attached","Hypercharge sur le tank allié","Cheeseburger pour heal");
-        put("Poco","Tuning Fork","Da Capo!","Hypercharge heal d'équipe","Protective Tunes contre les CC");
-        put("Shelly","Fast Forward","Shell Shock","Hypercharge super sur l'agro","Clay Pigeons si map ouverte");
-        put("Bea","Honey Molasses","Insta Beaload","Hypercharge ralentissement de zone","Rattled Hive contre l'agro");
-        put("Griff","Piggy Bank","Keep The Change","Hypercharge dégâts de zone","Coin Shower pour finir");
-        put("Gale","Twister","Blustery Blow","Hypercharge pour repousser de l'objectif","Spring Ejector pour la mobilité");
-        put("Janet","Drop The Bass","Vocal Warm Up","Hypercharge sur la zone","Backstage Pass pour fuir");
-        put("8-Bit","Cheat Cartridge","Boosted Booster","Hypercharge tourelle dégâts","Extra Credits pour repositionner");
-        put("Penny","Salty Barrel","Master Blaster","Hypercharge mortier sur l'objectif","Pocket Detonator contre l'agro");
-        put("Squeak","Windup","Chain Reaction","Hypercharge sur le regroupement","Residue pour ralentir");
-        put("Darryl","Recoiling Rotator","Steel Hoops","Hypercharge double roll sur la backline","Tar Barrel pour ralentir");
-        put("Jacky","Pneumatic Booster","Counter Crush","Hypercharge pour grouper les ennemis","Rebuild pour ouvrir les murs");
+        put("Surge","2","2","Hypercharge for the teamfight, not 1v1","gadget 2 is a must vs aggro");
+        put("Lou","1","2","Hypercharge on the zone/objective","gadget 1 to survive the dive");
+        put("Colette","2","2","Hypercharge back and forth on the tank/safe","gadget 1 if taking lots of damage");
+        put("Otis","1","1","Hypercharge to lock down the enemy carry","gadget 1 vs the assassin");
+        put("Chester","2","1","Hypercharge depends on the Super rolled, save the stun","gadget 1 to force the stun");
+        put("Crow","2","1","Hypercharge to finish low-HP targets","gadget 1 vs aggro");
+        put("Colt","2","2","Hypercharge in a line on the safe/zone","gadget 1 on closed maps");
+        put("Emz","1","1","Hypercharge to hold the zone","gadget 1 vs rushing tanks");
+        put("Cordelius","2","1","Hypercharge on the isolated carry","gadget 1 to dodge");
+        put("Spike","2","2","Hypercharge on the choke","gadget 1 vs close-range aggro");
+        put("Mr. P","2","1","Hypercharge to overwhelm snipers","gadget 1 if your porters die fast");
+        put("Bo","2","2","Hypercharge to lock down mid","gadget 1 if your comp is Super-reliant");
+        put("Jessie","1","1","Hypercharge turret on the objective","gadget 2 if your turret gets focused");
+        put("Rico","2","1","Hypercharge in corridors","gadget 1 vs close-range aggro");
+        put("Amber","2","1","Hypercharge to burn the zone","gadget 2 vs the assassin");
+        put("Nita","2","2","Hypercharge bear on the objective","gadget 1 to stun aggro");
+        put("Gene","1","1","Hypercharge pull on the carry","gadget 1 vs the assassin");
+        put("Sandy","2","2","Hypercharge for the team engage","gadget 1 to survive");
+        put("Stu","1","1","Hypercharge chained dashes","gadget 2 vs walls/throwers");
+        put("Leon","2","2","Hypercharge invisibility for the flank","gadget 1 to bait Supers");
+        put("Mandy","1","1","Hypercharge in a straight line on the objective","gadget 2 on closed maps");
+        put("Belle","2","2","Hypercharge mark on the tank","gadget 1 vs the assassin");
+        put("Brock","2","2","Hypercharge to open up the map","gadget 1 to escape aggro");
+        put("Piper","1","2","Hypercharge to escape/reposition","gadget 2 on closed maps");
+        put("Byron","1","1","Hypercharge heal/damage in the teamfight","gadget 2 vs tank comps");
+        put("Gus","1","1","Hypercharge shield on the carry","gadget 2 in emergencies");
+        put("Tick","2","1","Hypercharge head on the objective","gadget 2 vs the assassin");
+        put("Barley","1","1","Hypercharge on the zone","gadget 2 to hold");
+        put("Dynamike","2","2","Hypercharge on grouped enemies","gadget 1 to escape");
+        put("Edgar","2","2","Hypercharge jump on the backline","gadget 1 to jump more often");
+        put("Mortis","2","2","Hypercharge dashes on low-HP targets","gadget 1 vs spawns");
+        put("Fang","2","1","Hypercharge chain on squishies","gadget 1 vs close-range aggro");
+        put("Buzz","2","2","Hypercharge stun on the carry","gadget 1 to get back");
+        put("El Primo","2","2","Hypercharge jump on grouped enemies","gadget 1 to throw a tank out");
+        put("Bibi","1","1","Hypercharge bubble on the objective","gadget 2 vs runners");
+        put("Ash","1","2","Hypercharge rats on the zone","gadget 2 for rage");
+        put("Frank","1","2","Hypercharge area stun","gadget 2 to group enemies");
+        put("Bull","2","2","Hypercharge charge on the objective","gadget 1 to hold");
+        put("Rosa","1","2","Hypercharge shield to hold the zone","gadget 2 vs campers");
+        put("Max","1","1","Hypercharge team speed for the objective","gadget 2 to reset");
+        put("Kit","1","2","Hypercharge on the allied tank","gadget 2 to heal");
+        put("Poco","1","1","Hypercharge team heal","gadget 2 vs CC");
+        put("Shelly","1","1","Hypercharge Super on the aggro","gadget 2 on open maps");
+        put("Bea","1","1","Hypercharge zone slow","gadget 2 vs aggro");
+        put("Griff","1","1","Hypercharge area damage","gadget 2 to finish");
+        put("Gale","2","2","Hypercharge to push enemies off the objective","gadget 1 for mobility");
+        put("Janet","1","2","Hypercharge on the zone","gadget 2 to escape");
+        put("8-Bit","1","1","Hypercharge damage turret","gadget 2 to reposition");
+        put("Penny","1","2","Hypercharge mortar on the objective","gadget 2 vs aggro");
+        put("Squeak","1","1","Hypercharge on grouped enemies","gadget 2 to slow");
+        put("Darryl","1","1","Hypercharge double roll on the backline","gadget 2 to slow");
+        put("Jacky","1","1","Hypercharge to group enemies","gadget 2 to open walls");
         // Ajout v12 : 23 brawlers, kits vérifiés wiki
-        put("Bonnie","Crash Test","Black Powder","Hypercharge stun sur le regroupement","Sugar Rush pour fuir l'agro");
-        put("Carl","Flying Hook","Power Throw","Hypercharge spin sur l'objectif","Heat Ejector pour tenir la zone");
-        put("Charlie","Spiders","Digestive","Hypercharge cocoon sur le carry","Personal Space contre l'assassin");
-        put("Cosmo","Planetary Pushback","Precession","Hypercharge root sur le regroupement","Planetary Pushback contre l'agro");
-        put("Eve","Gotta Go!","Unnatural Order","Hypercharge hatchlings sur la zone","Motherly Love pour heal");
-        put("Finx","Back to the Finxture","Hieroglyph Halt","Hypercharge zone temporelle sur l'objectif","No Escape contre l'assassin");
-        put("Gigi","Disappearing Act","Plié Protection","Hypercharge téléport sur la backline","Longer Strings pour la portée");
-        put("Glowy","Slippery Savior","Biotic Ecosystem","Hypercharge fear sur le regroupement","More Lumens! pour le tether");
-        put("Gray","Walking Cane","Fake Injury","Hypercharge portails pour l'engage","Grand Piano pour ouvrir les murs");
-        put("Jae-yong","Time For a Slow Song","The Crowd Goes Mild","Hypercharge mode selon l'équipe groupée","Weekend Warrior pour la vitesse");
-        put("Lola","Stunt Double","Improvise","Hypercharge clone sur l'objectif","Freeze Frame pour swap et heal");
-        put("Meeple","Ragequit","Do Not Pass Go","Hypercharge à travers murs sur la zone","Mansions of Meeple pour piéger");
-        put("Meg","Jolting Volts","Force Field","Hypercharge mecha sur l'objectif","Repurpose pour heal le mecha");
-        put("Mina","Windmill","Zum Zum Zum","Hypercharge sur le regroupement","Capo-What? contre les projectiles");
-        put("Najia","Najia Jar","Poisonous Protector","Hypercharge serpents sur la zone","Poison Puddles pour la zone poison");
-        put("Nani","Warpin' Time","Autofocus","Hypercharge Peep sur le regroupement","Return to Sender contre les snipers");
-        put("Rey","Queen's Gambit","Clock Management","Hypercharge marques sur l'équipe ennemie","Rey Lopez pour repousser l'assassin");
-        put("Ruby","Shuffle and Cut","Lucky Number","Hypercharge zone anti-dash sur l'objectif","Stack the Deck pour heal");
-        put("Ruffs","Take Cover","Air Superiority","Hypercharge buff sur le carry allié","Air Support pour ouvrir les murs");
-        put("Sam","Magnetic Field","Hearty Recovery","Hypercharge poings sur l'objectif","Pulse Repellent contre l'agro");
-        put("Starr Nova","Floaty Time","Power Level: Maximum!","Hypercharge invulnérable sur la backline","Shining Starr pour heal l'équipe");
-        put("Tara","Psychic Enhancer","Black Portal","Hypercharge pull sur le regroupement","Support from Beyond pour les ombres");
-        put("Thunder Frogs","Double Jumpers","Leech Landing","Hypercharge sauts sur l'objectif","Soothing Shock pour heal");
-        put("Pam","Scrapsucker","Mama's Hug","Hypercharge tourelle heal sur la zone","Pulse Modulator pour burst heal");
+        put("Bonnie","2","1","Hypercharge stun on grouped enemies","gadget 1 to escape aggro");
+        put("Carl","2","1","Hypercharge spin on the objective","gadget 1 to hold the zone");
+        put("Charlie","1","1","Hypercharge cocoon on the carry","gadget 2 vs the assassin");
+        put("Cosmo","1","1","Hypercharge root on grouped enemies","gadget 1 vs aggro");
+        put("Eve","1","1","Hypercharge hatchlings on the zone","gadget 2 to heal");
+        put("Finx","1","1","Hypercharge time zone on the objective","gadget 2 vs the assassin");
+        put("Gigi","2","1","Hypercharge teleport on the backline","gadget 1 for range");
+        put("Glowy","1","1","Hypercharge fear on grouped enemies","gadget 2 for the tether");
+        put("Gray","1","1","Hypercharge portals for the engage","gadget 2 to open walls");
+        put("Jae-yong","2","1","Hypercharge mode based on grouped team","gadget 1 for speed");
+        put("Lola","2","1","Hypercharge clone on the objective","gadget 1 to swap and heal");
+        put("Meeple","2","1","Hypercharge through walls on the zone","gadget 1 to trap");
+        put("Meg","1","1","Hypercharge mech on the objective","gadget 2 to heal the mech");
+        put("Mina","1","1","Hypercharge on grouped enemies","gadget 2 vs projectiles");
+        put("Najia","2","1","Hypercharge snakes on the zone","gadget 1 for the poison zone");
+        put("Nani","1","1","Hypercharge Peep on grouped enemies","gadget 2 vs snipers");
+        put("Rey","1","1","Hypercharge marks on the enemy team","gadget 2 to push back the assassin");
+        put("Ruby","1","1","Hypercharge anti-dash zone on the objective","gadget 2 to heal");
+        put("Ruffs","1","1","Hypercharge buff on the allied carry","gadget 2 to open walls");
+        put("Sam","1","1","Hypercharge fists on the objective","gadget 2 vs aggro");
+        put("Starr Nova","1","1","Hypercharge invulnerable on the backline","gadget 2 to heal the team");
+        put("Tara","1","2","Hypercharge pull on grouped enemies","gadget 2 for the shadows");
+        put("Thunder Frogs","1","1","Hypercharge jumps on the objective","gadget 2 to heal");
+        put("Pam","2","1","Hypercharge heal turret on the zone","gadget 1 for burst heal");
     }
     static void put(String n,String g,String s,String h,String alt){M.put(n,new String[]{g,s,h,alt});}
 
@@ -98,8 +100,8 @@ public class Loadouts {
         boolean agro=false;
         for(String e:st.enemies){Data.B eb=Data.BY_NAME.get(e);
             if(eb!=null&&(eb.cls==Data.SPACE||eb.cls==Data.TANK))agro=true;}
-        return "Gadget : "+l[0]+" • Star power : "+l[1]+" • "+l[2]
-            +(agro?" • Contre leur agro : "+l[3]:"");
+        return "Gadget "+l[0]+" • Star power "+l[1]+" • "+l[2]
+            +(agro?" • Vs their aggro: "+l[3]:"");
     }
 
     /** Gears conseillés selon map, classe du pick et ennemis (v27).
@@ -114,19 +116,19 @@ public class Loadouts {
             if(eb.cls==Data.SPACE||eb.cls==Data.TANK)agro=true;
             if(eb.cls==Data.SNIPER)sniper=true;}
         if(type==2&&(b!=null&&(b.cls==Data.TANK||b.cls==Data.SPACE)))
-            return "Vitesse + Dégâts (map bushy, tu dois fermer la distance)";
-        if(type==2)return "Vision + Bouclier (map bushy, repère l'agro caché)";
+            return "Speed + Damage (bushy map, close the distance)";
+        if(type==2)return "Vision + Shield (bushy map, spot hidden aggro)";
         if(b!=null&&b.cls==Data.SNIPER)
-            return sniper?"Dégâts + Bouclier (duel de snipers)"
-                :"Dégâts + Vie (tiens ta lane de loin)";
+            return sniper?"Damage + Shield (sniper duel)"
+                :"Damage + Health (hold your lane from range)";
         if(b!=null&&(b.cls==Data.TANK||b.cls==Data.SPACE))
-            return agro?"Vie + Dégâts (tu encaisses leur agro)"
-                :"Dégâts + Vie (pression sur l'objectif)";
+            return agro?"Health + Damage (you tank their aggro)"
+                :"Damage + Health (pressure the objective)";
         if(b!=null&&(b.cls==Data.THROWER||b.cls==Data.CONTROL))
-            return "Recharge + Bouclier (zone en continu, survie au dive)";
+            return "Reload + Shield (constant zoning, survive dives)";
         if(b!=null&&b.cls==Data.SUPPORT)
-            return "Vie + Recharge (reste en vie pour ton équipe)";
-        return agro?"Bouclier + Dégâts (survie à leur agro)"
-            :"Dégâts + Bouclier";
+            return "Health + Reload (stay alive for your team)";
+        return agro?"Shield + Damage (survive their aggro)"
+            :"Damage + Shield";
     }
 }

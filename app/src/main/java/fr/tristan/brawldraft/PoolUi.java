@@ -47,34 +47,34 @@ public class PoolUi {
     public void addTo(LinearLayout root){
         // v20 : import par tag (API officielle via proxy RoyaleAPI,
         // clé personnelle saisie ici, stockée sur le téléphone seul).
-        LinearLayout sec=BsStyle.card(ctx,root,"Importer mes brawlers avec mon tag",BsStyle.CYAN);
-        sec.addView(text("Récupère niveau, gadgets, star powers et gears de "
-            +"tous tes brawlers débloqués. L'API ne donne ni hypercharge ni "
-            +"buffies : celles déjà connues (scan, appui long) sont gardées.",14));
+        LinearLayout sec=BsStyle.card(ctx,root,"Import my brawlers with my tag",BsStyle.CYAN);
+        sec.addView(text("Fetches level, gadgets, Star Powers, and gears for "
+            +"all your unlocked brawlers. The API doesn\'t provide Hypercharges or "
+            +"Buffies: ones already known (scan, long press) are kept.",14));
         EditText tagIn=new EditText(ctx);
-        tagIn.setHint("Ton tag joueur, ex. #ABC123");
+        tagIn.setHint("Your player tag, e.g. #ABC123");
         tagIn.setText(prefs.getString("apiTag",""));
         tagIn.setTextSize(15); BsStyle.styleInput(ctx,tagIn); sec.addView(tagIn);
         EditText keyIn=new EditText(ctx);
-        keyIn.setHint("Ta clé API Supercell (reste sur ton téléphone)");
+        keyIn.setHint("Your Supercell API key (stays on your phone)");
         keyIn.setInputType(android.text.InputType.TYPE_CLASS_TEXT
             |android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
         keyIn.setText(prefs.getString("apiToken",""));
         keyIn.setTextSize(15); BsStyle.styleInput(ctx,keyIn); sec.addView(keyIn);
         TextView importStatus=text("",14); sec.addView(importStatus);
-        Button importBtn=BsStyle.button(ctx,"Importer depuis mon tag",
+        Button importBtn=BsStyle.button(ctx,"Import from my tag",
             BsStyle.GREEN,0xFF1B7A12,16);
         importBtn.setOnClickListener(v->{
             String tag=ApiImport.normalizeTag(tagIn.getText().toString());
             String token=keyIn.getText().toString().trim();
-            if(tag==null){importStatus.setText("Tag invalide : copie-le depuis "
-                +"ton profil en jeu (il commence par #).");return;}
-            if(token.isEmpty()){importStatus.setText("Il manque ta clé API : "
-                +"crée-la sur developer.brawlstars.com (bouton ci-dessous) "
-                +"avec l'IP "+ApiImport.PROXY_IP+", puis colle-la ici.");return;}
+            if(tag==null){importStatus.setText("Invalid tag: copy it from "
+                +"your in-game profile (it starts with #).");return;}
+            if(token.isEmpty()){importStatus.setText("Missing API key: "
+                +"create one at developer.brawlstars.com (button below) "
+                +"with IP "+ApiImport.PROXY_IP+", then paste it here.");return;}
             prefs.edit().putString("apiTag","#"+tag).putString("apiToken",token).apply();
             importBtn.setEnabled(false);
-            importStatus.setText("Import en cours…");
+            importStatus.setText("Importing…");
             new Thread(()->{
                 try{
                     ApiImport.Result r=ApiImport.fetch(tag,token);
@@ -87,10 +87,10 @@ public class PoolUi {
                         if(e.getValue().power==11&&pool.add(e.getKey()))added++;
                     save();
                     Collection.recordChanges(prefs,changes,true);
-                    String msg="✅ "+r.name+" : "+r.found.size()+" brawlers importés, "
-                        +r.power11+" niveau 11 ("+added+" ajoutés au pool), "
-                        +changes.size()+" changement(s) retenu(s)."
-                        +(r.unknown.isEmpty()?"":" Non reconnus : "+r.unknown);
+                    String msg="✅ "+r.name+": "+r.found.size()+" brawlers imported, "
+                        +r.power11+" at level 11 ("+added+" added to pool), "
+                        +changes.size()+" change(s) saved."
+                        +(r.unknown.isEmpty()?"":" Not recognized: "+r.unknown);
                     ((android.app.Activity)ctx).runOnUiThread(()->{
                         importBtn.setEnabled(true);
                         importStatus.setText(msg); fill();});
@@ -103,32 +103,32 @@ public class PoolUi {
         });
         sec.addView(importBtn);
         Button devBtn=BsStyle.button(ctx,
-            "Créer ma clé API (developer.brawlstars.com)",
+            "Create my API key (developer.brawlstars.com)",
             BsStyle.BLUE,0xFF003399,14);
         devBtn.setOnClickListener(v->ctx.startActivity(new android.content.Intent(
             android.content.Intent.ACTION_VIEW,
             android.net.Uri.parse("https://developer.brawlstars.com"))));
         sec.addView(devBtn);
-        sec.addView(text("Pour la clé : crée un compte développeur, puis "
-            +"« Create New Key », et mets l'IP "+ApiImport.PROXY_IP+" dans "
-            +"« Allowed IP Addresses » (c'est l'IP du proxy public RoyaleAPI, "
-            +"pas la tienne : ton téléphone change d'IP). Copie ensuite le "
-            +"token affiché et colle-le ci-dessus. Il ne quitte pas ton "
-            +"téléphone, sauf vers l'API officielle via ce proxy.",14));
-        sec=BsStyle.card(ctx,root,"Mon pool maxés (niveau 11)");
-        sec.addView(text("Astuce : dans le jeu, ouvre ta collection, appuie sur la bulle Draft puis « Scanner ma collection ». L'appli retient ce qu'elle a déjà vu : pas besoin de tout remontrer, montre seulement les écrans où quelque chose a changé (nouveau maxé, nouveau buffie…). Hypercharge, buffies, gears et star powers sont des icônes : appui long sur un brawler ici pour les régler, ils sont retenus aussi.",14));
+        sec.addView(text("For the key: create a developer account, then "
+            +"\u201cCreate New Key\u201d, and put IP "+ApiImport.PROXY_IP+" in "
+            +"\u201cAllowed IP Addresses\u201d (that\'s the public RoyaleAPI proxy IP, "
+            +"not yours: your phone\'s IP changes). Then copy the "
+            +"token shown and paste it above. It never leaves your "
+            +"phone, except to the official API through this proxy.",14));
+        sec=BsStyle.card(ctx,root,"My maxed pool (level 11)");
+        sec.addView(text("Tip: in game, open your collection, tap the Draft bubble, then \u201cScan my collection\u201d. The app remembers what it has already seen: no need to show everything again, just show screens where something changed (new maxed brawler, new Buffie\u2026). Hypercharge, Buffies, gears, and Star Powers are icons: long-press a brawler here to set them; they\'re remembered too.",14));
         memoryView=text("",14);sec.addView(memoryView);
         counter=text("",15);BsStyle.title(ctx,counter,17,Color.WHITE);sec.addView(counter);
-        sec.addView(text("Appuie sur chaque brawler que tu as niveau 11 : vert + ✓ = maxé. "
-            +"Tes picks conseillés dans l'overlay ne viendront que de cette liste.",14));
-        EditText search=new EditText(ctx);search.setHint("🔍 Chercher un brawler…");
+        sec.addView(text("Tap each brawler you have at level 11: green + \u2713 = maxed. "
+            +"Your recommended picks in the overlay will only come from this list.",14));
+        EditText search=new EditText(ctx);search.setHint("🔍 Search for a brawler…");
         search.setTextSize(15);BsStyle.styleInput(ctx,search);sec.addView(search);
         LinearLayout tools=new LinearLayout(ctx);
-        tools.addView(chip("Par classe",sort==0,v->{sort=0;fill();}));
+        tools.addView(chip("By class",sort==0,v->{sort=0;fill();}));
         tools.addView(chip("A → Z",sort==1,v->{sort=1;fill();}));
-        tools.addView(chip("Tout cocher",false,v->{
+        tools.addView(chip("Select all",false,v->{
             for(Data.B b:Data.ALL)pool.add(b.name);save();fill();}));
-        tools.addView(chip("Tout décocher",false,v->{pool.clear();save();fill();}));
+        tools.addView(chip("Clear all",false,v->{pool.clear();save();fill();}));
         HorizontalScrollView hsv=new HorizontalScrollView(ctx);hsv.addView(tools);
         sec.addView(hsv);
         grid=new LinearLayout(ctx);grid.setOrientation(LinearLayout.VERTICAL);
@@ -137,28 +137,28 @@ public class PoolUi {
             public void afterTextChanged(Editable e){query=e.toString();fill();}
             public void beforeTextChanged(CharSequence s,int a,int b,int c){}
             public void onTextChanged(CharSequence s,int a,int b,int c){}});
-        sec=BsStyle.card(ctx,root,"Historique des drafts",BsStyle.CYAN);
+        sec=BsStyle.card(ctx,root,"Draft history",BsStyle.CYAN);
         // v38 : parties ranked récupérées automatiquement via l'API
         // (même tag et clé que l'import), plus besoin d'indiquer
         // l'issue à la main. Le manuel reste en secours.
-        sec.addView(text("Tes parties ranked sont récupérées "
-            +"automatiquement via l'API (même tag et clé que l'import "
-            +"ci-dessus) : issue, map, mode et brawlers des deux "
-            +"équipes. L'API ne donne que les 25 dernières batailles, "
-            +"sans les bans. Si elle ne répond pas, Victoire/Défaite "
-            +"dans l'overlay reste le secours.",14));
+        sec.addView(text("Your ranked games are fetched "
+            +"automatically via the API (same tag and key as the import "
+            +"above): result, map, mode, and brawlers on both "
+            +"teams. The API only gives the last 25 battles, "
+            +"without bans. If it doesn\'t respond, Win/Loss "
+            +"in the overlay is the backup.",14));
         TextView syncStatus=text("",14);sec.addView(syncStatus);
         Button syncBtn=BsStyle.button(ctx,
-            "Récupérer mes parties ranked (API)",
+            "Fetch my ranked games (API)",
             BsStyle.GREEN,0xFF1B7A12,15);
         syncBtn.setOnClickListener(v->{
             syncBtn.setEnabled(false);
-            syncStatus.setText("Récupération en cours…");
+            syncStatus.setText("Fetching…");
             new Thread(()->{
                 try{
                     RankedSync.Summary s=RankedSync.sync(prefs);
                     String msg=s==null
-                        ?"Il manque ton tag ou ta clé API dans la section import ci-dessus."
+                        ?"Your tag or API key is missing in the import section above."
                         :"✅ "+s.message();
                     ((android.app.Activity)ctx).runOnUiThread(()->{
                         syncBtn.setEnabled(true);
@@ -167,7 +167,7 @@ public class PoolUi {
                     ((android.app.Activity)ctx).runOnUiThread(()->{
                         syncBtn.setEnabled(true);
                         syncStatus.setText("❌ "+e.getMessage()
-                            +" Le manuel reste possible dans l'overlay.");});
+                            +" You can still enter results manually in the overlay.");});
                 }
             }).start();
         });
@@ -177,7 +177,7 @@ public class PoolUi {
         // Synchro auto à l'ouverture si tag et clé sont déjà là.
         if(!prefs.getString("apiTag","").isEmpty()
                 &&!prefs.getString("apiToken","").isEmpty()){
-            syncStatus.setText("Récupération automatique des parties ranked…");
+            syncStatus.setText("Automatically fetching ranked games…");
             new Thread(()->{
                 try{
                     RankedSync.Summary s=RankedSync.sync(prefs);
@@ -186,7 +186,7 @@ public class PoolUi {
                 }catch(Exception e){
                     ((android.app.Activity)ctx).runOnUiThread(()->
                         syncStatus.setText("❌ "+e.getMessage()
-                            +" Le manuel reste possible dans l'overlay."));
+                            +" You can still enter results manually in the overlay."));
                 }
             }).start();
         }
@@ -197,7 +197,7 @@ public class PoolUi {
     private void fill(){
         if(grid==null)return;
         grid.removeAllViews();
-        counter.setText(pool.size()+" brawler(s) maxé(s) sélectionné(s)");
+        counter.setText(pool.size()+" maxed brawler(s) selected");
         int cols=ctx.getResources().getDisplayMetrics().widthPixels
             >ctx.getResources().getDisplayMetrics().heightPixels?4:3;
         String q=query.toLowerCase(Locale.ROOT);
@@ -210,12 +210,12 @@ public class PoolUi {
         Map<String,Collection.Info> coll=Collection.load(prefs);
         int knownP11=0;
         for(Collection.Info i:coll.values())if(i.power==11)knownP11++;
-        StringBuilder mem=new StringBuilder("🧠 Collection mémorisée : "
-            +coll.size()+" brawler(s) connus, "+knownP11+" niveau 11, "
+        StringBuilder mem=new StringBuilder("🧠 Saved collection: "
+            +coll.size()+" known brawler(s), "+knownP11+" at level 11, "
             +Collection.lastScanText(prefs)+".");
         List<String> log=Collection.changeLog(prefs);
         if(!log.isEmpty()){
-            mem.append("\nDerniers changements retenus :");
+            mem.append("\nLatest saved changes:");
             for(int i=0;i<Math.min(8,log.size());i++)
                 mem.append("\n• ").append(log.get(i));
         }
@@ -254,11 +254,11 @@ public class PoolUi {
             btn.setOnLongClickListener(v->{editInfo(b.name);return true;});
             row.addView(btn);col++;
         }
-        if(list.isEmpty())grid.addView(text("Aucun brawler avec ce nom.",14));
+        if(list.isEmpty())grid.addView(text("No brawler with that name.",14));
         String stats=historyStats();
         historyView.setText(stats.isEmpty()
-            ?"Aucune partie enregistrée pour l'instant. Joue une ranked, "
-             +"puis appuie sur « Récupérer mes parties ranked » ci-dessus.":stats);
+            ?"No games saved yet. Play a ranked game, "
+             +"then tap \u201cFetch my ranked games\u201d above.":stats);
     }
     /** Appui long : hyper, buffies, gears, stars (icônes non lisibles en OCR). */
     private void editInfo(String name){
@@ -266,15 +266,15 @@ public class PoolUi {
         Collection.Info info=coll.getOrDefault(name,new Collection.Info());
         Collection.Info before=info.copy();
         String[] items={
-            "Hypercharge : "+(info.hyper==1?"oui":info.hyper==0?"non":"inconnu"),
-            "Buffies : "+(info.buffies>=0?info.buffies+"/3":"inconnu"),
-            "Gears : "+(info.gears>=0?info.gears+"/2":"inconnu")
-                +(info.gearNames.isEmpty()?"":" — "+info.gearNames),
-            "Star powers : "+(info.stars>=0?info.stars+"/2":"inconnu"),
-            "Gadgets : "+(info.gadgets>=0?info.gadgets+"/2":"inconnu"),
-            "Niveau : "+(info.power>0?"p"+info.power:"inconnu")};
+            "Hypercharge: "+(info.hyper==1?"yes":info.hyper==0?"no":"unknown"),
+            "Buffies: "+(info.buffies>=0?info.buffies+"/3":"unknown"),
+            "Gears: "+(info.gears>=0?info.gears+"/2":"unknown")
+                +(info.gearNames.isEmpty()?"":" - "+info.gearNames),
+            "Star Powers: "+(info.stars>=0?info.stars+"/2":"unknown"),
+            "Gadgets: "+(info.gadgets>=0?info.gadgets+"/2":"unknown"),
+            "Level: "+(info.power>0?"p"+info.power:"unknown")};
         new android.app.AlertDialog.Builder(ctx)
-            .setTitle(name+" — appuie pour changer")
+            .setTitle(name+": tap to change")
             .setItems(items,(d,which)->{
                 if(which==0)info.hyper=info.hyper==1?0:info.hyper==0?-1:1;
                 else if(which==1)info.buffies=info.buffies>=3?-1:info.buffies+1;
@@ -289,7 +289,7 @@ public class PoolUi {
                 else if(info.power>0)pool.remove(name);
                 save();fill();editInfo(name);
             })
-            .setNegativeButton("Fermer",null).show();
+            .setNegativeButton("Close",null).show();
     }
     private String historyStats(){
         Set<String> hist=prefs.getStringSet("history",new HashSet<>());
@@ -299,16 +299,16 @@ public class PoolUi {
             String pick=Data.englishName(f[3]);
             int[] a=byPick.getOrDefault(pick,new int[2]);a[f[4].equals("W")?0:1]++;byPick.put(pick,a);
             int[] b=byMode.getOrDefault(f[1],new int[2]);b[f[4].equals("W")?0:1]++;byMode.put(f[1],b);}
-        StringBuilder sb=new StringBuilder(hist.size()+" partie(s) enregistrée(s). Par pick : ");
+        StringBuilder sb=new StringBuilder(hist.size()+" game(s) saved. By pick: ");
         List<Map.Entry<String,int[]>> l=new ArrayList<>(byPick.entrySet());
         l.sort((x,y)->Integer.compare(y.getValue()[0]+y.getValue()[1],x.getValue()[0]+x.getValue()[1]));
         for(int i=0;i<Math.min(6,l.size());i++){Map.Entry<String,int[]> e=l.get(i);
-            sb.append(e.getKey()).append(" ").append(e.getValue()[0]).append("V/")
-              .append(e.getValue()[1]).append("D  ");}
-        sb.append("\nPar mode : ");
+            sb.append(e.getKey()).append(" ").append(e.getValue()[0]).append("W/")
+              .append(e.getValue()[1]).append("L  ");}
+        sb.append("\nBy mode: ");
         for(Map.Entry<String,int[]> e:byMode.entrySet())
-            sb.append(e.getKey()).append(" ").append(e.getValue()[0]).append("V/")
-              .append(e.getValue()[1]).append("D  ");
+            sb.append(e.getKey()).append(" ").append(e.getValue()[0]).append("W/")
+              .append(e.getValue()[1]).append("L  ");
         return sb.toString();
     }
 }

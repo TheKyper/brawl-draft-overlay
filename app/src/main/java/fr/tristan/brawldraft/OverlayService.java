@@ -11,7 +11,7 @@ import java.util.*;
 
 /**
  * V5 : interface lecture d'écran uniquement. Aucun sélecteur manuel dans
- * l'interface principale : « Lire l'écran » détecte mode, map, bans, picks
+ * l'interface principale : « Read screen » détecte mode, map, bans, picks
  * et siège, puis les recommandations s'affichent. Un élément détecté faux
  * se corrige en appuyant dessus (petit choix de remplacement). Hors draft :
  * Overlay = draft uniquement (v6) : pool, historique, maj et données sont
@@ -83,26 +83,26 @@ public class OverlayService extends Service {
                 Intent data=i.getParcelableExtra("data");
                 android.media.projection.MediaProjection proj=
                     m.getMediaProjection(i.getIntExtra("resultCode",0),data);
-                if(proj==null)throw new IllegalStateException("jeton de capture refusé par Android");
+                if(proj==null)throw new IllegalStateException("capture token refused by Android");
                 reader.start(proj);
-                if(!reader.ready())throw new IllegalStateException("capture non démarrée");
-                detectStatus="Capture autorisée, lecture en cours…";
+                if(!reader.ready())throw new IllegalStateException("capture did not start");
+                detectStatus="Capture allowed, reading now…";
                 if(pendingRead){pendingRead=false;
                     new Handler(Looper.getMainLooper()).postDelayed(()->readScreen(scanMode),700);}
                 else openPanel();
             }catch(Exception e){
                 pendingRead=false;detectOk=false;
-                detectStatus="⚠ La capture n'a pas démarré ("+e.getMessage()+"). "
-                    +"Réappuie sur « Lire l'écran » et accepte la demande système. "
-                    +"Si ça recommence : redémarre l'overlay depuis l'appli.";
+                detectStatus="⚠ Capture did not start ("+e.getMessage()+"). "
+                    +"Press \"Read screen\" again and accept the system prompt. "
+                    +"If it happens again: restart the overlay from the app.";
                 openPanel();
             }
         }
         if(i!=null&&"capture-denied".equals(i.getAction())){
             pendingRead=false;detectOk=false;
-            detectStatus="⚠ Capture refusée : sans elle, pas de lecture automatique. "
-                +"Réappuie sur « Lire l'écran » et accepte la demande système "
-                +"(« Commencer maintenant »).";
+            detectStatus="⚠ Capture refused: without it, no automatic reading. "
+                +"Press \"Read screen\" again and accept the system prompt "
+                +"(\"Start now\").";
             openPanel();
         }
         return START_STICKY;
@@ -115,7 +115,7 @@ public class OverlayService extends Service {
         // l'autorisation système. Sinon, capture classique en secours.
         if(A11yService.active()){
             reading=true;
-            detectStatus="Lecture de l'écran en cours…";
+            detectStatus="Reading the screen…";
             closePanel(false); // notre panneau ne doit pas être dans la capture
             final int token=++readToken;
             armReadTimeout(token);
@@ -125,8 +125,8 @@ public class OverlayService extends Service {
         }
         if(!reader.ready()){
             pendingRead=true;
-            detectStatus="Accepte la demande de capture système : la lecture "
-                +"se lancera toute seule juste après, reviens dans le jeu.";
+            detectStatus="Accept the system capture prompt: reading "
+                +"will start on its own right after, go back to the game.";
             closePanel(true);
             Intent i=new Intent(this,CaptureActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -134,7 +134,7 @@ public class OverlayService extends Service {
             return;
         }
         reading=true;
-        detectStatus="Lecture de l'écran en cours…";
+        detectStatus="Reading the screen…";
         closePanel(false); // notre panneau ne doit pas être dans la capture
         final int token=++readToken;
         armReadTimeout(token);
@@ -151,8 +151,8 @@ public class OverlayService extends Service {
     void armReadTimeout(final int token){
         new Handler(Looper.getMainLooper()).postDelayed(()->{
             if(reading&&token==readToken){reading=false;detectOk=false;
-                detectStatus="⚠ Lecture trop longue, abandonnée. "
-                    +"Mets-toi sur l'écran de draft et réappuie sur « Réessayer ».";
+                detectStatus="⚠ Reading took too long, gave up. "
+                    +"Go to the draft screen and press \"Try reading again\".";
                 openPanel();}
         },scanMode==0?30000:60000); // scan collection : plusieurs passes OCR
     }
@@ -169,11 +169,11 @@ public class OverlayService extends Service {
                     return;
                 }
                 reading=false;detectOk=false;
-                detectStatus="⚠ Lecture par accessibilité échouée : "+reason+". "
-                    +"Réappuie sur « Réessayer ». Si ça persiste, vérifie que le "
-                    +"service « Brawl Draft Overlay » est toujours activé dans "
-                    +"Paramètres > Accessibilité, ou désactive-le pour repasser "
-                    +"en capture classique.";
+                detectStatus="⚠ Accessibility reading failed: "+reason+". "
+                    +"Press \"Try reading again\". If it keeps happening, check that the "
+                    +"\"Brawl Draft Overlay\" service is still on in "
+                    +"Settings > Accessibility, or turn it off to go back "
+                    +"to regular capture.";
                 openPanel();
             }
         });
@@ -197,9 +197,9 @@ public class OverlayService extends Service {
                 reading=false;
                 if(frame==null){
                     detectOk=false;
-                    detectStatus="⚠ Aucune image reçue de la capture. "
-                        +"Cause probable : autorisation expirée ou capture arrêtée par le système. "
-                        +"Réappuie sur « Réessayer » pour réautoriser.";
+                    detectStatus="⚠ No image received from capture. "
+                        +"Likely cause: permission expired or capture stopped by the system. "
+                        +"Press \"Try reading again\" to allow it again.";
                     reader.stop();
                     openPanel();return;
                 }
@@ -211,7 +211,7 @@ public class OverlayService extends Service {
     void applyCollection(List<Matcher.Word> words){
         if(words==null){
             detectOk=false;
-            detectStatus="⚠ OCR indisponible ("+reader.lastError+"). Réappuie sur « Scanner ma collection ».";
+            detectStatus="⚠ OCR unavailable ("+reader.lastError+"). Press \"Scan my collection\" again.";
             openPanel();return;
         }
         Map<String,Integer> found=Matcher.detectCollection(words);
@@ -224,23 +224,23 @@ public class OverlayService extends Service {
             if(raw.length()>0)raw.append(", ");
             raw.append(w.text);shown++;
         }
-        String lu="Texte lu à l'écran ("+words.size()+" mots) : "
-            +(words.isEmpty()?"rien du tout":raw.toString())+". "
-            +"Diagnostic : "+reader.lastDiag+". ";
+        String lu="Text read on screen ("+words.size()+" words): "
+            +(words.isEmpty()?"nothing at all":raw.toString())+". "
+            +"Diagnostic: "+reader.lastDiag+". ";
         if(found.isEmpty()){
             detectOk=false;
             List<String> near=Matcher.nearMisses(words);
-            detectStatus="⚠ Aucun brawler reconnu. "+lu
-                +(near.isEmpty()?"":"Presque reconnus : "+String.join(", ",near)+". ")
+            detectStatus="⚠ No brawler recognized. "+lu
+                +(near.isEmpty()?"":"Almost recognized: "+String.join(", ",near)+". ")
                 +(words.isEmpty()
-                  ?"Cause probable : capture noire ou pas d'image du jeu. "
-                   +"Regarde la miniature ci-dessous : c'est ce que l'appli a "
-                   +"capturé. Si elle est noire ou ne montre pas le jeu, "
-                   +"réessaie ou redémarre l'overlay."
-                  :"Regarde la miniature ci-dessous : c'est ce que l'appli a "
-                   +"capturé. Si c'est bien ta grille de brawlers, envoie-moi "
-                   +"une capture de ce panneau avec le texte lu, je calibrerai "
-                   +"dessus.");
+                  ?"Likely cause: black capture or no game image. "
+                   +"Look at the thumbnail below: it is what the app "
+                   +"captured. If it is black or does not show the game, "
+                   +"try again or restart the overlay."
+                  :"Look at the thumbnail below: it is what the app "
+                   +"captured. If that is your brawler grid, send me "
+                   +"a screenshot of this panel with the text read, I will calibrate "
+                   +"from it.");
             openPanel();return;
         }
         // Scan incrémental (v11) : on retient les scans précédents, on ne
@@ -260,35 +260,35 @@ public class OverlayService extends Service {
         pool=newPool;
         prefs.edit().putStringSet("pool",new HashSet<>(pool)).apply();
         detectOk=true;
-        StringBuilder sb=new StringBuilder("✓ Écran scanné : "+found.size()
-            +" brawler(s) lus, "+coll.size()+" mémorisés au total ("+p11
-            +" niveau 11). ");
+        StringBuilder sb=new StringBuilder("✓ Screen scanned: "+found.size()
+            +" brawler(s) read, "+coll.size()+" saved in total ("+p11
+            +" at power 11). ");
         if(changes.isEmpty())
-            sb.append("Aucun changement, tout était déjà à jour : pas besoin "
-                +"de remontrer les écrans déjà scannés, montre seulement "
-                +"ce qui a changé depuis (nouveau maxé, nouvel écran). ");
+            sb.append("No changes, everything was already up to date: no need "
+                +"to reshow screens already scanned, only show "
+                +"what changed since then (newly maxed, new screen). ");
         else{
-            sb.append("Changements depuis le dernier scan : ");
+            sb.append("Changes since the last scan: ");
             for(int i=0;i<changes.size();i++){
-                if(i>0)sb.append(" ; ");
+                if(i>0)sb.append("; ");
                 sb.append(changes.get(i));
             }
-            sb.append(". Le reste est conservé tel quel. ");
+            sb.append(". The rest is kept as is. ");
         }
         List<String> missing=Matcher.missingNames(coll.keySet());
         if(!missing.isEmpty()){
-            sb.append("Il manque encore ").append(missing.size())
-                .append(" brawler(s) sur ").append(Data.ALL.size())
-                .append(" : ");
+            sb.append("Still missing ").append(missing.size())
+                .append(" brawler(s) out of ").append(Data.ALL.size())
+                .append(": ");
             int show=Math.min(missing.size(),18);
             sb.append(String.join(", ",missing.subList(0,show)));
             if(missing.size()>show)sb.append(", …");
-            sb.append(". Scrolle jusqu'à eux et rescanne, le reste est retenu. ");
-        }else sb.append("Collection complète : les ")
-            .append(Data.ALL.size()).append(" brawlers sont enregistrés. ");
-        sb.append("Hypercharge, buffies, gears et star powers sont des "
-            +"icônes : corrige-les dans l'appli par appui long sur un brawler, "
-            +"ils seront retenus aussi.");
+            sb.append(". Scroll to them and scan again, the rest is kept. ");
+        }else sb.append("Collection complete: all ")
+            .append(Data.ALL.size()).append(" brawlers are saved. ");
+        sb.append("Hypercharge, buffies, gears and star powers are "
+            +"icons: fix them in the app by long-pressing a brawler, "
+            +"they will be kept too.");
         detectStatus=sb.toString()+" "+lu;
         openPanel();
     }
@@ -300,7 +300,7 @@ public class OverlayService extends Service {
     void applyDetail(List<Matcher.Word> words){
         if(words==null){
             detectOk=false;
-            detectStatus="⚠ OCR indisponible ("+reader.lastError+"). Réappuie sur « Scanner ce brawler ».";
+            detectStatus="⚠ OCR unavailable ("+reader.lastError+"). Press \"Scan this brawler\" again.";
             openPanel();return;
         }
         Map<String,Integer> found=Matcher.detectCollection(words);
@@ -308,14 +308,14 @@ public class OverlayService extends Service {
         StringBuilder raw=new StringBuilder();int shown=0;
         for(Matcher.Word w:words){if(shown>=14)break;
             if(raw.length()>0)raw.append(", ");raw.append(w.text);shown++;}
-        String lu="Texte lu ("+words.size()+" mots) : "
-            +(words.isEmpty()?"rien du tout":raw.toString())+". ";
+        String lu="Text read ("+words.size()+" words): "
+            +(words.isEmpty()?"nothing at all":raw.toString())+". ";
         if(detailName==null){
             detectOk=false;
-            detectStatus="⚠ Brawler non identifié avec certitude sur cet "
-                +"écran, rien n'a été enregistré. "+lu
-                +"Ouvre le détail d'un brawler dans le jeu (son nom en gros "
-                +"en haut), puis réappuie sur « Scanner ce brawler ».";
+            detectStatus="⚠ Brawler not identified with certainty on this "
+                +"screen, nothing was saved. "+lu
+                +"Open a brawler's detail screen in game (its name big "
+                +"at the top), then press \"Scan this brawler\" again.";
             openPanel();return;
         }
         String name=detailName;
@@ -337,19 +337,19 @@ public class OverlayService extends Service {
         List<String> changes=Collection.diff(name,before,info);
         Collection.recordChanges(prefs,changes,true);
         detectOk=true;
-        detectStatus="✓ "+name+" scanné sur son écran de détail. "+lu
-            +(changes.isEmpty()?"Rien de nouveau, déjà à jour. "
-                :"Mis à jour : "+String.join(" ; ",changes)+". ")
-            +"Quels gadget/star précisément : l'écran collection ne le dit pas, "
-            +"corrige par appui long dans l'appli si besoin, c'est retenu.";
+        detectStatus="✓ "+name+" scanned on its detail screen. "+lu
+            +(changes.isEmpty()?"Nothing new, already up to date. "
+                :"Updated: "+String.join("; ",changes)+". ")
+            +"Which gadget/star exactly: the collection screen does not say, "
+            +"fix it by long-pressing in the app if needed, it is kept.";
         openPanel();
     }
     void applyDetected(Matcher.Detected d){
         corrKind=null;corrName=null;
         if(d==null){
             detectOk=false;
-            detectStatus="⚠ OCR indisponible ("+reader.lastError+"). "
-                +"Réappuie sur « Réessayer » ; si ça persiste, redémarre l'overlay.";
+            detectStatus="⚠ OCR unavailable ("+reader.lastError+"). "
+                +"Press \"Try reading again\"; if it keeps happening, restart the overlay.";
         }else if(d.mode<0&&d.bans.isEmpty()&&d.allies.isEmpty()&&d.enemies.isEmpty()&&d.preAllies.isEmpty()&&d.preEnemies.isEmpty()){
             if(prepNow){ // draft finie puis écran de partie : discret
                 inGame=true;detectStatus="";openPanel();setCollapsed(true);return;
@@ -360,16 +360,16 @@ public class OverlayService extends Service {
                 if(i>0)raw.append(", ");
                 raw.append(d.raw.get(i));
             }
-            detectStatus="⚠ Rien détecté sur cet écran. Texte lu ("
-                +d.raw.size()+" mots) : "
-                +(d.raw.isEmpty()?"rien du tout":raw.toString())
-                +". Diagnostic : "+reader.lastDiag+". "
+            detectStatus="⚠ Nothing detected on this screen. Text read ("
+                +d.raw.size()+" words): "
+                +(d.raw.isEmpty()?"nothing at all":raw.toString())
+                +". Diagnostic: "+reader.lastDiag+". "
                 +(Portraits.installed(this)?""
-                    :"Portraits non téléchargés : picks et bans en "
-                     +"portraits illisibles, téléchargement en cours. ")
-                +"Regarde la miniature ci-dessous : si c'est bien ta draft, "
-                +"envoie-moi une capture de ce panneau, je calibrerai dessus. "
-                +"Sinon reviens sur l'écran de draft et réappuie sur « Réessayer ».";
+                    :"Portraits not downloaded: picks and bans as "
+                     +"portraits cannot be read, download in progress. ")
+                +"Look at the thumbnail below: if that is your draft, "
+                +"send me a screenshot of this panel, I will calibrate from it. "
+                +"Otherwise go back to the draft screen and press \"Try reading again\".";
         }else{
             hasRead=true;detectOk=d.mode>=0;
             st.mode=d.mode;st.map=d.map;
@@ -386,12 +386,12 @@ public class OverlayService extends Service {
             int filled=Matcher.filledCount(d);
             int named=d.allies.size()+d.enemies.size();
             detectStatus=d.mode<0
-                ?"\u26a0 Mode non lu, réappuie sur \u00ab R\u00e9essayer \u00bb sur l'\u00e9cran de draft."
+                ?"\u26a0 Mode not read, press \"Try reading again\" on the draft screen."
                 :filled>named
-                ?"\u26a0 "+(filled-named)+" pick(s) locké(s) sans nom reconnu. "
+                ?"\u26a0 "+(filled-named)+" locked pick(s) with no recognized name. "
                  +Portraits.lastDiag
                 :(!d.preAllies.isEmpty()||!d.preEnemies.isEmpty())
-                ?"Pré-pick sans tick vert, pas compté comme pick : "
+                ?"Pre-pick without green tick, not counted as a pick: "
                  +String.join(", ",d.preAllies)
                  +(d.preEnemies.isEmpty()?"":" / "+String.join(", ",d.preEnemies))
                 :"";
@@ -401,11 +401,11 @@ public class OverlayService extends Service {
     Notification notif(){
         String ch="overlay";
         if(Build.VERSION.SDK_INT>=26){
-            NotificationChannel c=new NotificationChannel(ch,"Overlay draft",NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel c=new NotificationChannel(ch,"Draft overlay",NotificationManager.IMPORTANCE_LOW);
             ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(c);
         }
         return new Notification.Builder(this,ch)
-            .setContentTitle("Brawl Draft Overlay").setContentText("Bulle active par-dessus le jeu")
+            .setContentTitle("Brawl Draft Overlay").setContentText("Bubble active over the game")
             .setSmallIcon(android.R.drawable.ic_dialog_info).build();
     }
     int dp(int v){return (int)(v*getResources().getDisplayMetrics().density);}
@@ -526,7 +526,7 @@ public class OverlayService extends Service {
         headLabel.setText("★");
         bsTitle(headLabel,14,Color.WHITE);
         head.addView(headLabel,new LinearLayout.LayoutParams(0,-2,1));
-        reduceBtn=chip(collapsed?"▴ Agrandir":"▾ Réduire",false,BS_BLUE,
+        reduceBtn=chip(collapsed?"▴ Expand":"▾ Collapse",false,BS_BLUE,
             v->setCollapsed(!collapsed));
         head.addView(reduceBtn);
         head.addView(chip("✕",false,BS_RED,v->{closePanel(false);stopSelf();}));
@@ -609,7 +609,7 @@ public class OverlayService extends Service {
         collapsed=c;
         if(panel==null||mainBox==null)return;
         if(mainScroll!=null)mainScroll.setVisibility(c?View.GONE:View.VISIBLE);
-        if(reduceBtn!=null)reduceBtn.setText(c?"▴ Agrandir":"▾ Réduire");
+        if(reduceBtn!=null)reduceBtn.setText(c?"▴ Expand":"▾ Collapse");
         if(headLabel!=null)headLabel.setText(c&&prevTop!=null?"★ "+prevTop:"★");
         int sw=getResources().getDisplayMetrics().widthPixels;
         int sh=getResources().getDisplayMetrics().heightPixels;
@@ -637,7 +637,7 @@ public class OverlayService extends Service {
         if(headBox!=null)headBox.setBackground(collapsed
             ?chunky(0x33000000,10,0x00000000,0)
             :grad(0xFF4DDBFF,BS_CYAN,10,0xFF000000,2));
-        if(reduceBtn!=null)reduceBtn.setText(collapsed?"▴":"▾ Réduire");
+        if(reduceBtn!=null)reduceBtn.setText(collapsed?"▴":"▾ Collapse");
     }
 
     // ---------- Écran principal : lecture d'écran uniquement ----------
@@ -647,11 +647,11 @@ public class OverlayService extends Service {
         readBtn.setBackground(reading?bsButton(0xFF546E7A,0xFF263238)
             :bsButton(BS_GREEN,0xFF1B7A12));
         boolean failed=!detectStatus.isEmpty()&&!detectOk&&!reading;
-        readBtn.setText(reading?"Lecture en cours…"
-            :failed?"Réessayer la lecture"
-            :hasRead?"Relire l'écran"
-            :(reader.ready()||A11yService.active())?"Lire l'écran"
-            :"Lire l'écran (autoriser la capture)");
+        readBtn.setText(reading?"Reading…"
+            :failed?"Try reading again"
+            :hasRead?"Read screen again"
+            :(reader.ready()||A11yService.active())?"Read screen"
+            :"Read screen (allow capture)");
         readBtn.setEnabled(!reading);
         readBtn.setOnClickListener(v->readScreen());
         LinearLayout.LayoutParams rlp=new LinearLayout.LayoutParams(-1,dp(46));
@@ -662,7 +662,7 @@ public class OverlayService extends Service {
         // Échec de lecture : montrer ce qui a été capturé, pour distinguer
         // capture noire / mauvais écran / OCR qui rate les noms.
         if(lastFrame!=null&&!hasRead&&!detectStatus.isEmpty()&&!reading){
-            root.addView(text("Ce que l'appli a capturé :",0xFFB0BEC5,12));
+            root.addView(text("What the app captured:",0xFFB0BEC5,12));
             ImageView iv=new ImageView(this);
             iv.setImageBitmap(lastFrame);
             iv.setAdjustViewBounds(true);
@@ -690,17 +690,17 @@ public class OverlayService extends Service {
         // pourcentage de win et le build à prendre.
         if(prepNow||(st.allies.size()>=3&&st.enemies.size()>=3)){
             double wp=SeasonStats.winProb(st.mode,st.map,st.allies,st.enemies);
-            recoBox.addView(label("Draft finie \u00b7 pr\u00e9paration"));
+            recoBox.addView(label("Draft done \u00b7 prep"));
             if(wp>=0){
                 int pct=(int)Math.round(wp*100);
-                recoBox.addView(compactCard("Chance de win : "+pct+" %",
-                    "Mod\u00e8le saison ranked, sans elo. "
-                    +String.join(", ",st.allies)+" contre "
+                recoBox.addView(compactCard("Win chance: "+pct+"%",
+                    "Ranked season model, no elo. "
+                    +String.join(", ",st.allies)+" vs "
                     +String.join(", ",st.enemies)+".",
                     0xFF1B5E20,0xFFE8F5E9));
-                prevTop=pct+" % win";
+                prevTop=pct+"% win";
                 if(collapsed&&headLabel!=null)
-                    headLabel.setText("\u2605 "+pct+" %");
+                    headLabel.setText("\u2605 "+pct+"%");
             }
             // V48 (demande Tristan) : conseils en game pendant la
             // préparation, avec le pourcentage de win et le build.
@@ -709,10 +709,10 @@ public class OverlayService extends Service {
             List<String> advice=Engine.gameAdvice(st,
                 myPick!=null&&st.allies.contains(myPick)?myPick:null);
             if(!advice.isEmpty())
-                recoBox.addView(compactCard("Conseils en game",
+                recoBox.addView(compactCard("In-game tips",
                     String.join("\n",advice),0xFF263238,0xFFECEFF1));
             if(myPick==null||!st.allies.contains(myPick)){
-                recoBox.addView(text("Appuie sur ton brawler pour son build :",
+                recoBox.addView(text("Press your brawler for its build:",
                     0xFFB0BEC5,12));
                 LinearLayout row=new LinearLayout(this);
                 for(String n:new ArrayList<>(st.allies))
@@ -722,13 +722,13 @@ public class OverlayService extends Service {
             }else{
                 String load=Loadouts.advice(st,myPick);
                 recoBox.addView(compactCard("Build "+myPick,
-                    (load!=null?load:"donn\u00e9e inconnue")+" \u2022 Gears : "
+                    (load!=null?load:"unknown data")+" \u2022 Gears: "
                         +Loadouts.gearsAdvice(st,myPick),
                     0xFF4A148C,0xFFF3E5F5));
                 LinearLayout row=new LinearLayout(this);
-                row.addView(chip("Changer de brawler",false,
+                row.addView(chip("Change brawler",false,
                     v->{myPick=null;updateAll();}));
-                row.addView(chip("Partie lanc\u00e9e : r\u00e9duire",false,BS_GREEN,
+                row.addView(chip("Game started: collapse",false,BS_GREEN,
                     v->{inGame=true;setCollapsed(true);}));
                 recoBox.addView(row);
             }
@@ -741,10 +741,10 @@ public class OverlayService extends Service {
             // V37 (demande Tristan) : les 3 meilleurs bans classés du
             // meilleur au moins bon, numérotés, le n°1 à privilégier.
             // La liste change selon l'ordre de pick de l'équipe.
-            recoBox.addView(label("Quoi ban \u00b7 du meilleur au moins bon"));
+            recoBox.addView(label("What to ban \u00b7 best to worst"));
             recoBox.addView(text(st.teamFirst
-                ?"Nous first pick : notre premier pick est gard\u00e9, on ban ce qui le counter et les forts picks ennemis."
-                :"Ennemi first pick, nous last : on retire ses plus fortes menaces de la map.",
+                ?"We have first pick: our first pick is kept, ban what counters it and strong enemy picks."
+                :"Enemy first pick, we're last: remove their strongest threats on this map.",
                 0xFFB0BEC5,11));
             List<Engine.Rec> banRecs=Engine.bans(st,3);
             for(int i=0;i<banRecs.size();i++)
@@ -756,15 +756,15 @@ public class OverlayService extends Service {
             }
             return;
         }
-        recoBox.addView(label("Tes 3 picks \u00b7 si\u00e8ge "+st.pickPos));
+        recoBox.addView(label("Your 3 picks \u00b7 seat "+st.pickPos));
         if(pool.isEmpty()){
-            recoBox.addView(text("Coche ton pool niveau 11 dans l'appli.",
+            recoBox.addView(text("Check your power 11 pool in the app.",
                 0xFFFFD54F,13));
             return;
         }
         List<Engine.Rec> recs=Engine.recommend(st,3);
         if(recs.isEmpty()){
-            recoBox.addView(text("Aucun de tes max\u00e9s n'est dispo.",Color.WHITE,13));
+            recoBox.addView(text("None of your maxed brawlers is available.",Color.WHITE,13));
             return;
         }
         for(int i=0;i<recs.size();i++)recoBox.addView(recLine(recs.get(i),true,i+1));
@@ -775,7 +775,7 @@ public class OverlayService extends Service {
     void detectedRow(String title,Set<String> set,String kind){
         LinearLayout row=new LinearLayout(this);
         row.addView(text(title+" ",0xFFB0BEC5,13));
-        if(set.isEmpty())row.addView(text("aucun",0xFF78909C,13));
+        if(set.isEmpty())row.addView(text("none",0xFF78909C,13));
         int accent="ally".equals(kind)?BS_BLUE:BS_RED;
         for(String n:new ArrayList<>(set))
             row.addView(chip(("ban".equals(kind)?"✕ ":"")+n,false,accent,
@@ -786,8 +786,8 @@ public class OverlayService extends Service {
     // Petit choix de remplacement pour l'élément sélectionné, rien d'autre.
     void buildCorrection(){
         if(corrKind==null)return;
-        corrBox.addView(label("Corriger : "+("mode".equals(corrKind)?"le mode"
-            :"map".equals(corrKind)?"la map":"seat".equals(corrKind)?"le siège / first pick"
+        corrBox.addView(label("Fix: "+("mode".equals(corrKind)?"the mode"
+            :"map".equals(corrKind)?"the map":"seat".equals(corrKind)?"seat / first pick"
             :corrName)));
         LinearLayout opts=new LinearLayout(this);opts.setOrientation(LinearLayout.VERTICAL);
         corrBox.addView(opts);
@@ -807,12 +807,12 @@ public class OverlayService extends Service {
         }else if("seat".equals(corrKind)){
             LinearLayout row=new LinearLayout(this);
             for(int i=1;i<=6;i++){final int p=i;
-                row.addView(chip("Siège "+i,st.pickPos==i,v->{st.pickPos=p;updateAll();}));}
-            row.addView(chip(st.teamFirst?"Nous first pick":"Ennemi first pick",true,
+                row.addView(chip("Seat "+i,st.pickPos==i,v->{st.pickPos=p;updateAll();}));}
+            row.addView(chip(st.teamFirst?"We have first pick":"Enemy first pick",true,
                 v->{st.teamFirst=!st.teamFirst;updateAll();}));
             HorizontalScrollView hsv=new HorizontalScrollView(this);hsv.addView(row);opts.addView(hsv);
         }else{
-            EditText search=new EditText(this);search.setHint("Remplacer par… (tape le début du nom)");
+            EditText search=new EditText(this);search.setHint("Replace with… (type the start of the name)");
             search.setText(corrQuery);search.setTextColor(Color.WHITE);
             search.setHintTextColor(0xFF888888);search.setTextSize(13);
             search.setSelection(corrQuery.length());
@@ -844,13 +844,13 @@ public class OverlayService extends Service {
                 public void beforeTextChanged(CharSequence s,int a,int b,int c){}
                 public void onTextChanged(CharSequence s,int a,int b,int c){}});
             LinearLayout row=new LinearLayout(this);
-            row.addView(chip("Retirer "+corrName,false,v->{
+            row.addView(chip("Remove "+corrName,false,v->{
                 Set<String> set="ban".equals(corrKind)?st.bans
                     :"ally".equals(corrKind)?st.allies:st.enemies;
                 set.remove(corrName);corrKind=null;corrName=null;updateAll();}));
             opts.addView(row);
         }
-        corrBox.addView(chip("Annuler la correction",false,v->{corrKind=null;corrName=null;updateAll();}));
+        corrBox.addView(chip("Cancel fix",false,v->{corrKind=null;corrName=null;updateAll();}));
     }
 
     void recordResult(boolean win){
@@ -862,9 +862,9 @@ public class OverlayService extends Service {
             +(st.map>=0?Data.MAPS[st.mode][st.map]:"?")
             +"|"+pick+"|"+(win?"W":"L")+"|"+join(st.allies)+"|"+join(st.enemies));
         prefs.edit().putStringSet("history",hist).apply();
-        lastVerdict=(win?"Victoire. ":"Défaite. ")+"Draft : "+gr.verdict.toLowerCase()
+        lastVerdict=(win?"Win. ":"Loss. ")+"Draft: "+gr.verdict.toLowerCase()
             +(gr.gaps.isEmpty()?"":" ("+String.join(", ",gr.gaps)+")")
-            +". Le moteur pickait "+pick+" au siège "+st.pickPos+".";
+            +". The engine picked "+pick+" at seat "+st.pickPos+".";
         updateAll();
     }
     /** Petite carte build/plan : titre court + texte 11sp. */
@@ -922,7 +922,7 @@ public class OverlayService extends Service {
         col.addView(name);
         if(!r.why.isEmpty()){
             TextView why=new TextView(this);
-            why.setText(String.join(" ; ",r.why));
+            why.setText(String.join("; ",r.why));
             bsText(why,hero?12:11,hero&&pick?0xFF3A2A00:0xFFFFE3E3);
             if(hero&&pick)why.setShadowLayer(0,0,0,0);
             col.addView(why);

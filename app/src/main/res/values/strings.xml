@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_desc">Lets Brawl Draft Overlay read the draft screen and scan your collection without Android asking for capture permission every time. A screenshot is only taken when you tap “Read screen” or a scan in the panel; it is analyzed on your phone and nothing is sent anywhere. You can turn this service off anytime; without it, the app goes back to standard capture with the system prompt.</string>
+</resources>

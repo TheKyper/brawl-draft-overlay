@@ -84,8 +84,8 @@ public class Engine {
             double v=lookahead(s,r.b.name);
             double delta=v-baseValue;
             r.score+=W_LOOK*delta;
-            if(delta>=7&&r.why.size()<3)r.why.add("tient la réponse ennemie (évaluation de position)");
-            else if(delta<=-9&&r.why.size()<3)r.why.add("offre un counter-pick à l'ennemi");
+            if(delta>=7&&r.why.size()<3)r.why.add("holds up to the enemy answer (position eval)");
+            else if(delta<=-9&&r.why.size()<3)r.why.add("gives the enemy a counter-pick");
         }
         out.sort((x,y)->Double.compare(y.score,x.score));
         return out.subList(0,Math.min(n,out.size()));
@@ -116,7 +116,7 @@ public class Engine {
             }
         }
         for(String e:theirs){Data.B eb=Data.BY_NAME.get(e);if(eb!=null)v-=eb.meta*0.16;}
-        // Lanes : mid + sides couverts
+        // Lanes: mid + sides couverts
         int mid=0,side=0,flex=0;
         for(String o:ours){int lo=Data.laneOf(s.mode,s.map,o);
             if(lo==0)mid++;else if(lo==1)side++;else flex++;}
@@ -214,7 +214,7 @@ public class Engine {
         if(s.personal!=null){
             Double pb=s.personal.get(b.name);
             if(pb!=null&&Math.abs(pb)>=2){sc+=pb;
-                r.why.add(pb>0?"tu gagnes souvent avec lui ici":"tes résultats avec lui ici sont moyens");}
+                r.why.add(pb>0?"you often win with them here":"your results with them here are average");}
         }
         // Type de map
         int mt=Data.MAP_TYPE[s.mode][s.map];
@@ -224,20 +224,20 @@ public class Engine {
         boolean first=s.pickPos==1, last=s.pickPos==6||s.enemies.size()>=3;
         // Logique Bobby par siège et mode
         if(aggressive(s.mode)){
-            if(first){ if(b.cls==Data.ANTI){sc+=16;r.why.add("meilleur anti-tank en first pick (Bobby)");}
+            if(first){ if(b.cls==Data.ANTI){sc+=16;r.why.add("best anti-tank first pick (Bobby)");}
                 if(b.cls==Data.THROWER)sc-=24; if(b.cls==Data.SPACE)sc-=9;
                 if(b.cls==Data.SNIPER)sc-=12; if(b.cls==Data.TANK)sc-=7; if(b.cls==Data.SUPPORT)sc-=8; }
             else if(s.pickPos<=3){ if(b.cls==Data.ANTI||b.cls==Data.SPACE)sc+=9; if(b.cls==Data.THROWER)sc-=14; }
-            else { if(b.cls==Data.SPACE)sc+=8; if(b.cls==Data.TANK)sc+=(s.mode==1?18:6); if(s.mode==1&&b.cls==Data.TANK)r.why.add("pression et buts en Brawl Ball"); }
+            else { if(b.cls==Data.SPACE)sc+=8; if(b.cls==Data.TANK)sc+=(s.mode==1?18:6); if(s.mode==1&&b.cls==Data.TANK)r.why.add("pressure and goals in Brawl Ball"); }
         } else if(s.mode==2){ // Heist
-            if(Data.SAFE_DMG.contains(b.name)){sc+=14;r.why.add("gros dégâts au coffre");}
+            if(Data.SAFE_DMG.contains(b.name)){sc+=14;r.why.add("big safe damage");}
             if(b.cls==Data.ANTI)sc+=8;
             if(first&&b.cls==Data.THROWER&&!b.name.equals("Berry"))sc-=16;
             if(b.cls==Data.SNIPER&&!b.name.equals("Brock"))sc-=6;
             if(s.pickPos==5&&(tr0(s)&1)==0&&(Data.has(b.name,Data.T_ANTI_THROWER)||b.cls==Data.SPACE)){
-                sc+=18;r.why.add("couvre le thrower last pick ennemi");}
+                sc+=18;r.why.add("covers the enemy last-pick thrower");}
         } else if(passive(s.mode)){
-            if(first){ if(b.cls==Data.CONTROL||b.cls==Data.SNIPER||b.cls==Data.ANTI){sc+=12;r.why.add("first pick solide, survit à l'agro");}
+            if(first){ if(b.cls==Data.CONTROL||b.cls==Data.SNIPER||b.cls==Data.ANTI){sc+=12;r.why.add("solid first pick, survives aggro");}
                 if(b.cls==Data.THROWER)sc-=20; if(b.cls==Data.SPACE)sc-=13; if(b.cls==Data.TANK)sc-=10; }
             else if(s.pickPos<=3){ if(b.cls==Data.SNIPER||b.cls==Data.SUPPORT||b.cls==Data.CONTROL)sc+=8; if(b.cls==Data.THROWER)sc-=10; }
             else { if(b.cls==Data.SPACE)sc+=9; }
@@ -249,14 +249,14 @@ public class Engine {
             Collection.Info ci=s.collection.get(b.name);
             if(ci!=null){
                 if(ci.hyper==0){ double pen=s.mode==5?22:(s.mode==4?12:8); sc-=pen;
-                    r.why.add("pas d'hypercharge"+(s.mode==5?" (pénalisant en Knockout)":"")); }
-                else if(ci.hyper==1&&s.mode==5){ sc+=8; r.why.add("hypercharge dispo (Knockout)"); }
+                    r.why.add("no hypercharge"+(s.mode==5?" (hurts in Knockout)":"")); }
+                else if(ci.hyper==1&&s.mode==5){ sc+=8; r.why.add("hypercharge ready (Knockout)"); }
                 if(ci.buffies>=0&&ci.buffies<3){ sc-=(3-ci.buffies)*4;
-                    r.why.add("buffies "+ci.buffies+"/3 seulement"); }
+                    r.why.add("buffies "+ci.buffies+"/3 only"); }
                 if(ci.gears>=0&&ci.gears<2){ sc-=(2-ci.gears)*3;
-                    r.why.add("gears "+ci.gears+"/2 seulement"); }
-                if(ci.stars==0){ sc-=6; r.why.add("aucun star power"); }
-                if(ci.gadgets==0){ sc-=5; r.why.add("aucun gadget"); }
+                    r.why.add("gears "+ci.gears+"/2 only"); }
+                if(ci.stars==0){ sc-=6; r.why.add("no star power"); }
+                if(ci.gadgets==0){ sc-=5; r.why.add("no gadget"); }
             }
         }
         if(last){ sc+=0; } // le poids counter ci-dessous fait le travail
@@ -285,28 +285,28 @@ public class Engine {
                 double share=(double)cnt/Math.max(1,s.enemies.size());
                 double metaGap=Math.max(0,92-b.meta)*0.35; // retard meta compensé en partie
                 sc+=share*140+metaGap*2; // v25 : échelle des scores relevée, principe gardé
-                if(cnt>=3)r.why.add(0,"counter toute l'équipe en face, meta ou pas");
-                else if(s.enemies.size()>=3)r.why.add(0,"counter deux ennemis sur trois, meta ou pas");
-                else r.why.add(0,"counter les ennemis déjà pickés");
+                if(cnt>=3)r.why.add(0,"counters their whole team, meta or not");
+                else if(s.enemies.size()>=3)r.why.add(0,"counters two of three enemies, meta or not");
+                else r.why.add(0,"counters the enemies picked so far");
             }
         }
         if(!s.enemies.isEmpty()){
-            if(b.cls==Data.ANTI&&(eTank+eSpace)>0){sc+=Math.min(16,8*(eTank+eSpace))*w;r.why.add("anti-tank contre leur agro");}
-            if(b.cls==Data.SPACE&&(eSniper+eThrower+eSupport)>0){sc+=Math.min(22,10*(eSniper+eThrower+eSupport))*(eTank>0?0.45:1)*w;r.why.add("space maker sur leur backline");}
+            if(b.cls==Data.ANTI&&(eTank+eSpace)>0){sc+=Math.min(16,8*(eTank+eSpace))*w;r.why.add("anti-tank vs their aggro");}
+            if(b.cls==Data.SPACE&&(eSniper+eThrower+eSupport)>0){sc+=Math.min(22,10*(eSniper+eThrower+eSupport))*(eTank>0?0.45:1)*w;r.why.add("space maker into their backline");}
             if(b.cls==Data.SPACE&&eTank>0)sc-=13*w;
             if(b.cls==Data.SPACE&&eAnti>0)sc-=12*w;
-            if(b.cls==Data.TANK&&eSpace>0){sc+=8*w;r.why.add("tank, les assassins ne le tuent pas");}
-            if(b.cls==Data.TANK&&eControl>0&&eAnti==0){sc+=13*w;r.why.add("tank, ils n'ont pas d'anti-tank");}
+            if(b.cls==Data.TANK&&eSpace>0){sc+=8*w;r.why.add("tank, assassins cannot kill them");}
+            if(b.cls==Data.TANK&&eControl>0&&eAnti==0){sc+=13*w;r.why.add("tank, they have no anti-tank");}
             if(b.cls==Data.TANK&&eAnti>0)sc-=13*w;
-            if(b.cls==Data.CONTROL&&eAnti>0){sc+=13*w;r.why.add("control bat l'anti-tank");}
+            if(b.cls==Data.CONTROL&&eAnti>0){sc+=13*w;r.why.add("control beats anti-tank");}
             if(b.cls==Data.CONTROL&&(eTank+eSpace)>0)sc-=9*w;
             if(b.cls==Data.THROWER){
-                if(eSpace==0&&(eTank+eControl)>0){sc+=15*w;r.why.add("thrower, personne peut l'atteindre");}
+                if(eSpace==0&&(eTank+eControl)>0){sc+=15*w;r.why.add("thrower, nobody can reach them");}
                 if(eSpace>0)sc-=16*w;
             }
             if(b.cls==Data.SNIPER&&eSpace>0)sc-=11*w;
             if(b.cls==Data.SUPPORT&&s.allies.stream().anyMatch(a->{Data.B ab=Data.BY_NAME.get(a);return ab!=null&&(ab.cls==Data.TANK||ab.cls==Data.SPACE);}))
-                {sc+=9;r.why.add("support pour ton agro");}
+                {sc+=9;r.why.add("support for your aggro");}
         }
 
         // Interactions de spécificités (traits par brawler)
@@ -317,17 +317,17 @@ public class Engine {
             if(Data.has(e,Data.T_SPAWNER))eSpawner++;
             if(Data.has(e,Data.T_LONG))eLong++;
         }
-        if((tr&Data.T_SPAWNER)!=0&&eSingle>0){sc+=9*w*eSingle;r.why.add("spawn fort contre leurs single shooters");}
-        if((tr&Data.T_PIERCE)!=0&&eSpawner>0){sc+=8*w;r.why.add("tir traversant contre leurs spawns");}
-        if((tr&Data.T_ANTI_ASSASSIN)!=0&&eSpace>0){sc+=9*w;r.why.add("anti-assassin contre leur agro");}
+        if((tr&Data.T_SPAWNER)!=0&&eSingle>0){sc+=9*w*eSingle;r.why.add("strong spawn vs their single shooters");}
+        if((tr&Data.T_PIERCE)!=0&&eSpawner>0){sc+=8*w;r.why.add("piercing shots vs their spawns");}
+        if((tr&Data.T_ANTI_ASSASSIN)!=0&&eSpace>0){sc+=9*w;r.why.add("anti-assassin vs their aggro");}
         if((tr&Data.T_BURST)!=0&&(eSpace+eTank)>0)sc+=5*w;
         if((tr&Data.T_ANTITANK)!=0&&eTank>0){sc+=7*w;r.why.add("DPS anti-tank");}
-        if((tr&Data.T_ANTI_THROWER)!=0&&eThrower>0){sc+=8*w;r.why.add("peut aller chercher leur thrower");}
-        if((tr&Data.T_WALL_BREAK)!=0&&eThrower>0){sc+=6*w;r.why.add("wall-break contre leur thrower");}
+        if((tr&Data.T_ANTI_THROWER)!=0&&eThrower>0){sc+=8*w;r.why.add("can go get their thrower");}
+        if((tr&Data.T_WALL_BREAK)!=0&&eThrower>0){sc+=6*w;r.why.add("wall-break vs their thrower");}
         if((tr&Data.T_CC)!=0&&(eSpace+eTank)>0)sc+=5*w;
         if((tr&Data.T_SINGLE)!=0&&eSpawner>0)sc-=8*w;
         if((tr&Data.T_LONG)!=0&&mt==0)sc+=4;
-        if((tr&Data.T_WALL_JUMP)!=0&&mt==2){sc+=6;r.why.add("passe au-dessus des murs sur cette map");}
+        if((tr&Data.T_WALL_JUMP)!=0&&mt==2){sc+=6;r.why.add("jumps walls on this map");}
         if((tr&Data.T_WATER)!=0&&(s.mode==2||s.map==3&&s.mode==0))sc+=4; // maps avec eau, estimation
         if((tr&Data.T_INVIS)!=0&&mt==2)sc+=5;
         if((tr&Data.T_HEAL)!=0&&s.allies.size()>=1)sc+=4;
@@ -348,8 +348,8 @@ public class Engine {
             // AshBS Open Business (20 déc.) : Stu + Finx, réponse Colt.
             // Une équipe sans DPS ni longue portée a besoin d'un vrai
             // DPS wall-break, pas d'un control de plus.
-            if(b.cls==Data.ANTI){sc+=9;r.why.add("ton équipe manque de DPS");}
-            if((tr&Data.T_WALL_BREAK)!=0){sc+=9;r.why.add("wall-break, ton équipe n'en a pas");}
+            if(b.cls==Data.ANTI){sc+=9;r.why.add("your team lacks DPS");}
+            if((tr&Data.T_WALL_BREAK)!=0){sc+=9;r.why.add("wall-break, your team has none");}
             if((tr&Data.T_LONG)!=0)sc+=7;
             if(b.cls==Data.CONTROL)sc-=7;
             if(b.cls==Data.SPACE)sc-=6;
@@ -372,14 +372,14 @@ public class Engine {
                 int cap=myLane==0?1:2;
                 if(laneCount[myLane]<cap){
                     sc+=10;
-                    r.why.add(myLane==0?"lane mid libre : "+(lp!=null?lp[2][0]:"control de l'objectif")
-                        :"lane side libre : "+(lp!=null?lp[3][0]:"dueliste d'aile"));
+                    r.why.add(myLane==0?"open mid lane: "+(lp!=null?lp[2][0]:"objective control")
+                        :"open side lane: "+(lp!=null?lp[3][0]:"side duelist"));
                 } else {
                     sc-=11;
-                    r.why.add(myLane==0?"mid déjà pris par un allié":"les deux sides déjà pris");
+                    r.why.add(myLane==0?"mid already taken by an ally":"both side lanes already taken");
                 }
             }
-            if(s.allies.size()>=2&&laneCount[0]==0&&flex==0&&myLane!=0)sc-=8; // personne au mid
+            if(s.allies.size()>=2&&laneCount[0]==0&&flex==0&&myLane!=0)sc-=8; // nobody in mid
         }
 
         // Combinaisons (v15) : allié membre d'un combo = recommander l'autre
@@ -390,9 +390,9 @@ public class Engine {
             if(!modes.isEmpty()&&!Arrays.asList(modes.split(",")).contains(""+s.mode))continue;
             String partner=b.name.equals(a)?bb:b.name.equals(bb)?a:null;
             if(partner==null)continue;
-            if(s.allies.contains(partner)){sc+=force*6.0;r.why.add(0,"combo "+a+" + "+bb+" : "+cb[4]);}
+            if(s.allies.contains(partner)){sc+=force*6.0;r.why.add(0,"combo "+a+" + "+bb+": "+cb[4]);}
             else if(s.enemies.contains(partner)){sc+=force*2.0;
-                r.why.add(0,"vole le combo ennemi "+a+" + "+bb);}
+                r.why.add(0,"steals the enemy combo "+a+" + "+bb);}
         }
         // Matchups 1v1 par lane (v15) : gagner ou perdre sa lane contre
         // l'ennemi de la même lane pèse plus que le counter générique.
@@ -401,9 +401,9 @@ public class Engine {
             if(myLane>=0)for(String e:s.enemies){
                 if(Data.laneOf(s.mode,s.map,e)!=myLane)continue;
                 Set<String> c=Data.COUNTERS.get(b.name);
-                if(c!=null&&c.contains(e)){sc+=8*w;r.why.add("gagne sa lane contre "+e);}
+                if(c!=null&&c.contains(e)){sc+=8*w;r.why.add("wins lane vs "+e);}
                 Set<String> ec=Data.COUNTERS.get(e);
-                if(ec!=null&&ec.contains(b.name)){sc-=9*w;r.why.add("perd sa lane contre "+e);}
+                if(ec!=null&&ec.contains(b.name)){sc-=9*w;r.why.add("loses lane vs "+e);}
             }
         }
         // Hypercharge qui retourne la partie selon le mode (v15)
@@ -411,7 +411,7 @@ public class Engine {
             boolean noHyper=s.collection!=null&&s.collection.get(b.name)!=null
                 &&s.collection.get(b.name).hyper==0;
             if(!noHyper){sc+=s.mode==5||s.mode==1?7:5;
-                r.why.add("hypercharge décisive en "+Data.MODES[s.mode]);}
+                r.why.add("decisive hypercharge in "+Data.MODES[s.mode]);}
             break;
         }
         // Ordre de pick et risque de counter (v15) : tôt = sûr et polyvalent,
@@ -420,7 +420,7 @@ public class Engine {
             int countersAgainst=0;
             for(Map.Entry<String,Set<String>> en:Data.COUNTERS.entrySet())
                 if(en.getValue().contains(b.name))countersAgainst++;
-            if(countersAgainst>=4){sc-=6;r.why.add("facile à counter, risqué tôt");}
+            if(countersAgainst>=4){sc-=6;r.why.add("easy to counter, risky early");}
             if(b.cls==Data.ANTI||b.cls==Data.CONTROL)sc+=4;
         }
         // Last pick ennemi à venir (v19, AshBS Hot Potato 19 déc. :
@@ -430,7 +430,7 @@ public class Engine {
         // favoriser la pression qui ne se fait pas counter.
         boolean enemyLast=s.teamFirst&&s.pickPos>=4&&s.enemies.size()<3;
         if(enemyLast){
-            if(b.cls==Data.SPACE){sc+=11;r.why.add("pression, dur à counter avec leur last pick à venir");}
+            if(b.cls==Data.SPACE){sc+=11;r.why.add("pressure, hard to counter with their last pick coming");}
             if(b.cls==Data.ANTI&&(tr&Data.T_ANTI_THROWER)==0)sc-=8;
             if(b.cls==Data.SUPPORT)sc-=6;
             if(b.cls==Data.THROWER)sc-=10;
@@ -446,9 +446,9 @@ public class Engine {
         sc+=W_LEARNED*Learned.score(s,b);
         double season=SeasonStats.score(s,b);
         sc+=W_SEASON*season;
-        if(season>=0.12)r.why.add(0,"fort sur cette map cette saison (stats ranked)");
+        if(season>=0.12)r.why.add(0,"strong on this map this season (ranked stats)");
         r.score=sc;
-        if(r.why.isEmpty())r.why.add("solide dans la meta du mode");
+        if(r.why.isEmpty())r.why.add("solid in this mode's meta");
         if(r.why.size()>3)r.why=r.why.subList(0,3);
         return r;
     }
@@ -463,7 +463,7 @@ public class Engine {
      *    les plus fortes menaces de first pick de la map avant qu'il
      *    les prenne, pool de Tristan indifférent (avant v37, cette
      *    branche ne bannissait que dans son pool : bug).
-     *  - nous first pick (sièges 1/4/5) : ne jamais bannir le first
+     *  - we have first pick (sièges 1/4/5) : ne jamais bannir le first
      *    pick qu'on peut prendre nous-mêmes (protégé, exclu de la
      *    liste) ; bannir ce qui counter ce plan, les forts picks 2-3
      *    ennemis et les forts last picks (siège 6 ennemi) durs à
@@ -504,21 +504,21 @@ public class Engine {
                 +score(threat,b).score*0.15
                 +W_SEASON*SeasonStats.banThreat(s.mode,s.map,b.name);
             if(banRank>=0&&banRank<3)
-                x.why.add("top ban deepdraft sur cette map, "
-                    +(s.teamFirst?"nous first pick":"ennemi first pick, nous last"));
+                x.why.add("top deepdraft ban on this map, "
+                    +(s.teamFirst?"we have first pick":"enemy first pick, we're last"));
             Set<String> ctr=Data.COUNTERS.get(b.name);
             if(!s.teamFirst){
-                x.why.add("ennemi first pick (nous last) : plus forte menace de la map, à retirer avant qu'il la prenne");
+                x.why.add("enemy first pick (we're last): strongest threat on the map, remove it before they take it");
             }else if(ours!=null&&ctr!=null&&ctr.contains(ours)){
                 sc+=W_BAN_COUNTER_PLAN*6;
-                x.why.add("nous first pick ("+ours+") : il counter notre plan");
+                x.why.add("we have first pick ("+ours+"): counters our plan");
             }else if(b.cls==Data.SPACE||b.cls==Data.THROWER){
                 sc+=W_BAN_LAST*4;
-                x.why.add("nous first pick : fort last pick ennemi dur à counter");
+                x.why.add("we have first pick: strong enemy last pick, hard to counter");
             }else if(b.cls==Data.ANTI||b.cls==Data.CONTROL){
                 sc+=W_BAN_PICK23*4;
-                x.why.add("nous first pick : fort pick 2-3 ennemi");
-            }else x.why.add("nous first pick : menace meta, notre first pick "+ours+" est gardé");
+                x.why.add("we have first pick: strong enemy pick 2-3");
+            }else x.why.add("we have first pick: meta threat, our first pick "+ours+" is kept");
             // Bans selon le pool de maxés de Tristan (v15, les deux ordres)
             if(s.pool!=null&&!s.pool.isEmpty()){
                 int countersPool=0; boolean poolAnswers=false;
@@ -528,9 +528,9 @@ public class Engine {
                     if(pc!=null&&pc.contains(b.name))poolAnswers=true;
                 }
                 if(countersPool>=2){sc+=60+countersPool*20;
-                    x.why.add(0,"counter "+countersPool+" de tes maxés");}
+                    x.why.add(0,"counter "+countersPool+" of your maxed brawlers");}
                 if(!poolAnswers&&b.meta>=88){sc+=70;
-                    x.why.add(0,"aucun de tes maxés ne le counter");}
+                    x.why.add(0,"none of your maxed brawlers counters them");}
             }
             // Ban anti-combo (v15, les deux ordres) : casser un gros combo
             for(Object[] cb:Data.COMBOS){
@@ -538,7 +538,7 @@ public class Engine {
                 String modes=(String)cb[3];
                 if(!modes.isEmpty()&&!Arrays.asList(modes.split(",")).contains(""+s.mode))continue;
                 if(b.name.equals(cb[0])||b.name.equals(cb[1])){
-                    sc+=24;x.why.add(0,"casse le combo "+cb[0]+" + "+cb[1]);break;}
+                    sc+=24;x.why.add(0,"breaks the combo "+cb[0]+" + "+cb[1]);break;}
             }
             if(x.why.size()>2)x.why=new ArrayList<>(x.why.subList(0,2));
             x.score=sc; out.add(x);
@@ -587,8 +587,8 @@ public class Engine {
                 Set<String> ec=Data.COUNTERS.get(e);if(ec!=null&&ec.contains(o))adv-=2;
                 adv+=Integer.signum(ob.meta-eb.meta);
             }}
-        g.verdict=s.enemies.isEmpty()?"Draft en cours"
-            :adv>=4?"Avantage à ton équipe":adv<=-4?"Avantage aux ennemis":"Draft équilibrée";
+        g.verdict=s.enemies.isEmpty()?"Draft in progress"
+            :adv>=4?"Your team has the advantage":adv<=-4?"Enemy team has the advantage":"Even draft";
         boolean hasAnti=false,hasSpace=false,hasTank=false,hasLong=false,hasSafe=false,hasAntiThrower=false;
         for(String o:ours){Data.B ob=Data.BY_NAME.get(o);if(ob==null)continue;
             if(ob.cls==Data.ANTI)hasAnti=true;if(ob.cls==Data.SPACE)hasSpace=true;
@@ -600,20 +600,20 @@ public class Engine {
         for(String e:s.enemies){Data.B eb=Data.BY_NAME.get(e);if(eb==null)continue;
             if(eb.cls==Data.THROWER)eThrower=true;
             if(eb.cls==Data.TANK||eb.cls==Data.SPACE)eAgro=true;}
-        if(eThrower&&!hasAntiThrower)g.gaps.add("pas de réponse à leur thrower");
-        if(eAgro&&!hasAnti&&!hasTank)g.gaps.add("pas d'anti-tank contre leur agro");
-        if(s.mode==2&&!ours.isEmpty()&&!hasSafe)g.gaps.add("pas de gros dégâts au coffre (Heist)");
-        if(Data.MAP_TYPE[s.mode][s.map]==0&&!ours.isEmpty()&&!hasLong)g.gaps.add("pas de longue portée sur map ouverte");
-        if(s.mode==1&&!ours.isEmpty()&&!hasTank&&!hasSpace)g.gaps.add("pas de pression pour marquer (Brawl Ball)");
+        if(eThrower&&!hasAntiThrower)g.gaps.add("no answer to their thrower");
+        if(eAgro&&!hasAnti&&!hasTank)g.gaps.add("no anti-tank vs their aggro");
+        if(s.mode==2&&!ours.isEmpty()&&!hasSafe)g.gaps.add("no big safe damage (Heist)");
+        if(Data.MAP_TYPE[s.mode][s.map]==0&&!ours.isEmpty()&&!hasLong)g.gaps.add("no long range on an open map");
+        if(s.mode==1&&!ours.isEmpty()&&!hasTank&&!hasSpace)g.gaps.add("no pressure to score (Brawl Ball)");
         if(ours.size()>=2){
             int mid=0,side=0,flexL=0;
             for(String o:ours){int lo=Data.laneOf(s.mode,s.map,o);
                 if(lo==0)mid++;else if(lo==1)side++;else flexL++;}
-            if(mid==0&&flexL==0)g.gaps.add("personne au mid");
-            if(side==0&&flexL==0)g.gaps.add("aucun dueliste en side lane");
-            if(mid>=2&&side==0)g.gaps.add("deux mids, sides ouverts");
+            if(mid==0&&flexL==0)g.gaps.add("nobody in mid");
+            if(side==0&&flexL==0)g.gaps.add("no side lane duelist");
+            if(mid>=2&&side==0)g.gaps.add("two mids, side lanes open");
         }
-        if(g.gaps.isEmpty()&&!s.enemies.isEmpty())g.gaps.add("aucun manque flagrant");
+        if(g.gaps.isEmpty()&&!s.enemies.isEmpty())g.gaps.add("no glaring gaps");
         return g;
     }
 
@@ -625,28 +625,28 @@ public class Engine {
         String mid=null; List<String> sides=new ArrayList<>();
         for(String o:ours){int lo=Data.laneOf(s.mode,s.map,o);
             if(lo==0&&mid==null)mid=o;else sides.add(o);}
-        if(mid!=null)out.add("Lanes : "+mid+" au mid"
-            +(sides.isEmpty()?"":", "+String.join(" et ",sides)+" en sides")+".");
+        if(mid!=null)out.add("Lanes: "+mid+" in mid"
+            +(sides.isEmpty()?"":", "+String.join(" and ",sides)+" in side lanes")+".");
         for(Object[] cb:Data.COMBOS){
             if(ours.contains((String)cb[0])&&ours.contains((String)cb[1])){
-                out.add("Combo "+cb[0]+" + "+cb[1]+" : "+cb[4]+".");break;}
+                out.add("Combo "+cb[0]+" + "+cb[1]+": "+cb[4]+".");break;}
         }
         for(String e:s.enemies)for(Object[] cb:Data.COMBOS){
             String partner=e.equals(cb[0])?(String)cb[1]:e.equals(cb[1])?(String)cb[0]:null;
             if(partner!=null&&!s.bans.contains(partner)&&!ours.contains(partner)
                 &&!s.enemies.contains(partner)&&(Integer)cb[2]>=16){
-                out.add("Attention combo ennemi possible : "+cb[0]+" + "+cb[1]+".");e=null;break;}
+                out.add("Watch out, possible enemy combo: "+cb[0]+" + "+cb[1]+".");e=null;break;}
             if(e==null)break;
         }
         if(myPick!=null)for(String h:Data.HYPER_MODE[s.mode])
-            if(h.equals(myPick)){out.add("Garde ton hypercharge pour le moment décisif en "
+            if(h.equals(myPick)){out.add("Save your hypercharge for the decisive moment in "
                 +Data.MODES[s.mode]+".");break;}
-        String obj=s.mode==0?"Protège le porteur de gemmes, ne meurs pas avec le compte à rebours."
-            :s.mode==1?"Crée l'ouverture avant de tirer, un défenseur reste en arrière."
-            :s.mode==2?"Dégâts au coffre d'abord, ne chase pas leur agro."
-            :s.mode==3?"Tiens la zone, ne sors pas pour un kill gratuit."
-            :s.mode==4?"Ne donne pas la première étoile, joue le temps."
-            :"Aucune mort gratuite, la première élimination décide la manche.";
+        String obj=s.mode==0?"Protect the gem carrier, do not die during the countdown."
+            :s.mode==1?"Create the opening before shooting, one defender stays back."
+            :s.mode==2?"Safe damage first, do not chase their aggro."
+            :s.mode==3?"Hold the zone, do not leave for a free kill."
+            :s.mode==4?"Do not give up the first star, play the clock."
+            :"No free deaths, first elimination decides the round.";
         out.add(obj);
         return out;
     }
@@ -660,33 +660,33 @@ public class Engine {
         if(s.enemies.isEmpty())return out;
         Set<String> mine=myPick!=null&&Data.COUNTERS.get(myPick)!=null
             ?Data.COUNTERS.get(myPick):Collections.emptySet();
-        // Focus : l'ennemi à tomber en premier. On favorise celui que
+        // Focus: l'ennemi à tomber en premier. On favorise celui que
         // Tristan counter, les supports qui soignent et les throwers
         // qui zonent, on évite de focus le tank et celui qui le counter.
         String focus=null;double best=-1e9;String focusWhy="";
         for(String e:s.enemies){
             Data.B eb=Data.BY_NAME.get(e);if(eb==null)continue;
             double sc=eb.meta+SeasonStats.banThreat(s.mode,s.map,e)*40;
-            String why="plus grosse menace en face";
-            if(mine.contains(e)){sc+=34;why="tu le counters";}
+            String why="biggest threat on their team";
+            if(mine.contains(e)){sc+=34;why="you counter them";}
             else for(String a:s.allies){
                 Set<String> c=Data.COUNTERS.get(a);
-                if(c!=null&&c.contains(e)){sc+=11;why=a+" le counter";break;}
+                if(c!=null&&c.contains(e)){sc+=11;why=a+" counters them";break;}
             }
             if(eb.cls==Data.SUPPORT||Data.has(e,Data.T_HEAL)){
-                sc+=15;if(!mine.contains(e))why="support, coupe le heal d'abord";}
+                sc+=15;if(!mine.contains(e))why="support, cut the heal first";}
             if(eb.cls==Data.THROWER){sc+=9;
-                if(!mine.contains(e))why="thrower, ne le laisse pas zoner";}
+                if(!mine.contains(e))why="thrower, do not let them zone";}
             if(eb.cls==Data.TANK)sc-=13;
             Set<String> ec=Data.COUNTERS.get(e);
             if(myPick!=null&&ec!=null&&ec.contains(myPick))sc-=22;
             if(sc>best){best=sc;focus=e;focusWhy=why;}
         }
-        if(focus!=null)out.add("Focus : "+focus+" · "+focusWhy+".");
-        // Attention : de qui se méfier. D'abord celui qui counter
+        if(focus!=null)out.add("Focus: "+focus+" · "+focusWhy+".");
+        // Watch out: de qui se méfier. D'abord celui qui counter
         // Tristan, sinon la plus grosse menace restante.
         String danger=counterAlert(s,myPick);String dangerWhy=null;
-        if(danger!=null)dangerWhy="il te counter, garde tes distances";
+        if(danger!=null)dangerWhy="counters you, keep your distance";
         if(danger==null){
             double bd=-1e9;
             for(String e:s.enemies){
@@ -698,30 +698,30 @@ public class Engine {
             }
             if(danger!=null){
                 Data.B db=Data.BY_NAME.get(danger);
-                dangerWhy=db.cls==Data.THROWER?"thrower derrière les murs, contourne-le"
-                    :Data.has(danger,Data.T_INVIS)?"peut arriver invisible, garde ton gadget"
-                    :db.cls==Data.SPACE?"peut te jump dessus, reste groupé"
-                    :Data.has(danger,Data.T_CC)?"son contrôle peut te lock, joue les murs"
-                    :"plus gros dégâts en face, ne trade pas seul";
+                dangerWhy=db.cls==Data.THROWER?"thrower behind walls, go around"
+                    :Data.has(danger,Data.T_INVIS)?"can come in invisible, save your gadget"
+                    :db.cls==Data.SPACE?"can jump on you, stay grouped"
+                    :Data.has(danger,Data.T_CC)?"their control can lock you down, play walls"
+                    :"biggest damage on their team, do not trade alone";
             }
         }
-        if(danger!=null)out.add("Attention : "+danger+" · "+dangerWhy+".");
-        // Joue : lane de Tristan si connue, combo allié, objectif mode.
-        StringBuilder play=new StringBuilder("Joue : ");
+        if(danger!=null)out.add("Watch out: "+danger+" · "+dangerWhy+".");
+        // Play: lane de Tristan si connue, combo allié, objectif mode.
+        StringBuilder play=new StringBuilder("Play: ");
         int lane=myPick!=null?Data.laneOf(s.mode,s.map,myPick):-1;
         if(lane==0)play.append("mid. ");
-        else if(lane==1)play.append("side lane, gagne ton duel. ");
+        else if(lane==1)play.append("side lane, win your duel. ");
         for(Object[] cb:Data.COMBOS){
             if(s.allies.contains((String)cb[0])&&s.allies.contains((String)cb[1])){
                 play.append("Combo ").append(cb[0]).append(" + ")
                     .append(cb[1]).append(". ");break;}
         }
-        play.append(s.mode==0?"Protège le porteur de gemmes."
-            :s.mode==1?"Crée l'ouverture avant de tirer."
-            :s.mode==2?"Dégâts au coffre d'abord."
-            :s.mode==3?"Tiens la zone, pas de chase."
-            :s.mode==4?"Pas de première étoile offerte."
-            :"Première élimination décisive.");
+        play.append(s.mode==0?"Protect the gem carrier."
+            :s.mode==1?"Create the opening before shooting."
+            :s.mode==2?"Safe damage first."
+            :s.mode==3?"Hold the zone, no chasing."
+            :s.mode==4?"Do not give up the first star."
+            :"First elimination is decisive.");
         out.add(play.toString());
         return out;
     }

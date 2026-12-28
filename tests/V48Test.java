@@ -20,16 +20,16 @@ public class V48Test {
         adv.forEach(x->System.out.println("  "+x));
         check("3 lignes",adv.size()==3);
         check("focus Piper ou Tick",
-            adv.get(0).startsWith("Focus : Piper")||adv.get(0).startsWith("Focus : Tick"));
-        check("attention présente",adv.get(1).startsWith("Attention : "));
-        check("joue présent",adv.get(2).startsWith("Joue : "));
+            adv.get(0).startsWith("Focus: Piper")||adv.get(0).startsWith("Focus: Tick"));
+        check("attention présente",adv.get(1).startsWith("Watch out: "));
+        check("joue présent",adv.get(2).startsWith("Play: "));
         // Tristan counteré : l'attention nomme son counter.
         Engine.State s2=state(0,0,new String[]{"Piper","Bo","Gene"},
             new String[]{"Edgar","Tick","Frank"});
         List<String> adv2=Engine.gameAdvice(s2,"Piper");
         adv2.forEach(x->System.out.println("  "+x));
         check("attention = Edgar qui counter Piper",
-            adv2.get(1).startsWith("Attention : Edgar"));
+            adv2.get(1).startsWith("Watch out: Edgar"));
         check("focus pas Edgar",!adv2.get(0).startsWith("Focus : Edgar"));
         // Sans brawler choisi : conseils d'équipe quand même.
         List<String> adv3=Engine.gameAdvice(s,null);
@@ -39,7 +39,7 @@ public class V48Test {
             new String[]{"Poco","Frank","Brock"});
         List<String> adv4=Engine.gameAdvice(s4,"Bo");
         adv4.forEach(x->System.out.println("  "+x));
-        check("focus pas le tank Frank",!adv4.get(0).startsWith("Focus : Frank"));
+        check("focus pas le tank Frank",!adv4.get(0).startsWith("Focus: Frank"));
         // Tous modes/maps, équipes variées : toujours 3 lignes courtes.
         boolean ok=true;
         String[][] teams={{"Surge","Gray","Bo"},{"Melodie","Rico","Amber"},

@@ -49,7 +49,7 @@ public class Updater {
             installedVersionCode=0;installedVersionName="?";
         }
     }
-    public static String dataStatus="Données embarquées (hors ligne pour l'instant)";
+    public static String dataStatus="Bundled data (offline for now)";
     public static String updateStatus="";
     public static long latestVersionCode=0;
     public static String latestVersionName="";
@@ -102,7 +102,7 @@ public class Updater {
             Map<String,Object> d=Json.obj(Json.parse(json));
             if(Json.lng(d,"dataVersion",0)>=RemoteData.EMBEDDED_VERSION){
                 long v=RemoteData.apply(json);
-                if(v>0)dataStatus="Données v"+v+" ("+Data.dataLabel+", cache local)";
+                if(v>0)dataStatus="Data v"+v+" ("+Data.dataLabel+", local cache)";
             }
         }catch(Exception ignored){}
     }
@@ -134,10 +134,10 @@ public class Updater {
                 latestVersionName=Json.str(manifest,"appVersionName","");
                 manifestChecked=true;
                 if(latestVersionCode>appVersionCode(ctx))
-                    updateStatus="Mise à jour v"+latestVersionName+" disponible (tu es en v"+appVersionName(ctx)+")";
-                else updateStatus="Appli à jour (v"+appVersionName(ctx)+", distante v"+latestVersionName+")";
+                    updateStatus="Update v"+latestVersionName+" available (you're on v"+appVersionName(ctx)+")";
+                else updateStatus="App up to date (v"+appVersionName(ctx)+", latest v"+latestVersionName+")";
             }catch(Exception e){manifestChecked=false;
-                updateStatus="Version distante non vérifiée (GitHub injoignable), réessaie";}
+                updateStatus="Latest version not checked (GitHub unreachable), try again";}
             if(cb!=null)post(()->cb.done(dataStatus+" • "+updateStatus));
             try{
                 String json=get(RemoteData.DATA_URL+"?t="+System.currentTimeMillis());
@@ -145,11 +145,11 @@ public class Updater {
                 if(v>0){
                     try(FileOutputStream o=new FileOutputStream(cacheFile(ctx))){
                         o.write(json.getBytes("UTF-8"));}
-                    dataStatus="Données v"+v+" ("+Data.dataLabel+") à jour";
-                }else dataStatus="Données distantes illisibles, secours local gardé";
+                    dataStatus="Data v"+v+" ("+Data.dataLabel+") up to date";
+                }else dataStatus="Remote data unreadable, keeping local backup";
             }catch(Exception e){
-                dataStatus="Hors ligne ou GitHub injoignable : données locales v"
-                    +Data.dataVersion+" gardées";
+                dataStatus="Offline or GitHub unreachable: keeping local data v"
+                    +Data.dataVersion+"";
             }
             if(cb!=null)post(()->cb.done(dataStatus+" • "+updateStatus));
         }).start();
@@ -167,8 +167,8 @@ public class Updater {
     /** Télécharge (avec progression, retries et reprise), vérifie
      *  (taille + SHA-256) et lance l'installation. */
     public static void downloadAndInstall(Context ctx,Cb cb,Prog prog){
-        if(manifest==null){cb.done("Aucune mise à jour connue, réessaie dans un instant.");return;}
-        if(downloading){cb.done("Téléchargement déjà en cours…");return;}
+        if(manifest==null){cb.done("No update known yet, try again in a moment.");return;}
+        if(downloading){cb.done("Download already in progress…");return;}
         // V45 : mise à jour depuis l'appli rétablie (retour Tristan :
         // « Je peux plus update a partir de l'app »). La v41 avait
         // retiré l'auto-installation pour Play Protect et le bouton
@@ -183,16 +183,16 @@ public class Updater {
                     Uri.parse("package:"+ctx.getPackageName()));
                 s.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 ctx.startActivity(s);
-                cb.done("Autorise « Installer des applis inconnues » pour "
-                    +"Brawl Draft Overlay dans l'écran qui s'ouvre, puis "
-                    +"reviens et réappuie sur « Mettre à jour » : le "
-                    +"téléchargement et l'installation se feront ici, "
-                    +"sans lien du chat.");
+                cb.done("Allow \"Install unknown apps\" for "
+                    +"Brawl Draft Overlay on the screen that opens, then "
+                    +"come back and tap \"Update\" again: the "
+                    +"download and install will happen here, "
+                    +"no chat link needed.");
             }catch(Exception e){
-                cb.done("Android refuse l'installation depuis l'appli : "
-                    +"autorise « Installer des applis inconnues » pour "
-                    +"Brawl Draft Overlay dans les réglages, puis réappuie "
-                    +"sur « Mettre à jour ».");
+                cb.done("Android is blocking installs from the app: "
+                    +"allow \"Install unknown apps\" for "
+                    +"Brawl Draft Overlay in Settings, then tap "
+                    +"\"Update\" again.");
             }
             return;
         }
@@ -205,9 +205,9 @@ public class Updater {
             }catch(DownloadFail f){
                 result=f.getMessage();
             }catch(Exception e){
-                result="Mise à jour échouée : "+e.getMessage()
-                    +" Les morceaux déjà téléchargés sont gardés : réappuie sur « Réessayer »,"
-                    +" ça reprendra où ça s'était arrêté.";
+                result="Update failed: "+e.getMessage()
+                    +" Downloaded chunks are kept: tap \"Retry update\","
+                    +" it will resume where it stopped.";
             }finally{downloading=false;}
             final String r=result;
             post(()->cb.done(r));
@@ -232,10 +232,10 @@ public class Updater {
             byte[] bytes=readAll(cached);
             if(apkSha.isEmpty()||apkSha.equalsIgnoreCase(RemoteData.sha256Hex(bytes))){
                 verifyOwnApk(ctx,cached,version);
-                report(prog,100,"APK déjà téléchargé et vérifié, installation directe…");
+                report(prog,100,"APK already downloaded and verified, installing…");
                 launchInstall(ctx);
-                return "APK v"+latestVersionName+" déjà sur ton téléphone et vérifié "
-                    +"(SHA-256 OK) : aucun retéléchargement, confirme l'installation.";
+                return "APK v"+latestVersionName+" already on your phone and verified "
+                    +"(SHA-256 OK): no re-download, confirm the install.";
             }
         }
         List<String> chunkPaths=new ArrayList<>();
@@ -246,14 +246,14 @@ public class Updater {
         byte[] apk;
         if(chunkPaths.isEmpty()&&!apkUrl.isEmpty()){
             // Ancien format lien direct : un seul fichier, retries globaux.
-            report(prog,0,"Téléchargement de la mise à jour…");
+            report(prog,0,"Downloading update…");
             apk=downloadBytesWithRetry(apkUrl,prog);
         }else{
             if(chunkPaths.isEmpty())throw new DownloadFail(
-                "Mise à jour impossible : le manifest GitHub ne contient pas l'APK. "
-                +"Dis-le à Michel, ce n'est pas ton réseau.");
+                "Update impossible: the GitHub manifest has no APK. "
+                +"Tell Michel, it's not your connection.");
             int total=chunkPaths.size();
-            // Reprise : morceaux conservés dans files/update-v<N>/, vérifiés
+            // Resuming: morceaux conservés dans files/update-v<N>/, vérifiés
             // par leur SHA-256 (manifest) avant réutilisation.
             File dir=new File(ctx.getFilesDir(),"update-v"+version);
             if(!dir.exists())dir.mkdirs();
@@ -267,43 +267,43 @@ public class Updater {
                 if(content!=null){
                     reused++;
                     report(prog,(i+1)*100/total,
-                        "Morceau "+(i+1)+"/"+total+" déjà téléchargé, repris tel quel");
+                        "Chunk "+(i+1)+"/"+total+" already downloaded, reusing it");
                 }else{
                     content=downloadChunk(RemoteData.BASE+chunkPaths.get(i),dest,
                         wantSha,i,total,prog);
                     report(prog,(i+1)*100/total,
-                        "Téléchargement : morceau "+(i+1)+"/"+total
-                        +" ("+((i+1)*100/total)+" %)");
+                        "Downloading: chunk "+(i+1)+"/"+total
+                        +" ("+((i+1)*100/total)+"%)");
                 }
                 chunks.add(content);
             }
-            report(prog,100,"Téléchargement terminé, vérification…");
+            report(prog,100,"Download done, verifying…");
             try{apk=RemoteData.decodeChunks(chunks);}
             catch(Exception e){
                 // Un morceau abîmé malgré tout : on efface la reprise pour
                 // repartir propre au prochain essai.
                 deleteDir(dir);
-                throw new DownloadFail("Mise à jour échouée : fichier téléchargé illisible. "
-                    +"Réappuie sur « Réessayer », tout sera retéléchargé proprement.");
+                throw new DownloadFail("Update failed: downloaded file unreadable. "
+                    +"Tap \"Retry update\" and everything will re-download cleanly.");
             }
-            if(reused>0)report(prog,100,"Reprise : "+reused+" morceau(x) déjà là, vérification…");
+            if(reused>0)report(prog,100,"Resuming: "+reused+" chunk(s) already here, verifying…");
         }
         long size=Json.lng(m,"apkSize",-1);
         String sha=Json.str(m,"apkSha256","");
         if(size>0&&apk.length!=size)
-            throw new DownloadFail("Mise à jour annulée : taille inattendue ("
-                +apk.length+" ≠ "+size+"). Réappuie sur « Réessayer ».");
+            throw new DownloadFail("Update canceled: unexpected size ("
+                +apk.length+" ≠ "+size+"). Tap \"Retry update\".");
         if(!sha.isEmpty()&&!sha.equalsIgnoreCase(RemoteData.sha256Hex(apk)))
-            throw new DownloadFail("Mise à jour annulée : le fichier ne correspond pas "
-                +"à la vérification SHA-256. Réappuie sur « Réessayer ».");
+            throw new DownloadFail("Update canceled: file doesn't match "
+                +"the SHA-256 check. Tap \"Retry update\".");
         File f=new File(ctx.getCacheDir(),"BrawlDraftOverlay-update.apk");
         try(FileOutputStream o=new FileOutputStream(f)){o.write(apk);}
         verifyOwnApk(ctx,f,version);
         // Nettoyer la reprise de cette version et des anciennes.
         cleanupUpdateDirs(ctx);
         launchInstall(ctx);
-        return "APK v"+latestVersionName+" téléchargé et vérifié (SHA-256 OK), "
-            +"confirme l'installation dans la fenêtre Android.";
+        return "APK v"+latestVersionName+" downloaded and verified (SHA-256 OK), "
+            +"confirm the install in the Android prompt.";
     }
 
 
@@ -315,12 +315,12 @@ public class Updater {
         android.content.pm.PackageInfo pi=ctx.getPackageManager()
             .getPackageArchiveInfo(apk.getAbsolutePath(),0);
         if(pi==null||!ctx.getPackageName().equals(pi.packageName))
-            throw new DownloadFail("Mise à jour annulée : le fichier "
-                +"téléchargé n'est pas Brawl Draft Overlay.");
+            throw new DownloadFail("Update canceled: the downloaded file "
+                +"isn't Brawl Draft Overlay.");
         long code=Build.VERSION.SDK_INT>=28?pi.getLongVersionCode():pi.versionCode;
         if(version>0&&code!=version)
-            throw new DownloadFail("Mise à jour annulée : version du "
-                +"fichier ("+code+") différente de celle annoncée ("
+            throw new DownloadFail("Update canceled: file version "
+                +"("+code+") doesn't match the announced version ("
                 +version+").");
     }
     private static void launchInstall(Context ctx){
@@ -355,8 +355,8 @@ public class Updater {
         for(int attempt=1;attempt<=10;attempt++){
             try{
                 if(attempt>1)report(prog,index*100/total,
-                    "Connexion faible : reprise du morceau "+(index+1)+"/"+total
-                    +" (essai "+attempt+"/10)…");
+                    "Weak connection: resuming chunk "+(index+1)+"/"+total
+                    +" (attempt "+attempt+"/10)…");
                 long have=part.exists()?part.length():0;
                 HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();
                 c.setConnectTimeout(15000);c.setReadTimeout(30000);
@@ -374,15 +374,15 @@ public class Updater {
                     byte[] buf=new byte[8192];int n;long done=have;
                     while((n=in.read(buf))>0){out.write(buf,0,n);done+=n;
                         report(prog,index*100/total,
-                            "Téléchargement : morceau "+(index+1)+"/"+total
-                            +" ("+(done/1024)+" Ko)");}
+                            "Downloading: chunk "+(index+1)+"/"+total
+                            +" ("+(done/1024)+" KB)");}
                 }
                 String content=new String(readAll(part),"UTF-8").trim();
-                if(content.isEmpty())throw new IOException("morceau vide");
+                if(content.isEmpty())throw new IOException("empty chunk");
                 if(!wantSha.isEmpty()
                     &&!wantSha.equalsIgnoreCase(RemoteData.sha256Hex(content.getBytes("UTF-8")))){
                     part.delete();
-                    throw new IOException("morceau abîmé pendant le téléchargement");
+                    throw new IOException("chunk corrupted during download");
                 }
                 if(dest.exists())dest.delete();
                 if(!part.renameTo(dest)){
@@ -396,18 +396,18 @@ public class Updater {
                 if(attempt<10)sleep(Math.min(20000L,1500L<<attempt));
             }
         }
-        throw new DownloadFail("Téléchargement interrompu au morceau "+(index+1)+"/"+total
-            +" : connexion trop faible ou coupée ("+last.getMessage()+"). "
-            +"Tout ce qui est déjà téléchargé est gardé sur le téléphone : "
-            +"réappuie sur « Réessayer », ça reprendra exactement où ça s'était arrêté. "
-            +"Sinon, demande le lien direct de secours à Michel dans le chat.");
+        throw new DownloadFail("Download interrupted at chunk "+(index+1)+"/"+total
+            +": connection too weak or dropped ("+last.getMessage()+"). "
+            +"Everything downloaded so far is kept on your phone: "
+            +"tap \"Retry update\" and it will resume exactly where it stopped. "
+            +"Otherwise, ask Michel for the backup direct link in chat.");
     }
 
     private static byte[] downloadBytesWithRetry(String url,Prog prog)throws Exception{
         Exception last=null;
         for(int attempt=1;attempt<=4;attempt++){
             try{
-                if(attempt>1)report(prog,0,"Connexion faible : nouvel essai ("
+                if(attempt>1)report(prog,0,"Weak connection: retrying ("
                     +attempt+"/4)…");
                 HttpURLConnection c=open(url);
                 long len=c.getContentLengthLong();
@@ -417,7 +417,7 @@ public class Updater {
                     while((n=in.read(buf))>0){
                         out.write(buf,0,n);done+=n;
                         if(len>0)report(prog,(int)(done*100/len),
-                            "Téléchargement : "+(done*100/len)+" %");
+                            "Downloading: "+(done*100/len)+"%");
                     }
                 }
                 return out.toByteArray();
@@ -425,8 +425,8 @@ public class Updater {
                 last=e;if(attempt<4)sleep(Math.min(30000L,2000L<<attempt));
             }
         }
-        throw new DownloadFail("Téléchargement interrompu : connexion trop faible ou coupée ("
-            +last.getMessage()+"). Réappuie sur « Réessayer » quand le réseau est meilleur.");
+        throw new DownloadFail("Download interrupted: connection too weak or dropped ("
+            +last.getMessage()+"). Tap \"Retry update\" when your connection is better.");
     }
 
     private static void deleteDir(File dir){

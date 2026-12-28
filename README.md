@@ -1,5 +1,16 @@
 # Brawl Draft Overlay
 
+V49 : tout en anglais (demande Tristan 28 déc. 2026 : « Est ce que
+tu peux tout mettre en anglais »). Appli et overlay entièrement en
+anglais : textes, boutons, conseils en game, raisons de pick et de
+ban, build et gears, messages d'erreur, de scan, d'import et de
+mise à jour, description du service d'accessibilité. Les alias de
+lecture OCR français et portugais sont conservés (ce sont des
+entrées de reconnaissance, pas de l'interface), comme les noms
+français de brawlers convertis en anglais. data.json régénéré en
+anglais. Test tests/V49Test.java vert, V48 et V28 verts. Non testé
+sur son Redmi.
+
 V48 : conseils en game pendant la préparation (demande Tristan
 28 déc. 2026, après le vocal de Maxime sur son overlay Claude :
 conseils sur la game, qui focus, de qui se méfier). Carte

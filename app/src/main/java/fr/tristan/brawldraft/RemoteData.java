@@ -14,7 +14,7 @@ public class RemoteData {
     public static final String DATA_URL=BASE+"data.json";
     public static final String MANIFEST_URL=BASE+"manifest.json";
     /** Version des données embarquées dans cet APK (secours hors ligne). */
-    public static final long EMBEDDED_VERSION=20261229L;
+    public static final long EMBEDDED_VERSION=20270103L;
 
     /** Applique un data.json parsé. Renvoie sa version, ou -1 si invalide. */
     public static long apply(String json){
@@ -108,7 +108,7 @@ public class RemoteData {
                 }
             }
             Data.dataVersion=version;
-            Data.dataLabel=Json.str(d,"label","données distantes");
+            Data.dataLabel=Json.str(d,"label","remote data");
             return version;
         }catch(Exception e){return -1;}
     }

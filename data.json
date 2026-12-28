@@ -1,6 +1,6 @@
 {
- "dataVersion": 20270102,
- "label": "meta calibrée deepdraft top3 28 déc. 2026",
+ "dataVersion": 20270103,
+ "label": "deepdraft-calibrated meta, Dec 28 2026, English",
  "modes": [
   "Gem Grab",
   "Brawl Ball",
@@ -1334,458 +1334,458 @@
   "Surge": [
    "2",
    "2",
-   "Hypercharge pour le teamfight, pas en 1v1",
-   "le gadget 2 obligatoire contre l'agro"
+   "Hypercharge for the teamfight, not 1v1",
+   "gadget 2 is a must vs aggro"
   ],
   "Lou": [
    "1",
    "2",
-   "Hypercharge sur la zone/objective",
-   "le gadget 1 pour survivre au dive"
+   "Hypercharge on the zone/objective",
+   "gadget 1 to survive the dive"
   ],
   "Colette": [
    "2",
    "2",
-   "Hypercharge aller-retour sur le tank/coffre",
-   "le gadget 1 si beaucoup de dégâts entrants"
+   "Hypercharge back and forth on the tank/safe",
+   "gadget 1 if taking lots of damage"
   ],
   "Otis": [
    "1",
    "1",
-   "Hypercharge pour lock le carry ennemi",
-   "le gadget 1 contre l'assassin"
+   "Hypercharge to lock down the enemy carry",
+   "gadget 1 vs the assassin"
   ],
   "Chester": [
    "2",
    "1",
-   "Hypercharge selon le super tiré, garde le stun",
-   "le gadget 1 si tu veux forcer le stun"
+   "Hypercharge depends on the Super rolled, save the stun",
+   "gadget 1 to force the stun"
   ],
   "Crow": [
    "2",
    "1",
-   "Hypercharge pour finir les low HP",
-   "le gadget 1 contre l'agro"
+   "Hypercharge to finish low-HP targets",
+   "gadget 1 vs aggro"
   ],
   "Colt": [
    "2",
    "2",
-   "Hypercharge en ligne sur le coffre/zone",
-   "le gadget 1 si map fermée"
+   "Hypercharge in a line on the safe/zone",
+   "gadget 1 on closed maps"
   ],
   "Emz": [
    "1",
    "1",
-   "Hypercharge pour tenir la zone",
-   "le gadget 1 contre les tanks qui rushent"
+   "Hypercharge to hold the zone",
+   "gadget 1 vs rushing tanks"
   ],
   "Cordelius": [
    "2",
    "1",
-   "Hypercharge sur le carry isolé",
-   "le gadget 1 pour esquiver"
+   "Hypercharge on the isolated carry",
+   "gadget 1 to dodge"
   ],
   "Spike": [
    "2",
    "2",
-   "Hypercharge sur le choke",
-   "le gadget 1 contre l'agro proche"
+   "Hypercharge on the choke",
+   "gadget 1 vs close-range aggro"
   ],
   "Mr. P": [
    "2",
    "1",
-   "Hypercharge pour saturer les snipers",
-   "le gadget 1 si tes porteurs meurent vite"
+   "Hypercharge to overwhelm snipers",
+   "gadget 1 if your porters die fast"
   ],
   "Bo": [
    "2",
    "2",
-   "Hypercharge pour verrouiller le mid",
-   "le gadget 1 si compo super-dépendante"
+   "Hypercharge to lock down mid",
+   "gadget 1 if your comp is Super-reliant"
   ],
   "Jessie": [
    "1",
    "1",
-   "Hypercharge tourelle sur l'objectif",
-   "le gadget 2 si tourelle focus"
+   "Hypercharge turret on the objective",
+   "gadget 2 if your turret gets focused"
   ],
   "Rico": [
    "2",
    "1",
-   "Hypercharge dans les couloirs",
-   "le gadget 1 contre l'agro proche"
+   "Hypercharge in corridors",
+   "gadget 1 vs close-range aggro"
   ],
   "Amber": [
    "2",
    "1",
-   "Hypercharge pour brûler la zone",
-   "le gadget 2 contre l'assassin"
+   "Hypercharge to burn the zone",
+   "gadget 2 vs the assassin"
   ],
   "Nita": [
    "2",
    "2",
-   "Hypercharge ours sur l'objectif",
-   "le gadget 1 pour stun l'agro"
+   "Hypercharge bear on the objective",
+   "gadget 1 to stun aggro"
   ],
   "Gene": [
    "1",
    "1",
-   "Hypercharge pull sur le carry",
-   "le gadget 1 contre l'assassin"
+   "Hypercharge pull on the carry",
+   "gadget 1 vs the assassin"
   ],
   "Sandy": [
    "2",
    "2",
-   "Hypercharge pour l'engage d'équipe",
-   "le gadget 1 pour survivre"
+   "Hypercharge for the team engage",
+   "gadget 1 to survive"
   ],
   "Stu": [
    "1",
    "1",
-   "Hypercharge dashs enchaînés",
-   "le gadget 2 contre les murs/throwers"
+   "Hypercharge chained dashes",
+   "gadget 2 vs walls/throwers"
   ],
   "Leon": [
    "2",
    "2",
-   "Hypercharge invisibilité pour le flank",
-   "le gadget 1 pour bait les supers"
+   "Hypercharge invisibility for the flank",
+   "gadget 1 to bait Supers"
   ],
   "Mandy": [
    "1",
    "1",
-   "Hypercharge en ligne droite sur l'objectif",
-   "le gadget 2 si map fermée"
+   "Hypercharge in a straight line on the objective",
+   "gadget 2 on closed maps"
   ],
   "Belle": [
    "2",
    "2",
-   "Hypercharge marque sur le tank",
-   "le gadget 1 contre l'assassin"
+   "Hypercharge mark on the tank",
+   "gadget 1 vs the assassin"
   ],
   "Brock": [
    "2",
    "2",
-   "Hypercharge pour ouvrir la map",
-   "le gadget 1 pour fuir l'agro"
+   "Hypercharge to open up the map",
+   "gadget 1 to escape aggro"
   ],
   "Piper": [
    "1",
    "2",
-   "Hypercharge pour fuir/repositionner",
-   "le gadget 2 si map fermée"
+   "Hypercharge to escape/reposition",
+   "gadget 2 on closed maps"
   ],
   "Byron": [
    "1",
    "1",
-   "Hypercharge heal/dégâts sur le teamfight",
-   "le gadget 2 si compo tank"
+   "Hypercharge heal/damage in the teamfight",
+   "gadget 2 vs tank comps"
   ],
   "Gus": [
    "1",
    "1",
-   "Hypercharge bouclier sur le carry",
-   "le gadget 2 en urgence"
+   "Hypercharge shield on the carry",
+   "gadget 2 in emergencies"
   ],
   "Tick": [
    "2",
    "1",
-   "Hypercharge tête sur l'objectif",
-   "le gadget 2 contre l'assassin"
+   "Hypercharge head on the objective",
+   "gadget 2 vs the assassin"
   ],
   "Barley": [
    "1",
    "1",
-   "Hypercharge sur la zone",
-   "le gadget 2 pour tenir"
+   "Hypercharge on the zone",
+   "gadget 2 to hold"
   ],
   "Dynamike": [
    "2",
    "2",
-   "Hypercharge sur le regroupement",
-   "le gadget 1 pour fuir"
+   "Hypercharge on grouped enemies",
+   "gadget 1 to escape"
   ],
   "Edgar": [
    "2",
    "2",
-   "Hypercharge jump sur la backline",
-   "le gadget 1 pour jump plus souvent"
+   "Hypercharge jump on the backline",
+   "gadget 1 to jump more often"
   ],
   "Mortis": [
    "2",
    "2",
-   "Hypercharge dashs sur les low HP",
-   "le gadget 1 contre les spawns"
+   "Hypercharge dashes on low-HP targets",
+   "gadget 1 vs spawns"
   ],
   "Fang": [
    "2",
    "1",
-   "Hypercharge chaîne sur les squishies",
-   "le gadget 1 contre l'agro proche"
+   "Hypercharge chain on squishies",
+   "gadget 1 vs close-range aggro"
   ],
   "Buzz": [
    "2",
    "2",
-   "Hypercharge stun sur le carry",
-   "le gadget 1 pour revenir"
+   "Hypercharge stun on the carry",
+   "gadget 1 to get back"
   ],
   "El Primo": [
    "2",
    "2",
-   "Hypercharge jump sur le regroupement",
-   "le gadget 1 pour sortir un tank"
+   "Hypercharge jump on grouped enemies",
+   "gadget 1 to throw a tank out"
   ],
   "Bibi": [
    "1",
    "1",
-   "Hypercharge bulle sur l'objectif",
-   "le gadget 2 contre les fuyards"
+   "Hypercharge bubble on the objective",
+   "gadget 2 vs runners"
   ],
   "Ash": [
    "1",
    "2",
-   "Hypercharge rats sur la zone",
-   "le gadget 2 pour la rage"
+   "Hypercharge rats on the zone",
+   "gadget 2 for rage"
   ],
   "Frank": [
    "1",
    "2",
-   "Hypercharge stun de zone",
-   "le gadget 2 pour grouper"
+   "Hypercharge area stun",
+   "gadget 2 to group enemies"
   ],
   "Bull": [
    "2",
    "2",
-   "Hypercharge charge sur l'objectif",
-   "le gadget 1 pour tenir"
+   "Hypercharge charge on the objective",
+   "gadget 1 to hold"
   ],
   "Rosa": [
    "1",
    "2",
-   "Hypercharge bouclier pour tenir la zone",
-   "le gadget 2 contre les campeurs"
+   "Hypercharge shield to hold the zone",
+   "gadget 2 vs campers"
   ],
   "Max": [
    "1",
    "1",
-   "Hypercharge vitesse d'équipe pour l'objectif",
-   "le gadget 2 pour reset"
+   "Hypercharge team speed for the objective",
+   "gadget 2 to reset"
   ],
   "Kit": [
    "1",
    "2",
-   "Hypercharge sur le tank allié",
-   "le gadget 2 pour heal"
+   "Hypercharge on the allied tank",
+   "gadget 2 to heal"
   ],
   "Poco": [
    "1",
    "1",
-   "Hypercharge heal d'équipe",
-   "le gadget 2 contre les CC"
+   "Hypercharge team heal",
+   "gadget 2 vs CC"
   ],
   "Shelly": [
    "1",
    "1",
-   "Hypercharge super sur l'agro",
-   "le gadget 2 si map ouverte"
+   "Hypercharge Super on the aggro",
+   "gadget 2 on open maps"
   ],
   "Bea": [
    "1",
    "1",
-   "Hypercharge ralentissement de zone",
-   "le gadget 2 contre l'agro"
+   "Hypercharge zone slow",
+   "gadget 2 vs aggro"
   ],
   "Griff": [
    "1",
    "1",
-   "Hypercharge dégâts de zone",
-   "le gadget 2 pour finir"
+   "Hypercharge area damage",
+   "gadget 2 to finish"
   ],
   "Gale": [
    "2",
    "2",
-   "Hypercharge pour repousser de l'objectif",
-   "le gadget 1 pour la mobilité"
+   "Hypercharge to push enemies off the objective",
+   "gadget 1 for mobility"
   ],
   "Janet": [
    "1",
    "2",
-   "Hypercharge sur la zone",
-   "le gadget 2 pour fuir"
+   "Hypercharge on the zone",
+   "gadget 2 to escape"
   ],
   "8-Bit": [
    "1",
    "1",
-   "Hypercharge tourelle dégâts",
-   "le gadget 2 pour repositionner"
+   "Hypercharge damage turret",
+   "gadget 2 to reposition"
   ],
   "Penny": [
    "1",
    "2",
-   "Hypercharge mortier sur l'objectif",
-   "le gadget 2 contre l'agro"
+   "Hypercharge mortar on the objective",
+   "gadget 2 vs aggro"
   ],
   "Squeak": [
    "1",
    "1",
-   "Hypercharge sur le regroupement",
-   "le gadget 2 pour ralentir"
+   "Hypercharge on grouped enemies",
+   "gadget 2 to slow"
   ],
   "Darryl": [
    "1",
    "1",
-   "Hypercharge double roll sur la backline",
-   "le gadget 2 pour ralentir"
+   "Hypercharge double roll on the backline",
+   "gadget 2 to slow"
   ],
   "Jacky": [
    "1",
    "1",
-   "Hypercharge pour grouper les ennemis",
-   "le gadget 2 pour ouvrir les murs"
+   "Hypercharge to group enemies",
+   "gadget 2 to open walls"
   ],
   "Bonnie": [
    "2",
    "1",
-   "Hypercharge stun sur le regroupement",
-   "le gadget 1 pour fuir l'agro"
+   "Hypercharge stun on grouped enemies",
+   "gadget 1 to escape aggro"
   ],
   "Carl": [
    "2",
    "1",
-   "Hypercharge spin sur l'objectif",
-   "le gadget 1 pour tenir la zone"
+   "Hypercharge spin on the objective",
+   "gadget 1 to hold the zone"
   ],
   "Charlie": [
    "1",
    "1",
-   "Hypercharge cocoon sur le carry",
-   "le gadget 2 contre l'assassin"
+   "Hypercharge cocoon on the carry",
+   "gadget 2 vs the assassin"
   ],
   "Cosmo": [
    "1",
    "1",
-   "Hypercharge root sur le regroupement",
-   "le gadget 1 contre l'agro"
+   "Hypercharge root on grouped enemies",
+   "gadget 1 vs aggro"
   ],
   "Eve": [
    "1",
    "1",
-   "Hypercharge hatchlings sur la zone",
-   "le gadget 2 pour heal"
+   "Hypercharge hatchlings on the zone",
+   "gadget 2 to heal"
   ],
   "Finx": [
    "1",
    "1",
-   "Hypercharge zone temporelle sur l'objectif",
-   "le gadget 2 contre l'assassin"
+   "Hypercharge time zone on the objective",
+   "gadget 2 vs the assassin"
   ],
   "Gigi": [
    "2",
    "1",
-   "Hypercharge téléport sur la backline",
-   "le gadget 1 pour la portée"
+   "Hypercharge teleport on the backline",
+   "gadget 1 for range"
   ],
   "Glowy": [
    "1",
    "1",
-   "Hypercharge fear sur le regroupement",
-   "le gadget 2 pour le tether"
+   "Hypercharge fear on grouped enemies",
+   "gadget 2 for the tether"
   ],
   "Gray": [
    "1",
    "1",
-   "Hypercharge portails pour l'engage",
-   "le gadget 2 pour ouvrir les murs"
+   "Hypercharge portals for the engage",
+   "gadget 2 to open walls"
   ],
   "Jae-yong": [
    "2",
    "1",
-   "Hypercharge mode selon l'équipe groupée",
-   "le gadget 1 pour la vitesse"
+   "Hypercharge mode based on grouped team",
+   "gadget 1 for speed"
   ],
   "Lola": [
    "2",
    "1",
-   "Hypercharge clone sur l'objectif",
-   "le gadget 1 pour swap et heal"
+   "Hypercharge clone on the objective",
+   "gadget 1 to swap and heal"
   ],
   "Meeple": [
    "2",
    "1",
-   "Hypercharge à travers murs sur la zone",
-   "le gadget 1 pour piéger"
+   "Hypercharge through walls on the zone",
+   "gadget 1 to trap"
   ],
   "Meg": [
    "1",
    "1",
-   "Hypercharge mecha sur l'objectif",
-   "le gadget 2 pour heal le mecha"
+   "Hypercharge mech on the objective",
+   "gadget 2 to heal the mech"
   ],
   "Mina": [
    "1",
    "1",
-   "Hypercharge sur le regroupement",
-   "le gadget 2 contre les projectiles"
+   "Hypercharge on grouped enemies",
+   "gadget 2 vs projectiles"
   ],
   "Najia": [
    "2",
    "1",
-   "Hypercharge serpents sur la zone",
-   "le gadget 1 pour la zone poison"
+   "Hypercharge snakes on the zone",
+   "gadget 1 for the poison zone"
   ],
   "Nani": [
    "1",
    "1",
-   "Hypercharge Peep sur le regroupement",
-   "le gadget 2 contre les snipers"
+   "Hypercharge Peep on grouped enemies",
+   "gadget 2 vs snipers"
   ],
   "Rey": [
    "1",
    "1",
-   "Hypercharge marques sur l'équipe ennemie",
-   "le gadget 2 pour repousser l'assassin"
+   "Hypercharge marks on the enemy team",
+   "gadget 2 to push back the assassin"
   ],
   "Ruby": [
    "1",
    "1",
-   "Hypercharge zone anti-dash sur l'objectif",
-   "le gadget 2 pour heal"
+   "Hypercharge anti-dash zone on the objective",
+   "gadget 2 to heal"
   ],
   "Ruffs": [
    "1",
    "1",
-   "Hypercharge buff sur le carry allié",
-   "le gadget 2 pour ouvrir les murs"
+   "Hypercharge buff on the allied carry",
+   "gadget 2 to open walls"
   ],
   "Sam": [
    "1",
    "1",
-   "Hypercharge poings sur l'objectif",
-   "le gadget 2 contre l'agro"
+   "Hypercharge fists on the objective",
+   "gadget 2 vs aggro"
   ],
   "Starr Nova": [
    "1",
    "1",
-   "Hypercharge invulnérable sur la backline",
-   "le gadget 2 pour heal l'équipe"
+   "Hypercharge invulnerable on the backline",
+   "gadget 2 to heal the team"
   ],
   "Tara": [
    "1",
    "2",
-   "Hypercharge pull sur le regroupement",
-   "le gadget 2 pour les ombres"
+   "Hypercharge pull on grouped enemies",
+   "gadget 2 for the shadows"
   ],
   "Thunder Frogs": [
    "1",
    "1",
-   "Hypercharge sauts sur l'objectif",
-   "le gadget 2 pour heal"
+   "Hypercharge jumps on the objective",
+   "gadget 2 to heal"
   ],
   "Pam": [
    "2",
    "1",
-   "Hypercharge tourelle heal sur la zone",
-   "le gadget 1 pour burst heal"
+   "Hypercharge heal turret on the zone",
+   "gadget 1 for burst heal"
   ]
  },
  "weights": {

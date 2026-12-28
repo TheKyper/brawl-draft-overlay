@@ -11,7 +11,7 @@ import java.util.*;
 public class Data {
     /** Version/label des données actives (embarquées ou distantes, v4). */
     public static long dataVersion=20270102L;
-    public static String dataLabel="meta fin décembre 2026 (embarquée)";
+    public static String dataLabel="late December 2026 meta (built in)";
     public static final int THROWER=0, SPACE=1, ANTI=2, CONTROL=3, SNIPER=4, TANK=5, SUPPORT=6;
     public static final String[] CLASS_EN={"Thrower","Space maker","Anti-tank","Control","Sniper","Tank","Support"};
     /** Ancien nom du tableau, gardé pour compatibilité. */
@@ -178,30 +178,30 @@ public class Data {
         LANES.put(mode+"|"+map,new String[][]{mid,side,{midFr},{sideFr}});
     }
     static{
-        ln("Gem Grab","Double Swoosh",new String[]{"Mr. P","Bo","Spike","Janet"},new String[]{"Emz","Chester","Surge","Amber","Alli"},"scout, porteur de gemmes sûr","control des gros bushs, dive tardif");
-        ln("Gem Grab","Gem Fort",new String[]{"8-Bit","Janet","Bo","Mr. P"},new String[]{"Surge","Emz","Lou","Rico","Chester"},"ancre de fort, porteur sûr","anti-tank des couloirs du fort");
-        ln("Gem Grab","Hard Rock Mine",new String[]{"Janet","Bo","Mr. P"},new String[]{"Rico","Thunder Frogs","Surge","Emz","Mortis"},"porteur de gemmes, vision","couloirs murés, Rico et bushs d'aile");
-        ln("Gem Grab","Undermine",new String[]{"Janet","Mr. P","Bo"},new String[]{"Surge","Rico","Alli","Amber"},"scout, porteur de gemmes sûr","dueliste de bush, anti-aggro d'aile");
-        ln("Brawl Ball","Center Stage",new String[]{"Lou","Surge","Spike","Emz"},new String[]{"Otis","Chester","Rico","El Primo","Hank"},"control du carré d'herbe central","anti-tank d'herbe, punisher tardif");
-        ln("Brawl Ball","Pinball Dreams",new String[]{"Melodie","Stu","Lou"},new String[]{"Thunder Frogs","Rico","Surge","El Primo","Bibi"},"mobilité ou freeze au centre","angles de murs, tank tardif");
-        ln("Brawl Ball","Sneaky Fields",new String[]{"Lou","Surge","Chester"},new String[]{"Emz","Rico","Thunder Frogs","El Primo","Ash"},"freeze, anti-aggro mid","control de bush, tank d'herbe tardif");
-        ln("Brawl Ball","Triple Dribble",new String[]{"Lou","Surge"},new String[]{"Thunder Frogs","Rico","Willow","Hank","El Primo"},"freeze des chokes d'acier","bully d'angle de mur, tank tardif");
-        ln("Heist","Bridge Too Far",new String[]{"8-Bit","Colt","Brock"},new String[]{"Melodie","Nori","Colette","Jessie"},"ancre longue portée du pont","pression coffre, dégâts au coffre");
-        ln("Heist","Hot Potato",new String[]{"Jessie","Berry","Colette"},new String[]{"Nori","Melodie","Nita","Chuck"},"défense et dégâts au coffre","pression coffre dans les bushs");
-        ln("Heist","Kaboom Canyon",new String[]{"8-Bit","Angelo"},new String[]{"Nori","Colt","Melodie","Colette"},"ancre longue portée mid","couloirs de coffre, wall-break d'aile");
-        ln("Heist","Safe Zone",new String[]{"8-Bit","Colt","Colette"},new String[]{"Angelo","Eve","Nori","Melodie","Chuck"},"ancre DPS du pont central","flanc d'eau, course au coffre");
-        ln("Hot Zone","Dueling Beetles",new String[]{"Lou","Bo","Amber"},new String[]{"Thunder Frogs","Hank","Emz","Surge","Chuck"},"freeze, ancre de zone","control des portes de choke");
-        ln("Hot Zone","Open Business",new String[]{"Chuck","Bo","Lou"},new String[]{"Tick","Surge","Emz","Hank"},"ancre de zone, pression","control d'entrée, anti-aggro");
-        ln("Hot Zone","Parallel Plays",new String[]{"Juju","Lou","R-T"},new String[]{"Hank","Surge","Chuck","Bo"},"ancre de zone d'acier","pression de zone, dueliste");
-        ln("Hot Zone","Ring of Fire",new String[]{"Bo","Chuck","Draco"},new String[]{"Amber","8-Bit","Alli","Starr Nova"},"ancre de zone ouverte","DPS ouvert, control des bushs latéraux");
-        ln("Bounty","Dry Season",new String[]{"Mr. P","Mandy","Brock","Angelo"},new String[]{"Vince","Thunder Frogs","Max","Mina"},"sniper ou spawner mid","scaler derrière cover, flank Blue Star");
-        ln("Bounty","Hideout",new String[]{"Mr. P","Mandy","Najia","Angelo"},new String[]{"Thunder Frogs","Vince","Brock","Gray"},"sniper ou spawner mid","control des poches murées, anti-sniper");
-        ln("Bounty","Layer Cake",new String[]{"Mandy","Piper","Surge"},new String[]{"Brock","Angelo","Mr. P","Edgar","Mortis"},"ancre de choke longue portée","wall-break, aggro tardif");
-        ln("Bounty","Shooting Star",new String[]{"Mandy","Piper","Brock"},new String[]{"Angelo","Nani","Rey","Mr. P","Max"},"sniper principal mid","marksman latéral, drain d'ammo");
-        ln("Knockout","Belle's Rock",new String[]{"Brock","Mr. P","Mandy","Pearl"},new String[]{"Tick","Edgar","Angelo","Belle"},"ancre longue portée mid","pression de rochers, dive tardif");
-        ln("Knockout","Flaring Phoenix",new String[]{"Brock","Mr. P","Pearl"},new String[]{"Edgar","Tick","Angelo","Mandy"},"ancre mid","flank, dive tardif");
-        ln("Knockout","New Horizons",new String[]{"Mr. P","Vince","Thunder Frogs"},new String[]{"Brock","Mandy","Rey","Pearl","Edgar"},"spawner, control de cover","marksman de couloir, anti-dive");
-        ln("Knockout","Out in the Open",new String[]{"Mr. P","Mandy","Piper"},new String[]{"Angelo","Rey","Brock","Pearl"},"sniper ou spawner mid","marksman ouvert, closer anti-dive");
+        ln("Gem Grab","Double Swoosh",new String[]{"Mr. P","Bo","Spike","Janet"},new String[]{"Emz","Chester","Surge","Amber","Alli"},"scout, safe gem carrier","controls the big bushes, late dive");
+        ln("Gem Grab","Gem Fort",new String[]{"8-Bit","Janet","Bo","Mr. P"},new String[]{"Surge","Emz","Lou","Rico","Chester"},"fort anchor, safe carrier","anti-tank in the fort lanes");
+        ln("Gem Grab","Hard Rock Mine",new String[]{"Janet","Bo","Mr. P"},new String[]{"Rico","Thunder Frogs","Surge","Emz","Mortis"},"gem carrier, vision","walled lanes, Rico and side bushes");
+        ln("Gem Grab","Undermine",new String[]{"Janet","Mr. P","Bo"},new String[]{"Surge","Rico","Alli","Amber"},"scout, safe gem carrier","bush duelist, side anti-aggro");
+        ln("Brawl Ball","Center Stage",new String[]{"Lou","Surge","Spike","Emz"},new String[]{"Otis","Chester","Rico","El Primo","Hank"},"controls the center grass square","grass anti-tank, late punisher");
+        ln("Brawl Ball","Pinball Dreams",new String[]{"Melodie","Stu","Lou"},new String[]{"Thunder Frogs","Rico","Surge","El Primo","Bibi"},"mobility or freeze in mid","wall angles, late tank");
+        ln("Brawl Ball","Sneaky Fields",new String[]{"Lou","Surge","Chester"},new String[]{"Emz","Rico","Thunder Frogs","El Primo","Ash"},"freeze, anti-aggro mid","bush control, late grass tank");
+        ln("Brawl Ball","Triple Dribble",new String[]{"Lou","Surge"},new String[]{"Thunder Frogs","Rico","Willow","Hank","El Primo"},"freeze at the steel chokes","wall-angle bully, late tank");
+        ln("Heist","Bridge Too Far",new String[]{"8-Bit","Colt","Brock"},new String[]{"Melodie","Nori","Colette","Jessie"},"long-range bridge anchor","safe pressure, safe damage");
+        ln("Heist","Hot Potato",new String[]{"Jessie","Berry","Colette"},new String[]{"Nori","Melodie","Nita","Chuck"},"defense and safe damage","safe pressure in the bushes");
+        ln("Heist","Kaboom Canyon",new String[]{"8-Bit","Angelo"},new String[]{"Nori","Colt","Melodie","Colette"},"long-range mid anchor","safe lanes, side wall-break");
+        ln("Heist","Safe Zone",new String[]{"8-Bit","Colt","Colette"},new String[]{"Angelo","Eve","Nori","Melodie","Chuck"},"DPS anchor on the center bridge","water flank, race to the safe");
+        ln("Hot Zone","Dueling Beetles",new String[]{"Lou","Bo","Amber"},new String[]{"Thunder Frogs","Hank","Emz","Surge","Chuck"},"freeze, zone anchor","controls the choke doors");
+        ln("Hot Zone","Open Business",new String[]{"Chuck","Bo","Lou"},new String[]{"Tick","Surge","Emz","Hank"},"zone anchor, pressure","entrance control, anti-aggro");
+        ln("Hot Zone","Parallel Plays",new String[]{"Juju","Lou","R-T"},new String[]{"Hank","Surge","Chuck","Bo"},"steel zone anchor","zone pressure, duelist");
+        ln("Hot Zone","Ring of Fire",new String[]{"Bo","Chuck","Draco"},new String[]{"Amber","8-Bit","Alli","Starr Nova"},"open zone anchor","open DPS, side bush control");
+        ln("Bounty","Dry Season",new String[]{"Mr. P","Mandy","Brock","Angelo"},new String[]{"Vince","Thunder Frogs","Max","Mina"},"mid sniper or spawner","scales behind cover, Blue Star flank");
+        ln("Bounty","Hideout",new String[]{"Mr. P","Mandy","Najia","Angelo"},new String[]{"Thunder Frogs","Vince","Brock","Gray"},"mid sniper or spawner","walled pocket control, anti-sniper");
+        ln("Bounty","Layer Cake",new String[]{"Mandy","Piper","Surge"},new String[]{"Brock","Angelo","Mr. P","Edgar","Mortis"},"long-range choke anchor","wall-break, late aggro");
+        ln("Bounty","Shooting Star",new String[]{"Mandy","Piper","Brock"},new String[]{"Angelo","Nani","Rey","Mr. P","Max"},"main mid sniper","side marksman, ammo drain");
+        ln("Knockout","Belle's Rock",new String[]{"Brock","Mr. P","Mandy","Pearl"},new String[]{"Tick","Edgar","Angelo","Belle"},"long-range mid anchor","rock pressure, late dive");
+        ln("Knockout","Flaring Phoenix",new String[]{"Brock","Mr. P","Pearl"},new String[]{"Edgar","Tick","Angelo","Mandy"},"mid anchor","flank, late dive");
+        ln("Knockout","New Horizons",new String[]{"Mr. P","Vince","Thunder Frogs"},new String[]{"Brock","Mandy","Rey","Pearl","Edgar"},"spawner, cover control","lane marksman, anti-dive");
+        ln("Knockout","Out in the Open",new String[]{"Mr. P","Mandy","Piper"},new String[]{"Angelo","Rey","Brock","Pearl"},"mid sniper or spawner","open marksman, anti-dive closer");
     }
     public static String[][] lanes(int mode,int map){
         if(mode<0||map<0||mode>=MODES.length||map>=MAPS[mode].length)return null;
@@ -283,35 +283,35 @@ public class Data {
      *  Byron + tank, Gene pull + burst, wall-break + sniper, stats combos
      *  par map fin déc. 2026 (Mr. P+Edgar). */
     public static final Object[][] COMBOS={
-        {"Gray","Doug",22,"1,3,5","tp de Gray + revive et hyper de Doug, duo quasi intuable"},
-        {"Gene","Kit",20,"4,5,0","pull de Gene, Kit charge son super sur la cible immobilisée"},
-        {"Kit","Darryl",16,"4,5","heal de Kit sur Darryl shieldé, survie énorme en passif"},
-        {"Gray","El Primo",16,"1,3,5","tp de Gray, El Primo débarque sur la backline"},
-        {"Gray","Bull",15,"1,3","tp de Gray, Bull burst au corps à corps"},
-        {"Gray","Frank",15,"1,3","tp de Gray, Frank stun dans leur camp"},
-        {"Doug","El Primo",15,"1,3","revive de Doug sur le tank qui plonge"},
-        {"Doug","Bull",14,"1,3","revive de Doug sur Bull agressif"},
-        {"Poco","El Primo",16,"1,3,0","Poco double tank : heal qui annule le poke"},
-        {"Poco","Bull",15,"1,3","Poco heal Bull qui avance sans mourir"},
-        {"Poco","Frank",15,"1,3","Poco heal Frank, pression permanente"},
-        {"Max","El Primo",15,"1,0,3","vitesse de Max, le tank colle l'objectif"},
-        {"Max","Bull",14,"1,3","vitesse de Max, Bull inarrêtable en side"},
-        {"Max","Mortis",14,"0,1,4","vitesse de Max, Mortis nettoie la backline"},
-        {"Byron","El Primo",14,"1,5,0","heal longue portée de Byron sur le tank"},
-        {"Berry","El Primo",13,"1,2,3","heal de Berry sur le tank, dégâts au coffre"},
-        {"Kit","El Primo",14,"1,3","Kit accroché au tank, heal et dégâts"},
-        {"Gene","Tara",15,"0,3,1","pull de Gene dans le vortex de Tara"},
-        {"Gene","Surge",14,"0,1,3","pull de Gene, Surge burst la cible"},
-        {"Colt","Bea",13,"4,5,2","Colt ouvre les murs, Bea snipe en ligne droite"},
-        {"Brock","Piper",13,"4,5","Brock ouvre la map, Piper domine les angles"},
-        {"Sandy","Mortis",13,"0,1,3","invisibilité de Sandy, Mortis plonge sans être vu"},
-        {"Sandy","Edgar",13,"1,3,5","invisibilité de Sandy, Edgar dive gratuit"},
-        {"Gus","Edgar",13,"5,4,1","bouclier de Gus sur Edgar qui dive"},
-        {"8-Bit","Colt",12,"2,3","boost de dégâts 8-Bit, Colt fond le coffre"},
-        {"Mr. P","Edgar",14,"5,4","porters de Mr. P drainent l'ammo, Edgar finit"},
-        {"Edgar","Pearl",13,"5,4","Pearl poke, Edgar finit les cibles affaiblies"},
-        {"Ruffs","El Primo",12,"1,3","power-up de Ruffs sur le tank"},
-        {"Pam","El Primo",12,"1,3","station de Pam, tank qui ne recule pas"},
+        {"Gray","Doug",22,"1,3,5","Gray TP + Doug revive and hyper, nearly unkillable duo"},
+        {"Gene","Kit",20,"4,5,0","Gene pull, Kit charges super on the held target"},
+        {"Kit","Darryl",16,"4,5","Kit heals shielded Darryl, huge passive survivability"},
+        {"Gray","El Primo",16,"1,3,5","Gray TP, El Primo lands on the backline"},
+        {"Gray","Bull",15,"1,3","Gray TP, Bull bursts up close"},
+        {"Gray","Frank",15,"1,3","Gray TP, Frank stuns in their half"},
+        {"Doug","El Primo",15,"1,3","Doug revive on the diving tank"},
+        {"Doug","Bull",14,"1,3","Doug revive on aggressive Bull"},
+        {"Poco","El Primo",16,"1,3,0","Poco double tank: heal cancels poke"},
+        {"Poco","Bull",15,"1,3","Poco heals Bull pushing in"},
+        {"Poco","Frank",15,"1,3","Poco heals Frank, constant pressure"},
+        {"Max","El Primo",15,"1,0,3","Max speed, tank sticks to the objective"},
+        {"Max","Bull",14,"1,3","Max speed, unstoppable Bull in side lane"},
+        {"Max","Mortis",14,"0,1,4","Max speed, Mortis cleans up the backline"},
+        {"Byron","El Primo",14,"1,5,0","Byron long-range heal on the tank"},
+        {"Berry","El Primo",13,"1,2,3","Berry heals the tank, safe damage"},
+        {"Kit","El Primo",14,"1,3","Kit attached to the tank, heal and damage"},
+        {"Gene","Tara",15,"0,3,1","Gene pull into Tara vortex"},
+        {"Gene","Surge",14,"0,1,3","Gene pull, Surge bursts the target"},
+        {"Colt","Bea",13,"4,5,2","Colt opens walls, Bea snipes in a straight line"},
+        {"Brock","Piper",13,"4,5","Brock opens the map, Piper owns the angles"},
+        {"Sandy","Mortis",13,"0,1,3","Sandy invisibility, Mortis dives unseen"},
+        {"Sandy","Edgar",13,"1,3,5","Sandy invisibility, free Edgar dive"},
+        {"Gus","Edgar",13,"5,4,1","Gus shield on diving Edgar"},
+        {"8-Bit","Colt",12,"2,3","8-Bit damage boost, Colt melts the safe"},
+        {"Mr. P","Edgar",14,"5,4","Mr. P porters drain ammo, Edgar finishes"},
+        {"Edgar","Pearl",13,"5,4","Pearl pokes, Edgar finishes weakened targets"},
+        {"Ruffs","El Primo",12,"1,3","Ruffs power-up on the tank"},
+        {"Pam","El Primo",12,"1,3","Pam station, tank that never backs up"},
     };
     /** Hypercharges qui retournent une partie, par mode (v15).
      *  KO/Bounty : burst longue portée ; Brawl Ball : but ou défense ;

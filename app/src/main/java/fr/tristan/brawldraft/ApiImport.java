@@ -126,8 +126,8 @@ public class ApiImport {
             if(old==null){
                 Collection.Info i=api.copy(); i.lastSeen=nowSec;
                 coll.put(name,i);
-                changes.add(name+" : importé, niveau "+i.power
-                    +(i.power==11?" (maxé !)":""));
+                changes.add(name+": imported, power "+i.power
+                    +(i.power==11?" (maxed!)":""));
                 continue;
             }
             Collection.Info before=old.copy();
@@ -166,11 +166,11 @@ public class ApiImport {
             Map<String,Object> e=Json.obj(Json.parse(body));
             reason=Json.str(e,"reason","")+" "+Json.str(e,"message","");
         }catch(Exception ignored){}
-        if(code==403)throw new Exception("Clé refusée (403). Vérifie que la clé "
-            +"a bien l'IP "+PROXY_IP+" en liste blanche sur developer.brawlstars.com. "+reason.trim());
-        if(code==404)throw new Exception("Tag introuvable (404). Vérifie le tag saisi.");
-        if(code==429)throw new Exception("Trop de demandes (429), réessaie dans une minute.");
-        if(code>=500)throw new Exception("API Supercell ou proxy en panne ("+code+"), réessaie plus tard.");
-        throw new Exception("Import refusé ("+code+"). "+reason.trim());
+        if(code==403)throw new Exception("Key rejected (403). Make sure the key "
+            +"has IP "+PROXY_IP+" whitelisted on developer.brawlstars.com. "+reason.trim());
+        if(code==404)throw new Exception("Tag not found (404). Check the tag you entered.");
+        if(code==429)throw new Exception("Too many requests (429), try again in a minute.");
+        if(code>=500)throw new Exception("Supercell API or proxy down ("+code+"), try again later.");
+        throw new Exception("Import rejected ("+code+"). "+reason.trim());
     }
 }
