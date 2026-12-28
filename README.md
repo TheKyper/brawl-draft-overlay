@@ -1,5 +1,44 @@
 # Brawl Draft Overlay
 
+V38 : parties ranked récupérées automatiquement via l'API
+(question Tristan 28 déc. 2026 : « Est ce que pour chaque partie
+plutôt que d'indiquer moi même l'issue, l'App pourra récup les
+infos des games que de ranked grâce à l'api »). Oui : journal de
+batailles officiel GET /v1/players/{tag}/battlelog, même proxy et
+clé que l'import par tag. Le ranked est distingué dans les
+données (battle.type soloRanked/teamRanked, vérifié) : seules ces
+parties sont gardées, issue, map, mode, son pick, alliés et
+ennemis alimentent l'historique et l'apprentissage personnel.
+Synchro auto à l'ouverture de l'appli et au démarrage de
+l'overlay (au plus toutes les 5 minutes), bouton manuel dans
+l'historique. Déduplication par partie, pas de double compte si
+déjà indiquée à la main. Limites : 25 dernières batailles
+seulement, sans bans ni ordre de draft, résultat par manche.
+Manuel Victoire/Défaite gardé en secours. Test
+tests/V38Test.java vert. Non testé sur son Redmi.
+
+V37 : bans classés du meilleur au moins bon, logique selon l'ordre
+de pick (précision Tristan 28 déc. 2026 : « Je veux les bans dans
+l'ordre du meilleur au moins bon parmis les 3 meilleurs bans pour
+savoir lequel privilégier, tu as bien pris en compte que si notre
+team a le first pick on ne ban pas les mêmes choses que si on a le
+last pick »). Affichage : « Quoi ban · du meilleur au moins bon »,
+cartes numérotées 1/2/3, n°1 rouge vif en évidence (celui à
+privilégier), contexte affiché (nous first pick / ennemi first
+pick, nous last), réduit = « ✕ Ban 1 · nom ». Moteur : tri strict
+décroissant garanti. Ennemi first (nous last) : retirer les plus
+fortes menaces de first pick de la map, avant v37 cette branche ne
+bannissait que dans le pool de Tristan (bug). Nous first : le
+first pick qu'on peut prendre (meilleur du pool maxé au siège 1)
+est protégé, jamais banni ; bans sur ce qui counter ce plan, les
+forts picks 2-3 ennemis et les forts last picks ennemis. Les deux
+ordres : bonus pool (counter plusieurs de ses maxés, aucun maxé ne
+le counter) et anti-combo, remis à l'échelle du score appris.
+Test tests/V37Test.java vert (24 maps x 2 ordres : classement,
+first pick protégé, bans hors pool en ennemi first, listes
+différentes selon l'ordre, Heist Colt gardé chez nous first et ban
+n°1 en ennemi first). Non testé sur son Redmi.
+
 V36 : bans/picks, overlay simplifié, réduit transparent (retour
 Tristan 28 déc. 2026, capture Hot Zone Ring of Fire : mode/map et
 bans Crow/Tick/Nita lus, alliés et ennemis aucun alors que 3 picks
@@ -202,7 +241,7 @@ Simulation du matching portraits sur sa capture avec les templates
 Brawlify : corrélation couleur faible en général, match sûr à 0,58
 (Vince), slots vides sous 0,46, pins de ban sous 0,37. Seuil abaissé de
 0,72 (jamais atteint) à 0,50 avec marge 0,08 : seuls les picks certains
-sont remplis, le reste se corrige en tapotant les pastilles. Honnête :
+sont remplis, le reste se corrige en appuyant sur les pastilles. Honnête :
 picks et bans en portraits restent la partie faible, à améliorer avec
 ses retours de vraie draft.
 
@@ -241,7 +280,7 @@ classique. Nouveau service d'accessibilité (`A11yService`, config
 Android, « Lire l'écran », le scan de collection et le scan de détail
 prennent leur capture via `takeScreenshot()` (Android 11+) sans demande
 système, un réessai auto si Android limite le rythme (~1 capture/s).
-Capture uniquement sur tap de Tristan, OCR local inchangé, rien envoyé.
+Capture uniquement sur appui de Tristan, OCR local inchangé, rien envoyé.
 Guide d'activation dans l'appli (section « Lecture sans redemander
 l'autorisation ») avec explication honnête de l'accès accordé et étapes
 Redmi, y compris « Autoriser les paramètres restreints » si l'activation
@@ -368,7 +407,7 @@ l'ouverture, gros bouton seulement si une nouvelle version existe, sinon
 uniquement (« je veux exclusivement l'option lire le contenu a l'ecran »). Aucun sélecteur manuel
 dans l'interface principale : le panneau s'ouvre sur « Lire l'écran », la
 lecture détecte mode, map, bans, picks et siège, puis les recommandations
-s'affichent. Un élément lu faux se corrige en le tapotant (petit choix de
+s'affichent. Un élément lu faux se corrige en appuyant dessus (petit choix de
 remplacement). Échec de lecture = cause précise + « Réessayer », jamais de
 retour au manuel. Capture standard MediaProjection + OCR Tesseract embarqué.
 Aucune lecture mémoire du jeu, aucune injection. Données meta et mises à
@@ -395,10 +434,10 @@ réinstallation pour Tristan). Nouvel APK seulement si le code change.
 ## Installation (Redmi Note 12 Pro+ 5G)
 
 1. Ouvre `BrawlDraftOverlay-v7.apk` (ou, depuis la v5, bouton « Mettre à jour » dans l'appli ; en v5 le bouton était encore dans le panneau), autorise l'installation depuis cette source si Android le demande.
-2. Ouvre l'appli, tapote « Autoriser l'affichage par-dessus », active l'autorisation.
-3. Tapote « Démarrer l'overlay », ouvre Brawl Stars. La bulle « Draft » se déplace au doigt, un tap ouvre le panneau.
-4. Lecture d'écran : tapote le gros bouton « 📷 Lire l'écran ». La première fois, Android demande l'autorisation de capture (une fois par session d'overlay) : accepte (« Commencer maintenant »), la lecture se lance toute seule juste après, pas de deuxième tap. Ensuite chaque tap sur « Lire l'écran » relit la draft en cours. Si la capture est refusée ou si rien n'est détecté, le panneau dit pourquoi et quoi faire.
-5. Coche ton pool niveau 11 dans l'appli (section « Mon pool maxés » de l'écran principal) : grille visuelle cherchable, un tap coche/décoche (vert + ✓ = maxé), compteur visible, tout cocher / tout décocher, tri par classe Bobby ou A → Z. Tes picks conseillés ne seront que des brawlers maxés (filtre strict). L'historique des drafts est aussi dans l'appli, sous le pool.
+2. Ouvre l'appli, appuie sur « Autoriser l'affichage par-dessus », active l'autorisation.
+3. Appuie sur « Démarrer l'overlay », ouvre Brawl Stars. La bulle « Draft » se déplace au doigt, un appui ouvre le panneau.
+4. Lecture d'écran : appuie sur le gros bouton « 📷 Lire l'écran ». La première fois, Android demande l'autorisation de capture (une fois par session d'overlay) : accepte (« Commencer maintenant »), la lecture se lance toute seule juste après, pas de deuxième appui. Ensuite chaque appui sur « Lire l'écran » relit la draft en cours. Si la capture est refusée ou si rien n'est détecté, le panneau dit pourquoi et quoi faire.
+5. Coche ton pool niveau 11 dans l'appli (section « Mon pool maxés » de l'écran principal) : grille visuelle cherchable, un appui coche/décoche (vert + ✓ = maxé), compteur visible, tout cocher / tout décocher, tri par classe Bobby ou A → Z. Tes picks conseillés ne seront que des brawlers maxés (filtre strict). L'historique des drafts est aussi dans l'appli, sous le pool.
 6. Si la bulle disparaît (MIUI/HyperOS) : batterie de l'appli sur « Sans restriction » et démarrage automatique autorisé.
 
 ## Utilisation
@@ -406,7 +445,7 @@ réinstallation pour Tristan). Nouvel APK seulement si le code change.
 « Lire l'écran » détecte mode, map, bans, alliés, ennemis et siège
 (inféré du nombre de picks lockés, snake 1-2-2-1) ; le statut sous le
 bouton dit ce qui a été lu ou pourquoi ça a échoué. Les éléments lus
-s'affichent en pastilles : tapoter un élément faux ouvre un petit choix de
+s'affichent en pastilles : appuyer sur un élément faux ouvre un petit choix de
 remplacement (mode, map, siège/first pick, ou brawler de remplacement /
 retrait). Aucun formulaire, aucune grille de saisie générale, aucun accès
 pool/historique/maj dans le panneau (v6) : tout ça est dans l'appli.
@@ -415,8 +454,8 @@ l'ordre de pick (avec ban à suggérer), ton top 3 parmi tes maxés uniquement,
 gadget/star power/hypercharge à équiper pour le top pick, alerte si un ennemi
 counter ton pick envisagé (avec plan B), note de la draft (avantage + manques
 de ton équipe), picks à suggérer à tes teammates par siège restant. Après la
-partie : Victoire/Défaite en un tap, verdict sur la draft et historique local
-(stats V/D par pick et par mode, rien ne sort du téléphone). Reset en un tap.
+partie : Victoire/Défaite en un appui, verdict sur la draft et historique local
+(stats V/D par pick et par mode, rien ne sort du téléphone). Reset en un appui.
 
 ## Lecture d'écran : ce qui est détecté, limites honnêtes
 
@@ -431,8 +470,8 @@ des portraits. V5 : noms de mode cherchés en anglais et en français
 (Braquage, Zone réservée, Chasse aux étoiles, Hors-jeu, Razzia de gemmes),
 mode déduit d'une map reconnue si le nom du mode n'est pas lu, siège et
 first pick inférés des picks lockés (ambigu à 1-1 et 2-2 : valeur gardée,
-corrigeable en tapotant la pastille siège). C'est une détection assistée :
-les pastilles disent ce qui a été lu, correction en tapotant l'élément.
+corrigeable en appuyant sur la pastille siège). C'est une détection assistée :
+les pastilles disent ce qui a été lu, correction en appuyant sur l'élément.
 Non testé sur le Redmi de Tristan : précision réelle à valider en vraie
 draft, zones à ajuster ensuite si besoin.
 
@@ -525,7 +564,7 @@ Côté Tristan : rien à faire pour les maj de données (téléchargées à
 l'ouverture de l'appli et du panneau, cache local, secours embarqué hors
 ligne, version affichée dans l'appli). Pour une maj de code : ouvrir
 l'appli, vérification automatique, gros bouton « Mettre à jour » si une
-nouvelle version existe (sinon « À jour »), un tap, puis confirmer
+nouvelle version existe (sinon « À jour »), un appui, puis confirmer
 l'installation dans la fenêtre Android (inévitable hors Play Store).
 L'overlay signale au plus, en une ligne discrète, qu'une maj est dispo
 dans l'appli.
