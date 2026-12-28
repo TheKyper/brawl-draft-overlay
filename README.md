@@ -1,5 +1,23 @@
 # Brawl Draft Overlay
 
+V53 : lecture rapide + réduit déplacé (capture réelle Tristan
+28 déc. 2026, Hot Zone Open Business, phase ban 9 s, « Ça détecte
+rien » panneau en READING ; demande : réduit plus à gauche que le
+coin, entre le timer et les gemmes/% pour voir l'avancement).
+Cause lecture : l'OCR plein écran PSM 11, le plus lent, passait
+avant le bandeau mode/map, rien n'arrivait pendant les quelques
+secondes de la phase ban. Maintenant crops rapides d'abord
+(bandeau mode/map seuillé, haut-gauche BAN A BRAWLER TURN, panneau
+gauche badges de siège), plein écran seulement en secours si le
+mode n'est pas lu, timeout draft 30 s -> 15 s. Réduit : défaut en
+haut entre barres gemmes/% (0 à ~21 % de la largeur) et timer
+(centre haut ~44,5 à 55 %), bord gauche à 22,5 %, ancienne
+position haut-droite mémorisée effacée une fois, drag et
+mémorisation conservés ensuite, bornage écran. Test
+tests/V53Test.java vert (mots aux coordonnées de la capture :
+Hot Zone, Open Business, phase ban, first pick, siège 1).
+Non testé sur son Redmi, son test en vraie draft dira.
+
 V49 : tout en anglais (demande Tristan 28 déc. 2026 : « Est ce que
 tu peux tout mettre en anglais »). Appli et overlay entièrement en
 anglais : textes, boutons, conseils en game, raisons de pick et de

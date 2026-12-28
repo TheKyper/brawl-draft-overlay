@@ -51,6 +51,16 @@ public class OverlayService extends Service {
         prefs=getSharedPreferences("draft",MODE_PRIVATE);
         openX=prefs.getInt("panelOpenX",-1);openY=prefs.getInt("panelOpenY",-1);
         collX=prefs.getInt("panelCollX",-1);collY=prefs.getInt("panelCollY",-1);
+        // V53 (demande Tristan : réduit plus à gauche que le coin,
+        // entre le timer et les gemmes/% pour voir l'avancement) :
+        // l'ancienne position haut-droite mémorisée écraserait le
+        // nouveau défaut, on l'efface une seule fois. Un drag après
+        // la mise à jour sera de nouveau mémorisé et conservé.
+        if(prefs.getInt("panelCollPosVer",0)<2){
+            collX=-1;collY=-1;
+            prefs.edit().remove("panelCollX").remove("panelCollY")
+                .putInt("panelCollPosVer",2).apply();
+        }
         Updater.loadCache(this);
         Updater.check(this,true,null);
         pool=Collection.loadPool(prefs);
@@ -154,7 +164,7 @@ public class OverlayService extends Service {
                 detectStatus="⚠ Reading took too long, gave up. "
                     +"Go to the draft screen and press \"Try reading again\".";
                 openPanel();}
-        },scanMode==0?30000:60000); // scan collection : plusieurs passes OCR
+        },scanMode==0?15000:60000); // v53 : draft, réponse ou échec vite, la phase ban n'attend pas
     }
     /** Capture via accessibilité ; un réessai auto si Android limite le rythme. */
     void shootA11y(final int token,final int attempt){
@@ -588,10 +598,12 @@ public class OverlayService extends Service {
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
             |WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,PixelFormat.TRANSLUCENT);
         panelLp.softInputMode=WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN;
-        // Réduit : haut-droite par défaut, jamais sur Play (bas-droite).
+        // Réduit (v53) : en haut, entre barres gemmes/% à gauche et
+        // timer au centre, jamais sur Play (bas-droite) ni sur les
+        // gemmes et l'avancement de la partie.
         panelLp.gravity=(collapsed?Gravity.TOP:Gravity.BOTTOM)|Gravity.END;
-        panelLp.x=collapsed?(collX>=0?collX:dp(6)):(openX>=0?openX:dp(6));
-        panelLp.y=collapsed?(collY>=0?collY:dp(6)):(openY>=0?openY:dp(6));
+        panelLp.x=collapsed?collXFor(sw):(openX>=0?openX:dp(6));
+        panelLp.y=collapsed?collYFor(sh):(openY>=0?openY:dp(6));
         wm.addView(panel,panelLp);
         styleCollapsed();
         updateAll();
@@ -633,6 +645,25 @@ public class OverlayService extends Service {
         if(bubbleBack)showBubble();
     }
     void refresh(){closePanel(false);openPanel();}
+    /** V53 : défaut réduit entre barres gemmes/% (0 à ~21 % de la
+     *  largeur) et timer (centre haut, ~44,5 à 55 %) : bord gauche
+     *  à 22,5 % de la largeur, la bande de 168 dp finit vers 42 %,
+     *  gemmes, avancement et timer restent visibles. Portrait :
+     *  coin, la demande vise la partie en paysage. Bornage : une
+     *  position mémorisée en paysage ne doit pas sortir de l'écran
+     *  en portrait. Gravité END : x = écart au bord droit. */
+    int defaultCollX(int sw){
+        if(sw<=getResources().getDisplayMetrics().heightPixels)return dp(6);
+        return sw-dp(168)-(int)(sw*0.225f);
+    }
+    int collXFor(int sw){
+        int v=collX>=0?collX:defaultCollX(sw);
+        return Math.max(0,Math.min(Math.max(0,sw-dp(168)),v));
+    }
+    int collYFor(int sh){
+        int v=collY>=0?collY:dp(6);
+        return Math.max(0,Math.min(Math.max(0,sh-dp(52)),v));
+    }
     /** Mémorise la position courante dans l'état courant (v30). */
     void savePanelPos(){
         if(panelLp==null)return;
@@ -660,8 +691,8 @@ public class OverlayService extends Service {
             :(int)(sw*0.92);
         panelLp.height=c?-2:land?(int)(sh*0.72):(int)(sh*0.58);
         panelLp.gravity=(c?Gravity.TOP:Gravity.BOTTOM)|Gravity.END;
-        panelLp.x=c?(collX>=0?collX:dp(6)):(openX>=0?openX:dp(6));
-        panelLp.y=c?(collY>=0?collY:dp(6)):(openY>=0?openY:dp(6));
+        panelLp.x=c?collXFor(sw):(openX>=0?openX:dp(6));
+        panelLp.y=c?collYFor(sh):(openY>=0?openY:dp(6));
         styleCollapsed();
         wm.updateViewLayout(panel,panelLp);
     }

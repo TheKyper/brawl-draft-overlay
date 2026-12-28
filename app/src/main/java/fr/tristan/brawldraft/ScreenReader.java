@@ -113,6 +113,52 @@ public class ScreenReader {
     public Matcher.Detected read(Bitmap bmp){
         long t0=System.currentTimeMillis();
         StringBuilder diag=new StringBuilder();
+        int W0=bmp.getWidth(),H0=bmp.getHeight();
+        // V53 (capture réelle Tristan, Hot Zone Open Business, phase
+        // ban 9 s, « Ça détecte rien », panneau en READING) : la
+        // lecture commençait par l'OCR plein écran PSM 11 sur toute
+        // l'image, le plus lent, avant même le bandeau mode/map.
+        // En phase ban il reste quelques secondes : rien n'arrivait
+        // à temps. Maintenant crops rapides d'abord, bandeau
+        // mode/map seuillé, haut-gauche (BAN A BRAWLER TURN) et
+        // panneau gauche (badges de siège), quelques fois moins de
+        // pixels. Si le mode est lu, on saute le plein écran, les
+        // portraits donnent bans et picks. Sinon cascade complète
+        // ci-dessous, inchangée, en secours.
+        try{
+            List<Matcher.Word> fw=new ArrayList<>();
+            Bitmap banner0=Bitmap.createBitmap(bmp,(int)(W0*0.345f),0,
+                (int)(W0*0.235f),(int)(H0*0.115f));
+            Bitmap wt=whiteText(banner0);
+            Bitmap big0=Bitmap.createScaledBitmap(wt,
+                wt.getWidth()*2,wt.getHeight()*2,true);
+            List<Matcher.Word> bw0=readWords(big0,6,false,false);
+            if(bw0!=null)addShifted(fw,bw0,0.345f,0f,0.235f,0.115f);
+            Bitmap tl=Bitmap.createBitmap(bmp,0,0,
+                (int)(W0*0.36f),(int)(H0*0.13f));
+            Bitmap tlw=whiteText(tl);
+            Bitmap tlBig=Bitmap.createScaledBitmap(tlw,
+                tlw.getWidth()*3/2,tlw.getHeight()*3/2,true);
+            List<Matcher.Word> tw=readWords(tlBig,6,false,false);
+            if(tw!=null)addShifted(fw,tw,0f,0f,0.36f,0.13f);
+            Bitmap left=Bitmap.createBitmap(bmp,0,(int)(H0*0.10f),
+                (int)(W0*0.37f),(int)(H0*0.88f));
+            List<Matcher.Word> lw=readWords(left,11,false);
+            if(lw!=null)addShifted(fw,lw,0f,0.10f,0.37f,0.88f);
+            fw=dedupe(fw);
+            Matcher.Detected fast=Matcher.detect(fw);
+            diag.append("fast crops ").append(fw.size()).append(" words");
+            if(fast.mode>=0){
+                diag.append(" -> mode ").append(Data.MODES[fast.mode])
+                    .append(", ").append((System.currentTimeMillis()-t0)/1000)
+                    .append(" s");
+                lastDiag=diag.toString();
+                try{Portraits.supplement(ctx,bmp,fast);}catch(Exception ignored){}
+                Matcher.finalizeSeats(fast);
+                return fast;
+            }
+            diag.append(", mode not read, full cascade; ");
+        }catch(Exception ignored){}
         List<Matcher.Word> w=readWords(bmp);
         if(w==null)return null;
         diag.append("full screen ").append(w.size()).append(" words");
