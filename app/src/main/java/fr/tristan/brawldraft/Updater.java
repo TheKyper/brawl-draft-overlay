@@ -169,14 +169,31 @@ public class Updater {
     public static void downloadAndInstall(Context ctx,Cb cb,Prog prog){
         if(manifest==null){cb.done("Aucune mise à jour connue, réessaie dans un instant.");return;}
         if(downloading){cb.done("Téléchargement déjà en cours…");return;}
-        // V41 : plus d'auto-installation (permission retirée, Play
-        // Protect bloquait la v40). La mise à jour s'installe par le
-        // lien direct envoyé par Michel, par-dessus, données gardées.
-        if(true){
-            cb.done("Mise à jour v"+latestVersionName+" dispo : installe-la "
-                +"avec le lien direct envoyé par Michel, par-dessus, sans "
-                +"désinstaller. Si Play Protect bloque : « Plus de "
-                +"détails » puis « Installer quand même ».");
+        // V45 : mise à jour depuis l'appli rétablie (retour Tristan :
+        // « Je peux plus update a partir de l'app »). La v41 avait
+        // retiré l'auto-installation pour Play Protect et le bouton
+        // ne faisait plus que renvoyer vers le lien direct du chat.
+        // Un appui télécharge, vérifie et propose l'installation.
+        // Si Android n'autorise pas encore cette appli comme source
+        // d'installation, on ouvre le réglage une fois, puis réappui.
+        if(Build.VERSION.SDK_INT>=26
+            &&!ctx.getPackageManager().canRequestPackageInstalls()){
+            try{
+                Intent s=new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:"+ctx.getPackageName()));
+                s.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(s);
+                cb.done("Autorise « Installer des applis inconnues » pour "
+                    +"Brawl Draft Overlay dans l'écran qui s'ouvre, puis "
+                    +"reviens et réappuie sur « Mettre à jour » : le "
+                    +"téléchargement et l'installation se feront ici, "
+                    +"sans lien du chat.");
+            }catch(Exception e){
+                cb.done("Android refuse l'installation depuis l'appli : "
+                    +"autorise « Installer des applis inconnues » pour "
+                    +"Brawl Draft Overlay dans les réglages, puis réappuie "
+                    +"sur « Mettre à jour ».");
+            }
             return;
         }
         final Map<String,Object> m=manifest;
@@ -214,12 +231,9 @@ public class Updater {
         if(cached.exists()&&wantSize>0&&cached.length()==wantSize){
             byte[] bytes=readAll(cached);
             if(apkSha.isEmpty()||apkSha.equalsIgnoreCase(RemoteData.sha256Hex(bytes))){
+                verifyOwnApk(ctx,cached,version);
                 report(prog,100,"APK déjà téléchargé et vérifié, installation directe…");
-                Uri uri=Uri.parse("content://fr.tristan.brawldraft.apk/update.apk");
-                Intent i=new Intent(Intent.ACTION_VIEW);
-                i.setDataAndType(uri,"application/vnd.android.package-archive");
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                ctx.startActivity(i);
+                launchInstall(ctx);
                 return "APK v"+latestVersionName+" déjà sur ton téléphone et vérifié "
                     +"(SHA-256 OK) : aucun retéléchargement, confirme l'installation.";
             }
@@ -284,15 +298,37 @@ public class Updater {
                 +"à la vérification SHA-256. Réappuie sur « Réessayer ».");
         File f=new File(ctx.getCacheDir(),"BrawlDraftOverlay-update.apk");
         try(FileOutputStream o=new FileOutputStream(f)){o.write(apk);}
+        verifyOwnApk(ctx,f,version);
         // Nettoyer la reprise de cette version et des anciennes.
         cleanupUpdateDirs(ctx);
+        launchInstall(ctx);
+        return "APK v"+latestVersionName+" téléchargé et vérifié (SHA-256 OK), "
+            +"confirme l'installation dans la fenêtre Android.";
+    }
+
+
+    /** V45, garde-fou Play Protect et sécurité : ne proposer que
+     *  l'APK de cette appli, à la version annoncée par le manifest,
+     *  jamais un autre package téléchargé. */
+    private static void verifyOwnApk(Context ctx,File apk,long version)
+            throws Exception{
+        android.content.pm.PackageInfo pi=ctx.getPackageManager()
+            .getPackageArchiveInfo(apk.getAbsolutePath(),0);
+        if(pi==null||!ctx.getPackageName().equals(pi.packageName))
+            throw new DownloadFail("Mise à jour annulée : le fichier "
+                +"téléchargé n'est pas Brawl Draft Overlay.");
+        long code=Build.VERSION.SDK_INT>=28?pi.getLongVersionCode():pi.versionCode;
+        if(version>0&&code!=version)
+            throw new DownloadFail("Mise à jour annulée : version du "
+                +"fichier ("+code+") différente de celle annoncée ("
+                +version+").");
+    }
+    private static void launchInstall(Context ctx){
         Uri uri=Uri.parse("content://fr.tristan.brawldraft.apk/update.apk");
         Intent i=new Intent(Intent.ACTION_VIEW);
         i.setDataAndType(uri,"application/vnd.android.package-archive");
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_GRANT_READ_URI_PERMISSION);
         ctx.startActivity(i);
-        return "APK v"+latestVersionName+" téléchargé et vérifié (SHA-256 OK), "
-            +"confirme l'installation dans la fenêtre Android.";
     }
 
     /** Lit un morceau déjà sur le téléphone s'il est valide, sinon null. */

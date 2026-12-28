@@ -6,13 +6,16 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- V41 : REQUEST_INSTALL_PACKAGES retirée. Play Protect a bloqué
-         la v40 (« probablement dangereuse ») alors que signature,
-         permissions et accessibilité étaient inchangées depuis les
-         versions qui passaient : le combo overlay + capture +
-         auto-installation ressemble à un dropper. L'installation se
-         fait par le lien direct envoyé par Michel, par-dessus, sans
-         désinstaller. Signature inchangée, données conservées. -->
+    <!-- V45 : REQUEST_INSTALL_PACKAGES rétablie (retour Tristan
+         28 déc. 2026 : « Je peux plus update a partir de l'app »).
+         Sans elle, Android bloque silencieusement l'intent
+         d'installation depuis l'appli (retrait v41 pour Play
+         Protect) et il ne restait que le lien direct du chat.
+         Usage strictement limité : téléchargement seulement sur
+         appui explicite, APK vérifié taille + SHA-256 + package
+         et version attendus avant proposition d'installation,
+         jamais d'installation sans confirmation Android. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <application android:label="Brawl Draft Overlay" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:theme="@android:style/Theme.Material.NoActionBar" android:extractNativeLibs="true">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>

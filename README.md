@@ -1,5 +1,26 @@
 # Brawl Draft Overlay
 
+V45 : mise à jour depuis l'appli rétablie (retour Tristan
+28 déc. 2026, capture v42 voyant la v44 : « Je peux plus
+update a partir de l'app »). Cause : la v41 avait retiré
+REQUEST_INSTALL_PACKAGES pour alléger Play Protect et
+downloadAndInstall renvoyait inconditionnellement vers le
+lien direct du chat ; sans la permission, Android bloque
+l'intent d'installation depuis l'appli. V45 rétablit la
+permission, nécessaire, en gardant l'usage strict : un appui
+télécharge (reprise et réutilisation inchangées), vérifie
+taille + SHA-256 + package et version attendus, puis propose
+l'installation Android, jamais sans confirmation. Si la
+source n'est pas encore autorisée, le réglage « Installer des
+applis inconnues » s'ouvre une fois, puis réappui. Play
+Protect peut encore demander « Plus de détails » puis
+« Installer quand même ». La v42 installée ne peut pas se
+mettre à jour seule (son bouton est bloqué par le code v41) :
+installer la v45 une dernière fois par le lien direct,
+par-dessus, sans désinstaller, ensuite les mises à jour se
+font dans l'appli. Test tests/V45Test.java vert. Non testé
+sur son Redmi.
+
 V44 : grille de tailles des crops de ban décalée vers le bas
 (0,036 remplace 0,055, jamais le meilleur crop). Mesuré sur
 312 bans étiquetés (anciens écrans vidéo, écrans supplémentaires,
