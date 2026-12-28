@@ -858,7 +858,7 @@ public class OverlayService extends Service {
         col.setPadding(dp(8),0,0,0);
         TextView name=new TextView(this);
         name.setText(r.b.name.toUpperCase(Locale.ROOT)
-            +"  ·  "+Data.CLASS_FR[r.b.cls]);
+            +"  ·  "+Data.CLASS_EN[r.b.cls]);
         bsTitle(name,hero?18:15,hero&&pick?0xFF1A1200:Color.WHITE);
         if(hero&&pick)name.setShadowLayer(0,0,0,0);
         col.addView(name);

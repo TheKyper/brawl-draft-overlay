@@ -116,10 +116,10 @@ public class PoolUi {
             +"token affiché et colle-le ci-dessus. Il ne quitte pas ton "
             +"téléphone, sauf vers l'API officielle via ce proxy.",14));
         sec=BsStyle.card(ctx,root,"Mon pool maxés (niveau 11)");
-        sec.addView(text("Astuce : dans le jeu, ouvre ta collection, tapote la bulle Draft puis « Scanner ma collection ». L'appli retient ce qu'elle a déjà vu : pas besoin de tout remontrer, montre seulement les écrans où quelque chose a changé (nouveau maxé, nouveau buffie…). Hypercharge, buffies, gears et star powers sont des icônes : appui long sur un brawler ici pour les régler, ils sont retenus aussi.",14));
+        sec.addView(text("Astuce : dans le jeu, ouvre ta collection, appuie sur la bulle Draft puis « Scanner ma collection ». L'appli retient ce qu'elle a déjà vu : pas besoin de tout remontrer, montre seulement les écrans où quelque chose a changé (nouveau maxé, nouveau buffie…). Hypercharge, buffies, gears et star powers sont des icônes : appui long sur un brawler ici pour les régler, ils sont retenus aussi.",14));
         memoryView=text("",14);sec.addView(memoryView);
         counter=text("",15);BsStyle.title(ctx,counter,17,Color.WHITE);sec.addView(counter);
-        sec.addView(text("Tapote chaque brawler que tu as niveau 11 : vert + ✓ = maxé. "
+        sec.addView(text("Appuie sur chaque brawler que tu as niveau 11 : vert + ✓ = maxé. "
             +"Tes picks conseillés dans l'overlay ne viendront que de cette liste.",14));
         EditText search=new EditText(ctx);search.setHint("🔍 Chercher un brawler…");
         search.setTextSize(15);BsStyle.styleInput(ctx,search);sec.addView(search);
@@ -138,8 +138,58 @@ public class PoolUi {
             public void beforeTextChanged(CharSequence s,int a,int b,int c){}
             public void onTextChanged(CharSequence s,int a,int b,int c){}});
         sec=BsStyle.card(ctx,root,"Historique des drafts",BsStyle.CYAN);
+        // v38 : parties ranked récupérées automatiquement via l'API
+        // (même tag et clé que l'import), plus besoin d'indiquer
+        // l'issue à la main. Le manuel reste en secours.
+        sec.addView(text("Tes parties ranked sont récupérées "
+            +"automatiquement via l'API (même tag et clé que l'import "
+            +"ci-dessus) : issue, map, mode et brawlers des deux "
+            +"équipes. L'API ne donne que les 25 dernières batailles, "
+            +"sans les bans. Si elle ne répond pas, Victoire/Défaite "
+            +"dans l'overlay reste le secours.",14));
+        TextView syncStatus=text("",14);sec.addView(syncStatus);
+        Button syncBtn=BsStyle.button(ctx,
+            "Récupérer mes parties ranked (API)",
+            BsStyle.GREEN,0xFF1B7A12,15);
+        syncBtn.setOnClickListener(v->{
+            syncBtn.setEnabled(false);
+            syncStatus.setText("Récupération en cours…");
+            new Thread(()->{
+                try{
+                    RankedSync.Summary s=RankedSync.sync(prefs);
+                    String msg=s==null
+                        ?"Il manque ton tag ou ta clé API dans la section import ci-dessus."
+                        :"✅ "+s.message();
+                    ((android.app.Activity)ctx).runOnUiThread(()->{
+                        syncBtn.setEnabled(true);
+                        syncStatus.setText(msg);fill();});
+                }catch(Exception e){
+                    ((android.app.Activity)ctx).runOnUiThread(()->{
+                        syncBtn.setEnabled(true);
+                        syncStatus.setText("❌ "+e.getMessage()
+                            +" Le manuel reste possible dans l'overlay.");});
+                }
+            }).start();
+        });
+        sec.addView(syncBtn);
         historyView=text("",14);sec.addView(historyView);
         fill();
+        // Synchro auto à l'ouverture si tag et clé sont déjà là.
+        if(!prefs.getString("apiTag","").isEmpty()
+                &&!prefs.getString("apiToken","").isEmpty()){
+            syncStatus.setText("Récupération automatique des parties ranked…");
+            new Thread(()->{
+                try{
+                    RankedSync.Summary s=RankedSync.sync(prefs);
+                    if(s!=null)((android.app.Activity)ctx).runOnUiThread(()->{
+                        syncStatus.setText("✅ "+s.message());fill();});
+                }catch(Exception e){
+                    ((android.app.Activity)ctx).runOnUiThread(()->
+                        syncStatus.setText("❌ "+e.getMessage()
+                            +" Le manuel reste possible dans l'overlay."));
+                }
+            }).start();
+        }
     }
     /** À rappeler quand les données distantes arrivent (roster à jour). */
     public void refresh(){fill();}
@@ -174,7 +224,7 @@ public class PoolUi {
         for(Data.B b:list){
             if(sort==0&&q.isEmpty()&&b.cls!=lastCls){
                 lastCls=b.cls;row=null;col=0;
-                TextView lab=text(Data.CLASS_FR[b.cls].toUpperCase(Locale.ROOT),13);
+                TextView lab=text(Data.CLASS_EN[b.cls].toUpperCase(Locale.ROOT),13);
                 BsStyle.title(ctx,lab,12,BsStyle.MUTED);lab.setLetterSpacing(.1f);
                 lab.setPadding(dp(2),dp(14),0,dp(4));grid.addView(lab);
             }
@@ -207,8 +257,8 @@ public class PoolUi {
         if(list.isEmpty())grid.addView(text("Aucun brawler avec ce nom.",14));
         String stats=historyStats();
         historyView.setText(stats.isEmpty()
-            ?"Aucune partie enregistrée pour l'instant. Après une partie, tapote "
-             +"Victoire/Défaite dans l'overlay et elle apparaîtra ici.":stats);
+            ?"Aucune partie enregistrée pour l'instant. Joue une ranked, "
+             +"puis appuie sur « Récupérer mes parties ranked » ci-dessus.":stats);
     }
     /** Appui long : hyper, buffies, gears, stars (icônes non lisibles en OCR). */
     private void editInfo(String name){
@@ -224,7 +274,7 @@ public class PoolUi {
             "Gadgets : "+(info.gadgets>=0?info.gadgets+"/2":"inconnu"),
             "Niveau : "+(info.power>0?"p"+info.power:"inconnu")};
         new android.app.AlertDialog.Builder(ctx)
-            .setTitle(name+" — tapote pour changer")
+            .setTitle(name+" — appuie pour changer")
             .setItems(items,(d,which)->{
                 if(which==0)info.hyper=info.hyper==1?0:info.hyper==0?-1:1;
                 else if(which==1)info.buffies=info.buffies>=3?-1:info.buffies+1;
@@ -246,7 +296,8 @@ public class PoolUi {
         if(hist.isEmpty())return "";
         Map<String,int[]> byPick=new HashMap<>(),byMode=new HashMap<>();
         for(String h:hist){String[] f=h.split("\\|");if(f.length<5)continue;
-            int[] a=byPick.getOrDefault(f[3],new int[2]);a[f[4].equals("W")?0:1]++;byPick.put(f[3],a);
+            String pick=Data.englishName(f[3]);
+            int[] a=byPick.getOrDefault(pick,new int[2]);a[f[4].equals("W")?0:1]++;byPick.put(pick,a);
             int[] b=byMode.getOrDefault(f[1],new int[2]);b[f[4].equals("W")?0:1]++;byMode.put(f[1],b);}
         StringBuilder sb=new StringBuilder(hist.size()+" partie(s) enregistrée(s). Par pick : ");
         List<Map.Entry<String,int[]>> l=new ArrayList<>(byPick.entrySet());

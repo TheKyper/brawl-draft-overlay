@@ -56,6 +56,16 @@ public class Matcher {
         ALIASES.put("mrp","mrp"); ALIASES.put("elprimo","elprimo");
         ALIASES.put("larry","larrylawrie"); ALIASES.put("lawrie","larrylawrie");
         ALIASES.put("8bit","8bit"); ALIASES.put("rt","rt");
+        // Jeu en français : noms localisés lus à l'écran, affichés en
+        // anglais (v42, demande Tristan). Clé et valeur normalisées.
+        ALIASES.put("ambre","amber"); ALIASES.put("bartaba","barley");
+        ALIASES.put("billie","bibi"); ALIASES.put("corbac","crow");
+        ALIASES.put("djinn","gene"); ALIASES.put("elcosto","elprimo");
+        ALIASES.put("eliz","emz"); ALIASES.put("emeri","sandy");
+        ALIASES.put("gael","gale"); ALIASES.put("medor","ruffs");
+        ALIASES.put("melody","melodie"); ALIASES.put("monsieurm","mrp");
+        ALIASES.put("polly","piper"); ALIASES.put("ricochet","rico");
+        ALIASES.put("wally","sprout"); ALIASES.put("arkad","8bit");
     }
     static int lev(String a,String b){
         int[] d=new int[b.length()+1];

@@ -1,5 +1,20 @@
 # Brawl Draft Overlay
 
+V42 : noms des brawlers en anglais (demande Tristan 28 déc. 2026 :
+« Change le nom des brawlers en anglais dans l'app »). Le roster
+était déjà en noms officiels anglais, revérifié caractère par
+caractère sur la liste publiée (wiki Category:Brawlers, 111
+brawlers, 28 déc. 2026 ; Buzz Lightyear temporaire retiré exclu).
+Le jeu en français localise certains noms (Ambre, Corbac, Bartaba,
+Billie, D'jinn, El Costo, Eliz@, Émeri, Gaël, Léon, Médor, Melody,
+Monsieur M., Polly, Ricochet, Wally, A.R.K.A.D.) : ils sont
+maintenant reconnus à la lecture OCR du scan et convertis en
+anglais partout où ils pouvaient rester, pool et collection
+stockés, historique, import API et données distantes
+(Data.englishName). Affichage appli et overlay en anglais, classes
+comprises. Test tests/V42Test.java vert, V41 vert. Non testé sur
+son Redmi.
+
 V41 : bans 100 % sur les captures de Tristan et installation
 Play Protect (28 déc. 2026). Précision de Tristan : « durant la
 draft chaque brawler pick ou ban est sans skin, ce n'est que dans
