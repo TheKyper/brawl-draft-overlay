@@ -1,5 +1,25 @@
 # Brawl Draft Overlay
 
+V36 : bans/picks, overlay simplifié, réduit transparent (retour
+Tristan 28 déc. 2026, capture Hot Zone Ring of Fire : mode/map et
+bans Crow/Tick/Nita lus, alliés et ennemis aucun alors que 3 picks
+sont visibles, overlay en « quoi ban » siège 2 en phase de picks).
+Causes : les picks n'étaient comparés qu'à l'artwork plein corps
+alors que les slots montrent des portraits cadrés, et phase/siège
+ne tenaient compte que des noms reconnus. Corrections : pack
+portraits v2 avec variantes par brawler (artwork bordé des slots,
+plein corps, cadrages visage), renouvelé automatiquement, bans
+reconnus avant les picks, pins recalés (y 0,18/0,38/0,57 et
+0,95), grille de crops élargie, diagnostic par slot si un pick
+rempli reste sans nom. Phase et siège déduits des slots remplis
+et des badges (sièges alliés 4/5 = nous first, prochain siège =
+plus petit siège vide). Overlay simplifié : phase de ban = quoi
+ban, phase de picks = top 3 + build du premier (gadget et star
+power en chiffres, gears gardés), rien d'autre. Réduit :
+minimaliste et transparent (fenêtre 55 %, fonds transparents,
+168 dp, haut-droite, jamais sur Play) pour jouer sans fermer.
+Test tests/V36Test.java vert. Non testé sur son Redmi.
+
 V35 : détection draft et état réduit corrigés (retour Tristan
 28 déc. 2026 : « Ça ne détecte pas, et sous forme réduit c'est
 bizarre je peux scroll et je peux bouger l'overlay mais mal, ça
