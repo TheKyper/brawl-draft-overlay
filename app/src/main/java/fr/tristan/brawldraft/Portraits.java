@@ -32,7 +32,17 @@ import java.util.*;
  * - Géométrie ancrée sur le panneau bleu (haut/bas détectés par la
  *   couleur, ligne verte de la phase de ban incluse) et interpolée
  *   selon le ratio d'écran : téléphone large de Tristan (2,22) d'un
- *   côté, vidéo 16:9 de l'autre.
+ *   côté, vidéo 16:9 de l'autre. V59 : oui, le format téléphone
+ *   change la géométrie (mesuré sur ses captures 2048x921 contre
+ *   frames vidéo 1920x1080). Centres bans ennemis décalés de
+ *   +0,02 en hauteur et +0,005..0,01 en largeur, tick allié coupé
+ *   par sa zone (0,021 pour un seuil de 0,02), gate ban ennemi
+ *   faussé par le panneau rouge vif en phase ban. Endpoints
+ *   téléphone recalibrés, zones tick interpolées, présence ban
+ *   ennemi par fraction non rouge du crop. Réplique : bans
+ *   téléphone 18/24 -> 24/24, tick allié 0,021 -> 0,115, vidéo
+ *   inchangée (t=0, fenêtre de recalage directionnelle seulement
+ *   en format large, elle coûtait 8 bans en vidéo).
  * - Descripteurs 16x16 couleur + contours (poids 0,5), templates
  *   composés sur fond bleu (alliés) et rouge (ennemis) : les scores
  *   des bons picks montent nettement et les skins passent mieux.
@@ -498,16 +508,20 @@ public class Portraits {
         float aspect=(float)bmp.getWidth()/bmp.getHeight();
         float t=Math.max(0f,Math.min(1f,(aspect-1.78f)/0.44f));
         float eneY=bottom+lerp(0.134f,0.152f,t);
-        float[] eneX={lerp(0.065f,0.105f,t),lerp(0.15f,0.19f,t),lerp(0.235f,0.275f,t)};
-        float allyBanX=lerp(0.282f,0.317f,t);
+        float[] eneX={lerp(0.065f,0.100f,t),lerp(0.15f,0.183f,t),lerp(0.235f,0.265f,t)}; // v59 centres mesurés téléphone
+        float allyBanX=lerp(0.282f,0.312f,t); // v59
         float allyPortraitX=lerp(0.055f,0.082f,t);
-        float eneBanDy=lerp(0.08f,0.115f,t);
+        float eneBanDy=lerp(0.08f,0.095f,t); // v59 : centre ban ennemi téléphone 0,925, pas 0,945
         // États des slots : tick vert d'abord, portrait visible ensuite.
         det.filledKnown=true;
         int[] allyState=new int[3],eneState=new int[3]; // 0 vide, 1 pré-pick, 2 locké
         for(int i=0;i<3;i++){
-            double tick=colorFrac(bmp,allyBanX-0.035f,allyY[i]+0.03f,
-                allyBanX+0.013f,allyY[i]+0.105f,2); // v54 : +0,03 débordait sur la grille, faux tick siège vide
+            // V59 : sur téléphone le tick allié est plus à droite
+            // (centre allyBanX+0,024 mesuré), l'ancienne zone le
+            // coupait (0,021 pour un seuil de 0,02). Zone interpolée,
+            // bord droit téléphone 0,344, avant la grille (~0,345).
+            double tick=colorFrac(bmp,allyBanX+lerp(-0.035f,-0.02f,t),allyY[i]+0.03f,
+                allyBanX+lerp(0.013f,0.032f,t),allyY[i]+0.105f,2);
             double blue=colorFrac(bmp,0.01f,allyY[i]-rowH*0.42f,
                 0.13f,allyY[i]+rowH*0.42f,0);
             allyState[i]=(tick>0.02&&tick<0.25)?2:(tick>=0.25?0:(blue<0.38?1:0));
@@ -520,8 +534,10 @@ public class Portraits {
             // ban, un pin aux cheveux verts (Angelo) faisait un
             // faux tick sur slot vide. Séparation nette mesurée
             // sur 15 écrans anglais et les captures de Tristan.
-            double tick=colorFrac(bmp,eneX[i]+0.02f,eneY+0.02f,
-                eneX[i]+0.065f,eneY+0.055f,2);
+            // V59 : tick ennemi téléphone plus bas (centre
+            // eneY+0,059 mesuré contre +0,043 en vidéo).
+            double tick=colorFrac(bmp,eneX[i]+0.02f,eneY+lerp(0.02f,0.035f,t),
+                eneX[i]+0.065f,eneY+lerp(0.055f,0.075f,t),2);
             double red=colorFrac(bmp,eneX[i]-0.032f,eneY-0.07f,
                 eneX[i]+0.032f,eneY+0.07f,1);
             eneState[i]=(tick>0.008&&tick<0.25)?2:(red<0.45?1:0);
@@ -551,16 +567,20 @@ public class Portraits {
         // élargies coûtent ~1,5x les produits scalaires v44.
         List<List<Cand>> banCands=parallelSlots(6,i->{
             if(i<3){
-                float[] bc=refineBan(allyBanX,allyY[i]-0.02f,slash);
+                float[] bc=refineBan(allyBanX,allyY[i]-0.02f,slash,aspect);
                 banPresent[i]=colorFrac(bmp,allyBanX-0.016f,allyY[i]-0.06f,
                     allyBanX+0.016f,allyY[i]+0.02f,3)>=0.03;
                 return matchSlot(crops(bmp,bc[0],bc[1],
                     banWs,banHs,banOff,banDy,true,null,true,
                     0.06f,0f,0.0025f,0.01f,0.09f,aspect),true,true);
             }
-            float[] bc=refineBan(eneX[i-3]+0.004f,eneY+eneBanDy,slash);
-            banPresent[i]=colorFrac(bmp,eneX[i-3]-0.012f,eneY+eneBanDy-0.04f,
-                eneX[i-3]+0.02f,eneY+eneBanDy+0.04f,3)>=0.03;
+            float[] bc=refineBan(eneX[i-3]+0.004f,eneY+eneBanDy,slash,aspect);
+            // V59 : gate signe interdit faussé sur téléphone, le
+            // panneau rouge vif passe le seuil en phase ban (0,58
+            // sans pin). Présence = fraction non rouge du crop :
+            // pin présent 0,44..0,64 téléphone, 0,38+ vidéo, absent
+            // 0,02..0,04. Seuil 0,15.
+            banPresent[i]=nonRedFrac(bmp,eneX[i-3]+0.004f,eneY+eneBanDy)>0.15;
             return matchSlot(crops(bmp,bc[0],bc[1],
                 banWs,banHs,banOff,banDy,true,null,false,
                 0.06f,0f,0.0025f,0.01f,0.09f,aspect),true,false);
@@ -776,11 +796,39 @@ public class Portraits {
         }
         return out;
     }
-    static float[] refineBan(float cx,float cy,List<float[]> slash){
+    /** Fraction du crop ban qui n'est ni rouge vif ni rouge sombre
+     *  (panneau ennemi) : présence réelle du pin (v59). */
+    static double nonRedFrac(Bitmap bmp,float cx,float cy){
+        int W=bmp.getWidth(),H=bmp.getHeight();
+        float aspect=(float)W/H,w=0.038f,h=w*aspect;
+        int ax=Math.max(0,(int)((cx-w/2)*W)),ay=Math.max(0,(int)((cy-h/2)*H));
+        int bx=Math.min(W,(int)((cx+w/2)*W)),by=Math.min(H,(int)((cy+h/2)*H));
+        if(bx<=ax||by<=ay)return 0;
+        int hit=0,total=0;
+        for(int j=ay;j<by;j+=2)for(int i=ax;i<bx;i+=2){
+            int px=bmp.getPixel(i,j);
+            int r=Color.red(px),g=Color.green(px),b=Color.blue(px);
+            boolean bright=r>150&&g<100&&b<100;
+            boolean dark=r<110&&g<60&&b<60;
+            if(!bright&&!dark)hit++;
+            total++;
+        }
+        return total==0?0:(double)hit/total;
+    }
+    static float[] refineBan(float cx,float cy,List<float[]> slash,float aspect){
         float[] best=null;double bd=1e9;
         for(float[] b:slash){
-            double dx=Math.abs(b[0]-cx),dy=Math.abs(b[1]-cy);
-            if(dx<0.04&&dy<0.07&&dx+dy<bd){bd=dx+dy;best=b;}
+            double dx=b[0]-cx,dy=b[1]-cy;
+            // V59 : en format large (téléphone) le signe interdit est
+            // toujours en bas à droite du centre du pin (dx
+            // +0,01..0,02, dy +0,02..0,03 mesurés) ; la fenêtre
+            // symétrique attrapait un blob du pick ennemi au-dessus.
+            // En vidéo la fenêtre directionnelle coûtait 8 bans
+            // sur 288, on garde l'ancienne.
+            boolean ok=aspect>2.0f
+                ?(dx>=-0.005&&dx<=0.03&&dy>=0.0&&dy<=0.045)
+                :(Math.abs(dx)<0.04&&Math.abs(dy)<0.07);
+            if(ok&&Math.abs(dx)+Math.abs(dy)<bd){bd=Math.abs(dx)+Math.abs(dy);best=b;}
         }
         if(best==null)return new float[]{cx,cy};
         return new float[]{best[0]-0.012f,best[1]-0.022f};

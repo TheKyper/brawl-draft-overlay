@@ -1,5 +1,29 @@
 # Brawl Draft Overlay
 
+V59 : géométrie téléphone contre vidéos (question Tristan 28 déc.
+2026 : « le fait que je sois sur téléphone et non tablette change
+au format de tes vidéos d'entraînement »). Oui : son Redmi fait
+20:9 (ratio 2,22, captures 2048x921), les frames vidéo 16:9
+(1,78). Mesuré sur ses 6 captures contre les frames étiquetées :
+centres bans ennemis décalés de +0,02 en hauteur et +0,005..0,01
+en largeur, tick allié coupé par sa zone (0,021 pour un seuil de
+0,02), gate de présence ban ennemi faussé par le panneau rouge
+vif en phase ban (0,58 sans pin). Endpoints téléphone
+recalibrés (eneX, allyBanX, eneBanDy), zones tick interpolées
+selon le ratio, présence ban ennemi par fraction non rouge du
+crop (pin 0,44+ téléphone et 0,38+ vidéo, absent 0,02..0,04,
+seuil 0,15), recalage signe interdit directionnel seulement en
+format large. Réplique : bans téléphone 18/24 -> 24/24, tick
+allié 0,021 -> 0,115, vidéo inchangée. Pas 100 % prouvé à
+chaque partie, rien confirmé sur son Redmi : son test en vraie
+draft dira. Test tests/V59Test.java vert. Non testé sur son
+Redmi.
+
+V58 : plus de bouton portraits, téléchargement automatique du
+pack à l'ouverture de l'appli, au démarrage de l'overlay et à
+chaque lecture si le pack manque. Test tests/V58Test.java vert.
+Non testé sur son Redmi.
+
 V57 : réduit placé aux cadres rouges de Tristan (captures du
 28 déc. 2026, « Je t'ai entouré en rouge l'emplacement où
 devrait se placer l'overlay réduit en draft et en game »).
