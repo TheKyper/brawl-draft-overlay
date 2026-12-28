@@ -159,21 +159,10 @@ public class MainActivity extends Activity {
             });
         });
         secUpd.addView(secours);
-        // Pack portraits (v12) : téléchargement séparé, hors APK de base
-        LinearLayout secExtra=BsStyle.card(this,root,"Portraits and accessibility",BsStyle.CYAN);
-        Button portraits=BsStyle.button(this,Portraits.installed(this)
-            ?"Portraits installed (download again)"
-            :"Download portraits (for reading picks/bans)",
-            0xFF1D3A7A,0xFF12275E,14);
-        portraits.setOnClickListener(v->{
-            portraits.setEnabled(false);
-            portraits.setText("Downloading portraits…");
-            new Thread(()->{
-                String msg=Portraits.download(this);
-                runOnUiThread(()->{portraits.setEnabled(true);portraits.setText(msg);});
-            }).start();
-        });
-        secExtra.addView(portraits);
+        // V58 (retour Tristan) : plus de bouton portraits. Le pack
+        // sert à lire picks et bans, il se télécharge tout seul.
+        Portraits.ensureAsync(this);
+        LinearLayout secExtra=BsStyle.card(this,root,"Accessibility",BsStyle.CYAN);
         // V16 : accessibilité optionnelle. v19 : instructions retirées
         // (retour Tristan), il ne reste que l'état et le bouton.
         a11yStatus=BsStyle.text(this,"",14); secExtra.addView(a11yStatus);

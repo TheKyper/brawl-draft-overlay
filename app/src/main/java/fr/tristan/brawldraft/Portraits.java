@@ -87,6 +87,26 @@ public class Portraits {
         return s.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]","");
     }
 
+    static volatile boolean downloading=false;
+    static volatile long lastTry=0;
+    /** V58 (retour Tristan) : le pack est indispensable à la lecture
+     *  picks/bans, mais aucun bouton à presser. Téléchargement
+     *  automatique dès l'ouverture de l'appli, au démarrage de
+     *  l'overlay et à chaque lecture si le pack manque encore,
+     *  réessai au plus une fois par minute si la connexion lâche. */
+    public static void ensureAsync(Context c){
+        if(templates!=null||installed(c))return;
+        long now=System.currentTimeMillis();
+        synchronized(Portraits.class){
+            if(downloading||now-lastTry<60000)return;
+            downloading=true;lastTry=now;
+        }
+        final Context app=c.getApplicationContext();
+        new Thread(()->{
+            try{download(app);}finally{downloading=false;}
+        }).start();
+    }
+
     /** Télécharge le pack (thread appelant = arrière-plan). Renvoie un message. */
     public static String download(Context c){
         try{
@@ -508,7 +528,8 @@ public class Portraits {
             det.enemyLocked[i]=eneState[i]==2;
             det.enemyFilled[i]=eneState[i]>0;
         }
-        if(!load(c)){lastDiag="portrait pack missing or outdated, downloading";return;}
+        if(!load(c)){ensureAsync(c);
+            lastDiag="portrait pack missing or outdated, downloading";return;}
         StringBuilder diag=new StringBuilder();
         // V50 (reading-v50, mesuré sur 48 écrans vidéo étiquetés,
         // réplique Python de ce code) : grille bans élargie

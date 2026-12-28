@@ -97,8 +97,7 @@ public class OverlayService extends Service {
         // Pack portraits : sans lui, picks et bans en portraits ne
         // sont jamais lus. Téléchargement auto en arrière-plan si
         // absent (v34 : Tristan ne l'avait peut-être pas).
-        if(!Portraits.installed(this))
-            new Thread(()->Portraits.download(this)).start();
+        Portraits.ensureAsync(this);
         // V38 : parties ranked récupérées via l'API au démarrage de
         // l'overlay (silencieux, au plus toutes les 5 minutes), pour
         // alimenter l'historique sans indiquer l'issue à la main.

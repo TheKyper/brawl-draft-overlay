@@ -1042,3 +1042,18 @@ de l'appli (paramètres restreints, autostart, batterie HyperOS).
 Limite : la première installation de la v50 par lien direct peut
 encore couper l'accessibilité une dernière fois ; les maj suivantes
 depuis l'appli doivent la conserver. Test `tests/V50Test.java`.
+
+## v58 (28 décembre 2026) : portraits automatiques, plus de bouton
+
+Question de Tristan : « Est ce que je dois tjrs download portraits
+for reading pick and bans ou c'est inutile et tu l'enlève de
+l'app ». Réponse : le pack sert, ce sont les templates qui
+reconnaissent picks et bans, sans lui la lecture des portraits et
+des pins de ban ne marche pas. Mais le bouton était en trop : le
+téléchargement partait déjà tout seul au démarrage de l'overlay.
+V58 retire le bouton de l'appli et rend le téléchargement
+automatique partout où le pack peut manquer : ouverture de
+l'appli, démarrage de l'overlay, et chaque lecture si le pack est
+absent ou périmé, réessai au plus une fois par minute si la
+connexion lâche (Portraits.ensureAsync). Rien à presser. Test
+`tests/V58Test.java`.
