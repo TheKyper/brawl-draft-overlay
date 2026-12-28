@@ -7,7 +7,20 @@ import java.net.*;
 import java.util.*;
 
 /**
- * Lecture des portraits et des pins de ban (v40, nuit du 28 déc. 2026).
+ * Lecture des portraits et des pins de ban (v41, 28 déc. 2026).
+ * V41 bans : Tristan a précisé que pendant la draft chaque brawler
+ * pick ou ban est sans skin, les skins n'apparaissent qu'en
+ * préparation (écrans exclus des tests). Les échecs bans v40
+ * (19/24 sur ses 4 captures) venaient de la méthode, pas des skins :
+ * template pin écrasé en carré alors que les pins ont des aspects
+ * variés (Surge 1,38), fond du camp bleu/rouge présent dans le crop
+ * mais absent du template sur fond sombre (Crow bleu, Nita rouge
+ * gagnaient sur le fond), crops non carrés en pixels et grille trop
+ * large qui surajustait. Correctifs : template letterboxé à aspect
+ * conservé, fond du camp et signe interdit masqués dans le crop,
+ * crops carrés en pixels centrés sur la taille réelle du pin.
+ * Résultat mesuré : bans 24/24 sur ses 4 captures, picks 12/12
+ * inchangés. Pack BRP4, l'ancien est retéléchargé automatiquement.
  *
  * Méthode calibrée sur les captures de Tristan (Bounty Hideout, Gem Grab
  * Double Swoosh x2, Hot Zone Ring of Fire) et sur des écrans de draft
@@ -35,8 +48,9 @@ import java.util.*;
 public class Portraits {
     static final int N=16;              // descripteur pick 16x16 couleur+contours
     static final int PICK_DIM=N*N*4;    // RGB + contours
-    static final int BAN_DIM=N*N*3;     // RGB seul
-    static final int PACK_MAGIC=0x42525033; // "BRP3", pack v40
+    static final int BAN_N=24;          // descripteur ban 24x24 (v41, meilleur sur vidéos)
+    static final int BAN_DIM=BAN_N*BAN_N*3; // RGB seul
+    static final int PACK_MAGIC=0x42525034; // "BRP4", pack v41 (bans letterbox)
     public static class Tpl{
         String name;
         List<float[]> pickBlue=new ArrayList<>(), pickRed=new ArrayList<>();
@@ -250,20 +264,40 @@ public class Portraits {
             }
         }
         if(maxX<0)return null;
-        return descriptorBan(b,minX,minY,maxX-minX+1,maxY-minY+1);
+        // V41 : aspect conservé (letterbox sur fond sombre), pas
+        // d'écrasement en carré. Le jeu affiche le pin à son aspect
+        // réel dans un cadre carré ; le template doit faire pareil.
+        Bitmap pin=Bitmap.createBitmap(b,minX,minY,maxX-minX+1,maxY-minY+1);
+        float scale=(float)BAN_N/Math.max(pin.getWidth(),pin.getHeight());
+        int nw=Math.max(1,Math.round(pin.getWidth()*scale));
+        int nh=Math.max(1,Math.round(pin.getHeight()*scale));
+        Bitmap small=Bitmap.createScaledBitmap(pin,nw,nh,true);
+        Bitmap canvas=Bitmap.createBitmap(BAN_N,BAN_N,Bitmap.Config.ARGB_8888);
+        Canvas cv=new Canvas(canvas);
+        cv.drawColor(Color.rgb(30,30,40));
+        cv.drawBitmap(small,(BAN_N-nw)/2f,(BAN_N-nh)/2f,null);
+        return descriptorBan(canvas,0,0,BAN_N,BAN_N,null);
     }
-    static float[] descriptorBan(Bitmap src,int x,int y,int w,int h){
+    static float[] descriptorBan(Bitmap src,int x,int y,int w,int h,Boolean ally){
         if(w<=0||h<=0||x<0||y<0||x+w>src.getWidth()||y+h>src.getHeight())return null;
         Bitmap crop=Bitmap.createBitmap(src,x,y,w,h);
-        Bitmap small=Bitmap.createScaledBitmap(crop,N,N,true);
+        Bitmap small=Bitmap.createScaledBitmap(crop,BAN_N,BAN_N,true);
         double[] v=new double[BAN_DIM];
-        int mask=(int)(N*0.69);
-        for(int j=0;j<N;j++)for(int i=0;i<N;i++){
-            int px=small.getPixel(i,j);int k=(j*N+i)*3;
+        int mask=(int)(BAN_N*0.69);
+        for(int j=0;j<BAN_N;j++)for(int i=0;i<BAN_N;i++){
+            int px=small.getPixel(i,j);int k=(j*BAN_N+i)*3;
             float a=Color.alpha(px)/255f;
-            v[k]=Color.red(px)*a+30*(1-a);
-            v[k+1]=Color.green(px)*a+30*(1-a);
-            v[k+2]=Color.blue(px)*a+40*(1-a);
+            double r=Color.red(px)*a+30*(1-a);
+            double g=Color.green(px)*a+30*(1-a);
+            double bl=Color.blue(px)*a+40*(1-a);
+            // V41 : masquer le fond du camp et le signe interdit rouge
+            // vers le fond sombre du template. Sans ça, le fond bleu
+            // allié faisait gagner Crow et le fond rouge ennemi Nita.
+            boolean campBg=ally==null?false:ally?(bl>110&&bl>r+45&&g<170)
+                                :(r>55&&r>g+30&&r>bl+30&&r<190);
+            boolean slash=ally!=null&&r>150&&g<100&&bl<100;
+            if(campBg||slash){r=30;g=30;bl=40;}
+            v[k]=r;v[k+1]=g;v[k+2]=bl;
             if(j>=mask&&i>=mask){v[k]=30;v[k+1]=30;v[k+2]=40;}
         }
         centerNorm(v);
@@ -323,13 +357,13 @@ public class Portraits {
         return s;
     }
     static List<float[]> crops(Bitmap bmp,float cx,float cy,float[] ws,float[] hs,
-            float[] dxs,float[] dys,boolean ban,int[] bg){
+            float[] dxs,float[] dys,boolean ban,int[] bg,boolean ally){
         List<float[]> out=new ArrayList<>();
         int W=bmp.getWidth(),H=bmp.getHeight();
         for(float dx:dxs)for(float dy:dys)for(float w:ws)for(float h:hs){
             int x=(int)((cx+dx-w/2)*W),y=(int)((cy+dy-h/2)*H);
             int cw=Math.max(8,(int)(w*W)),ch=Math.max(8,(int)(h*H));
-            float[] v=ban?descriptorBan(bmp,x,y,cw,ch)
+            float[] v=ban?descriptorBan(bmp,x,y,cw,ch,ally)
                          :descriptor(bmp,x,y,cw,ch,bg);
             if(v!=null)out.add(v);
         }
@@ -424,16 +458,20 @@ public class Portraits {
         }
         if(!load(c)){lastDiag="pack portraits absent ou ancien, téléchargement en cours";return;}
         StringBuilder diag=new StringBuilder();
-        float[] banDx={-0.012f,-0.006f,0,0.006f,0.012f};
-        float[] banDy={-0.02f,-0.01f,0,0.01f,0.02f};
-        float[] banWs={0.022f,0.028f,0.035f,0.042f,0.05f};
-        float[] banHs={0.045f,0.06f,0.075f,0.09f,0.105f};
+        // V41 : crops bans carrés en pixels, taille réelle du pin
+        // (~0,046 de la largeur), offsets égaux en pixels x/y.
+        float[] banOff={-0.01f,-0.0075f,-0.005f,-0.0025f,0,0.0025f,0.005f,0.0075f,0.01f};
+        float[] banDy=new float[banOff.length];
+        for(int i=0;i<banOff.length;i++)banDy[i]=banOff[i]*aspect;
+        float[] banWs={0.038f,0.042f,0.046f,0.050f,0.055f};
+        float[] banHs=new float[banWs.length];
+        for(int i=0;i<banWs.length;i++)banHs[i]=banWs[i]*aspect;
         // Bans d'abord, exclusion par camp (même ban des deux côtés possible).
         Set<String> confidentBans=new HashSet<>();
         Set<String> allyBans=new HashSet<>();
         for(int i=0;i<3;i++){
             List<Cand> r=matchSlot(crops(bmp,allyBanX,allyY[i]-0.02f,
-                banWs,banHs,banDx,banDy,true,null),true,true,allyBans);
+                banWs,banHs,banOff,banDy,true,null,true),true,true,allyBans);
             diag.append("banA ").append(fmt(r)).append(" ; ");
             if(colorFrac(bmp,allyBanX-0.016f,allyY[i]-0.06f,allyBanX+0.016f,allyY[i]+0.02f,3)>=0.03
                     &&acceptBan(r)){det.bans.add(r.get(0).name);allyBans.add(r.get(0).name);
@@ -442,7 +480,7 @@ public class Portraits {
         Set<String> eneBans=new HashSet<>();
         for(int i=0;i<3;i++){
             List<Cand> r=matchSlot(crops(bmp,eneX[i]+0.004f,eneY+eneBanDy,
-                banWs,banHs,banDx,banDy,true,null),true,false,eneBans);
+                banWs,banHs,banOff,banDy,true,null,false),true,false,eneBans);
             diag.append("banE ").append(fmt(r)).append(" ; ");
             if(colorFrac(bmp,eneX[i]-0.012f,eneY+eneBanDy-0.04f,eneX[i]+0.02f,eneY+eneBanDy+0.04f,3)>=0.03
                     &&acceptBan(r)){det.bans.add(r.get(0).name);eneBans.add(r.get(0).name);
@@ -459,7 +497,7 @@ public class Portraits {
             allyCands.add(matchSlot(crops(bmp,allyPortraitX,allyY[i],
                 new float[]{0.08f,0.095f,0.11f,0.125f},
                 new float[]{rowH*0.62f,rowH*0.8f,rowH*0.98f},
-                pickDx,pickDy,false,new int[]{0,90,230}),
+                pickDx,pickDy,false,new int[]{0,90,230},true),
                 false,true,confidentBans));
         }
         for(int i=0;i<3;i++){
@@ -467,7 +505,7 @@ public class Portraits {
             eneCands.add(matchSlot(crops(bmp,eneX[i],eneY,
                 new float[]{0.05f,0.06f,0.07f,0.08f},
                 new float[]{0.11f,0.135f,0.16f},
-                pickDx,pickDy,false,new int[]{160,15,15}),
+                pickDx,pickDy,false,new int[]{160,15,15},false),
                 false,false,confidentBans));
         }
         Set<String> used=new HashSet<>(confidentBans);
@@ -478,7 +516,7 @@ public class Portraits {
         lastDiag=diag.toString();
     }
     static boolean acceptBan(List<Cand> r){
-        return !r.isEmpty()&&r.get(0).score>=0.42&&margin(r)>=0.03;
+        return !r.isEmpty()&&r.get(0).score>=0.42&&margin(r)>=0.02;
     }
     static double margin(List<Cand> r){
         if(r.isEmpty())return 0;

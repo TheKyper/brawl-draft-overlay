@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fr.tristan.brawldraft">
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- V41 : REQUEST_INSTALL_PACKAGES retirée. Play Protect a bloqué
+         la v40 (« probablement dangereuse ») alors que signature,
+         permissions et accessibilité étaient inchangées depuis les
+         versions qui passaient : le combo overlay + capture +
+         auto-installation ressemble à un dropper. L'installation se
+         fait par le lien direct envoyé par Michel, par-dessus, sans
+         désinstaller. Signature inchangée, données conservées. -->
+    <application android:label="Brawl Draft Overlay" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:theme="@android:style/Theme.Material.NoActionBar" android:extractNativeLibs="true">
+        <activity android:name=".MainActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <activity android:name=".CaptureActivity" android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+        <provider android:name=".ApkProvider"
+            android:authorities="fr.tristan.brawldraft.apk"
+            android:exported="true" android:grantUriPermissions="true"/>
+        <!-- V16 : accessibilité optionnelle, capture sans redemander le
+             consentement à chaque session. Secours = capture classique. -->
+        <service android:name=".A11yService" android:exported="true"
+            android:label="Brawl Draft Overlay"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService"/>
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config"/>
+        </service>
+        <service android:name=".OverlayService" android:exported="false"
+            android:foregroundServiceType="mediaProjection|specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Floating draft assistant bubble over a game"/>
+        </service>
+    </application>
+</manifest>

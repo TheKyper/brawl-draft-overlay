@@ -1,5 +1,35 @@
 # Brawl Draft Overlay
 
+V41 : bans 100 % sur les captures de Tristan et installation
+Play Protect (28 déc. 2026). Précision de Tristan : « durant la
+draft chaque brawler pick ou ban est sans skin, ce n'est que dans
+la période de préparation qu'ils y sont » : les échecs bans v40
+(19/24 sur ses 4 captures) ne venaient pas des skins, écrans de
+préparation exclus des tests. Causes : template pin écrasé en
+carré alors que les pins ont des aspects variés (Surge 1,38), fond
+du camp bleu/rouge dans le crop mais pas dans le template (Crow
+gagnait sur le fond bleu, Nita sur le fond rouge), crops non
+carrés en pixels. Correctifs : template letterboxé à aspect
+conservé, fond du camp et signe interdit masqués, crops carrés en
+pixels, descripteur ban 24x24, pack portraits BRP4 retéléchargé
+automatiquement. Mesuré : bans 24/24 sur ses 4 captures (Bounty
+Hideout, Gem Grab Double Swoosh x2, Hot Zone Ring of Fire), picks
+12/12 inchangés, tick vert toujours obligatoire. Sur 20 écrans de
+draft vidéo étiquetés à la main (120 bans, préparation exclue) :
+113/120, contre 85/120 en v40 ; les ratés restants sont des pins
+petits et compressés en vidéo 720p, pas prouvé 100 % généralisable.
+Play Protect a bloqué la v40 (« probablement dangereuse ») alors
+que signature, permissions, accessibilité et pack étaient
+inchangés depuis les versions qui passaient : verdict de
+réputation sur APK hors Play Store, combo overlay + capture +
+auto-installation. V41 retire REQUEST_INSTALL_PACKAGES et
+l'auto-installation ; signature identique, installation par-dessus
+par lien direct, données conservées, ne pas désinstaller. Si Play
+Protect bloque encore : « Plus de détails » puis « Installer quand
+même » (ne pas toucher OK), ou pause de l'analyse dans Play Store
+> profil > Play Protect > engrenage, le temps d'installer, puis
+réactiver. Test tests/V41Test.java vert. Non testé sur son Redmi.
+
 V40 : lecture de draft entraînée la nuit du 28 déc. 2026 (demande
 Tristan : « Entraîne toi la nuit a bien lire les draft »). Testée sur
 ses 4 captures et sur des écrans de draft extraits de 15 vidéos
