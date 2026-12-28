@@ -33,7 +33,10 @@ public class OverlayService extends Service {
     // bande réduite ancrée haut-droite pour ne jamais couvrir le
     // bouton Play du lobby (bas-droite). Les deux sont déplaçables
     // au doigt par le bandeau et mémorisées.
-    int openX=-1,openY=-1,collX=-1,collY=-1;
+    int openX=-1,openY=-1;
+    // V57 : positions réduites séparées draft / partie (cadres
+    // rouges de Tristan, 28 déc. 2026), chacune mémorisable au drag.
+    int collDraftX=-1,collDraftY=-1,collGameX=-1,collGameY=-1;
     SharedPreferences prefs;
     ScreenReader reader; String detectStatus="",prevTop=null,lastVerdict="";
     boolean pendingRead=false,reading=false,detectOk=false,hasRead=false,banPhaseNow=true;
@@ -60,7 +63,10 @@ public class OverlayService extends Service {
         super.onCreate();
         prefs=getSharedPreferences("draft",MODE_PRIVATE);
         openX=prefs.getInt("panelOpenX",-1);openY=prefs.getInt("panelOpenY",-1);
-        collX=prefs.getInt("panelCollX",-1);collY=prefs.getInt("panelCollY",-1);
+        collDraftX=prefs.getInt("panelCollDraftX",-1);
+        collDraftY=prefs.getInt("panelCollDraftY",-1);
+        collGameX=prefs.getInt("panelCollGameX",-1);
+        collGameY=prefs.getInt("panelCollGameY",-1);
         // V53 (demande Tristan : réduit plus à gauche que le coin,
         // entre le timer et les gemmes/% pour voir l'avancement) :
         // l'ancienne position haut-droite mémorisée écraserait le
@@ -69,10 +75,16 @@ public class OverlayService extends Service {
         // V56 (retour Tristan : réduit plus du tout au bon endroit,
         // le remonter) : position réduite effacée une fois, la bande
         // repart tout en haut, entre gemmes/% et timer.
-        if(prefs.getInt("panelCollPosVer",0)<3){
-            collX=-1;collY=-1;
+        // V57 (cadres rouges Tristan : réduit en draft à droite du
+        // bandeau mode/map, à gauche de Class/Search ; en partie en
+        // haut à droite, entre timer central et % rouge) : anciennes
+        // positions effacées une fois, les deux défauts s'appliquent.
+        if(prefs.getInt("panelCollPosVer",0)<4){
+            collDraftX=-1;collDraftY=-1;collGameX=-1;collGameY=-1;
             prefs.edit().remove("panelCollX").remove("panelCollY")
-                .putInt("panelCollPosVer",3).apply();
+                .remove("panelCollDraftX").remove("panelCollDraftY")
+                .remove("panelCollGameX").remove("panelCollGameY")
+                .putInt("panelCollPosVer",4).apply();
         }
         Updater.loadCache(this);
         Updater.check(this,true,null);
@@ -634,7 +646,7 @@ public class OverlayService extends Service {
         int sw=getResources().getDisplayMetrics().widthPixels;
         int sh=getResources().getDisplayMetrics().heightPixels;
         boolean land=sw>sh;
-        int w=collapsed?dp(168):land?Math.min(dp(330),Math.max(dp(262),(int)(sw*0.30)))
+        int w=collapsed?collWidth(sw,sh):land?Math.min(dp(330),Math.max(dp(262),(int)(sw*0.30)))
             :(int)(sw*0.92);
         int h=collapsed?-2:land?(int)(sh*0.72):(int)(sh*0.58);
         // V51 (signalement Tristan : overlay ouvert et réduit, impossible
@@ -648,9 +660,8 @@ public class OverlayService extends Service {
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
             |WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,PixelFormat.TRANSLUCENT);
         panelLp.softInputMode=WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN;
-        // Réduit (v53) : en haut, entre barres gemmes/% à gauche et
-        // timer au centre, jamais sur Play (bas-droite) ni sur les
-        // gemmes et l'avancement de la partie.
+        // Réduit (v57) : cadre rouge de Tristan, draft à droite du
+        // bandeau mode/map, partie entre timer et % rouge.
         panelLp.gravity=(collapsed?Gravity.TOP:Gravity.BOTTOM)|Gravity.END;
         panelLp.x=collapsed?collXFor(sw):(openX>=0?openX:dp(6));
         panelLp.y=collapsed?collYFor(sh):(openY>=0?openY:dp(6));
@@ -695,32 +706,62 @@ public class OverlayService extends Service {
         if(bubbleBack)showBubble();
     }
     void refresh(){closePanel(false);openPanel();}
-    /** V53 : défaut réduit entre barres gemmes/% (0 à ~21 % de la
-     *  largeur) et timer (centre haut, ~44,5 à 55 %) : bord gauche
-     *  à 22,5 % de la largeur, la bande de 168 dp finit vers 42 %,
-     *  gemmes, avancement et timer restent visibles. Portrait :
-     *  coin, la demande vise la partie en paysage. Bornage : une
-     *  position mémorisée en paysage ne doit pas sortir de l'écran
-     *  en portrait. Gravité END : x = écart au bord droit. */
-    int defaultCollX(int sw){
-        if(sw<=getResources().getDisplayMetrics().heightPixels)return dp(6);
-        return sw-dp(168)-(int)(sw*0.225f);
+    /** V57 : emplacements réduits entourés en rouge par Tristan
+     *  (captures du 28 déc. 2026, mesurés en fractions d'écran).
+     *  Draft : cadre x 54 % -> 70 %, y ~1,5 % -> 11 %, à droite du
+     *  bandeau mode/map, à gauche des filtres Class et Search.
+     *  Partie : cadre x 66,6 % -> 87 %, y ~2,5 % -> 13 %, entre le
+     *  timer central et le pourcentage rouge de droite.
+     *  La bande prend la largeur du cadre (plafond 168 dp), bord
+     *  gauche et haut calés sur le cadre. Portrait : coin, la
+     *  demande vise le paysage. Gravité END : x = écart au bord
+     *  droit, donc x = largeur - bord gauche - largeur bande. */
+    public static int collWidthPx(int sw,int sh,float density,boolean game){
+        if(sw<=sh)return (int)(168*density);
+        int frac=(int)(sw*(game?0.204f:0.16f));
+        return Math.max((int)(120*density),
+            Math.min((int)(168*density),frac));
+    }
+    int collWidth(int sw,int sh){
+        return collWidthPx(sw,sh,
+            getResources().getDisplayMetrics().density,inGame);
+    }
+    public static int defaultCollXPx(int sw,int sh,float density,boolean game){
+        if(sw<=sh)return (int)(6*density);
+        int left=(int)(sw*(game?0.666f:0.54f));
+        return sw-left-collWidthPx(sw,sh,density,game);
+    }
+    public static int defaultCollYPx(int sw,int sh,float density,boolean game){
+        if(sw<=sh)return (int)(2*density);
+        return (int)(sh*(game?0.025f:0.015f));
     }
     int collXFor(int sw){
-        int v=collX>=0?collX:defaultCollX(sw);
-        return Math.max(0,Math.min(Math.max(0,sw-dp(168)),v));
+        int sh=getResources().getDisplayMetrics().heightPixels;
+        int saved=inGame?collGameX:collDraftX;
+        int v=saved>=0?saved:defaultCollXPx(sw,sh,
+            getResources().getDisplayMetrics().density,inGame);
+        return Math.max(0,Math.min(Math.max(0,sw-collWidth(sw,sh)),v));
     }
     int collYFor(int sh){
-        int v=collY>=0?collY:dp(2);
+        int sw=getResources().getDisplayMetrics().widthPixels;
+        int saved=inGame?collGameY:collDraftY;
+        int v=saved>=0?saved:defaultCollYPx(sw,sh,
+            getResources().getDisplayMetrics().density,inGame);
         return Math.max(0,Math.min(Math.max(0,sh-dp(52)),v));
     }
     /** Mémorise la position courante dans l'état courant (v30). */
     void savePanelPos(){
         if(panelLp==null)return;
-        if(collapsed){collX=panelLp.x;collY=panelLp.y;}
+        if(collapsed){
+            if(inGame){collGameX=panelLp.x;collGameY=panelLp.y;}
+            else{collDraftX=panelLp.x;collDraftY=panelLp.y;}
+        }
         else{openX=panelLp.x;openY=panelLp.y;}
         prefs.edit().putInt("panelOpenX",openX).putInt("panelOpenY",openY)
-            .putInt("panelCollX",collX).putInt("panelCollY",collY).apply();
+            .putInt("panelCollDraftX",collDraftX)
+            .putInt("panelCollDraftY",collDraftY)
+            .putInt("panelCollGameX",collGameX)
+            .putInt("panelCollGameY",collGameY).apply();
     }
     /** Réduit le panneau en fine bande (la grille redevient libre pour
      *  picker) ou le rouvre. Le bouton reste toujours visible.
@@ -737,7 +778,7 @@ public class OverlayService extends Service {
         int sw=getResources().getDisplayMetrics().widthPixels;
         int sh=getResources().getDisplayMetrics().heightPixels;
         boolean land=sw>sh;
-        panelLp.width=c?dp(168):land?Math.min(dp(330),Math.max(dp(262),(int)(sw*0.30)))
+        panelLp.width=c?collWidth(sw,sh):land?Math.min(dp(330),Math.max(dp(262),(int)(sw*0.30)))
             :(int)(sw*0.92);
         panelLp.height=c?-2:land?(int)(sh*0.72):(int)(sh*0.58);
         panelLp.gravity=(c?Gravity.TOP:Gravity.BOTTOM)|Gravity.END;

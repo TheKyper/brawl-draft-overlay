@@ -1,5 +1,16 @@
 # Brawl Draft Overlay
 
+V57 : réduit placé aux cadres rouges de Tristan (captures du
+28 déc. 2026, « Je t'ai entouré en rouge l'emplacement où
+devrait se placer l'overlay réduit en draft et en game »).
+Draft : cadre mesuré x 54 % -> 70 %, y ~1,5 %, à droite du
+bandeau mode/map, à gauche des filtres Class et Search.
+Partie : cadre x 66,6 % -> 87 %, y ~2,5 %, en haut à droite
+entre le timer central et le pourcentage rouge. Positions
+draft et partie séparées, anciennes positions effacées une
+fois, drag mémorisé par contexte ensuite. Test
+tests/V57Test.java vert. Non testé sur son Redmi.
+
 V56 : retours réels Tristan 28 déc. 2026. Lecture en game bonne,
 mais Surge proposé en 2e alors que déjà pick en face : les
 pré-picks affichés (icône sans tick vert) n'entraient pas dans
