@@ -72,9 +72,43 @@ public class Portraits {
 
     static File file(Context c){return new File(c.getFilesDir(),"portraits.bin");}
     public static boolean installed(Context c){
+        // V64 : templates embarques dans l'APK (comme Bulle Draft de
+        // Maxime), plus d'etat pack absent/perime : le telechargement
+        // BRP5 echouait sur connexion faible, la draft etait lue sans
+        // portraits (video Tristan, Bounty Shooting Star : picks
+        // lockes sans nom, siege alternant 1/2/4).
+        try{String[] a=c.getAssets().list("tpl");
+            if(a!=null&&a.length>=300)return true;}catch(Exception ignored){}
         try(DataInputStream d=new DataInputStream(new FileInputStream(file(c)))){
             return d.readInt()==PACK_MAGIC;
         }catch(Exception e){return false;}
+    }
+    static String slug(String n){return n.replaceAll("[^A-Za-z0-9]+","_")
+        .replaceAll("^_+|_+$","");}
+    static byte[] assetBytes(Context c,String path){
+        try(InputStream in=c.getAssets().open(path)){
+            ByteArrayOutputStream bos=new ByteArrayOutputStream();
+            byte[] buf=new byte[16384];int n;
+            while((n=in.read(buf))>0)bos.write(buf,0,n);
+            return bos.toByteArray();
+        }catch(Exception e){return null;}
+    }
+    /** V64 : descripteurs calcules au premier usage depuis les
+     *  templates embarques (111 brawlers x img/full/pin, 80 px WebP),
+     *  meme code makeTpl que le pack telecharge. Aucun reseau. */
+    static boolean loadEmbedded(Context c){
+        List<Tpl> out=new ArrayList<>();
+        for(Data.B b:Data.ALL){
+            String s=slug(b.name);
+            Tpl t=makeTpl(b.name,assetBytes(c,"tpl/"+s+"__img.webp"),
+                assetBytes(c,"tpl/"+s+"__full.webp"),
+                assetBytes(c,"tpl/"+s+"__pin.webp"));
+            if(t!=null)out.add(t);
+        }
+        if(out.size()<100)return false;
+        templates=out;
+        status="portraits: "+out.size()+" brawlers (embedded)";
+        return true;
     }
 
     /** Secours wiki pour les brawlers absents de Brawlify (vérifié le
@@ -210,6 +244,7 @@ public class Portraits {
     }
     public static boolean load(Context c){
         if(templates!=null)return true;
+        if(loadEmbedded(c))return true; // v64 : embarque d'abord
         if(!installed(c))return false;
         try{
             DataInputStream d=new DataInputStream(new BufferedInputStream(
@@ -545,7 +580,7 @@ public class Portraits {
             det.enemyFilled[i]=eneState[i]>0;
         }
         if(!load(c)){ensureAsync(c);
-            lastDiag="portrait pack missing or outdated, downloading";return;}
+            lastDiag="portraits unavailable";return;}
         StringBuilder diag=new StringBuilder();
         // V50 (reading-v50, mesuré sur 48 écrans vidéo étiquetés,
         // réplique Python de ce code) : grille bans élargie

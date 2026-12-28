@@ -242,6 +242,9 @@ public class Matcher {
      *  en pleine phase de picks. L'occupation des slots tranche. */
     public static boolean banPhase(Detected out){
         if(out.finalPrep)return false; // v61 : jamais de bans en preparation
+        // V64 (video Tristan : alternance pick/ban) : un pick locke
+        // tranche, meme si l'OCR croit relire BAN en haut a gauche.
+        if(filledCount(out)>0)return false;
         return out.banTurn||filledCount(out)==0;
     }
     /** Préparation des builds (v47, demande Tristan) : draft finie,

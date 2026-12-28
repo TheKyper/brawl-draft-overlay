@@ -1,3 +1,19 @@
+V64 : video reelle Tristan 29 dec. 2026, Bounty Shooting Star,
+alternance pick/ban et SEAT 1/2/4, portrait pack missing or
+outdated, picks lockes sans nom, ban Chester pour mauvaise
+raison. Causes : pack portraits telecharge (BRP5) absent ou
+perime sur connexion faible, donc aucun portrait lu ; resultat
+partiel rapide ecrasant l'etat complet ; bonus pool dans les
+bans. Correctifs, appui sur Bulle Draft de Maxime sans copier
+son code : templates embarques dans l'APK (111 brawlers x
+img/full/pin, 80 px WebP, 0,85 Mo), aucun telechargement,
+plus d'etat pack absent ; partiel ignore apres lecture
+complete, siege monotone, pick locke = jamais phase ban ;
+bans = meta map + ordre de pick, bonus pool supprime ;
+reduit decale a droite, fond 20 % draft, 15 % preparation,
+10 % partie. Test tests/V64Test.java vert. Non teste sur son
+Redmi.
+
 V63 : capture reelle Tristan 28 dec. 2026, Bounty Layer Cake,
 BAN A BRAWLER TURN 6 s, aucune proposition, clignotement,
 reduit trop opaque. Causes : la premiere lecture attendait

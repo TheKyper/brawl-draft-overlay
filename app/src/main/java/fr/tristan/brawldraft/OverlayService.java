@@ -85,12 +85,12 @@ public class OverlayService extends Service {
         // bandeau mode/map, à gauche de Class/Search ; en partie en
         // haut à droite, entre timer central et % rouge) : anciennes
         // positions effacées une fois, les deux défauts s'appliquent.
-        if(prefs.getInt("panelCollPosVer",0)<5){
+        if(prefs.getInt("panelCollPosVer",0)<6){
             collDraftX=-1;collDraftY=-1;collGameX=-1;collGameY=-1;
             prefs.edit().remove("panelCollX").remove("panelCollY")
                 .remove("panelCollDraftX").remove("panelCollDraftY")
                 .remove("panelCollGameX").remove("panelCollGameY")
-                .putInt("panelCollPosVer",5).apply();
+                .putInt("panelCollPosVer",6).apply();
         }
         Updater.loadCache(this);
         Updater.check(this,true,null);
@@ -457,6 +457,12 @@ public class OverlayService extends Service {
     }
     void applyDetected(Matcher.Detected d){applyDetected(d,false);}
     void applyDetected(Matcher.Detected d,boolean partial){
+        // V64 (video Tristan, Bounty Shooting Star : SEAT 1/2/4 en
+        // alternance, tweak pick/ban) : le resultat partiel rapide
+        // (bandeau + badges, sans portraits) ne doit jamais ecraser
+        // un etat complet deja lu. Il ne sert qu'au tout debut,
+        // phase ban, avant la premiere lecture complete.
+        if(partial&&hasRead&&(!banPhaseNow||filledA+filledE>0))return;
         corrKind=null;corrName=null;
         if(d==null){
             detectOk=false;
@@ -503,7 +509,9 @@ public class OverlayService extends Service {
             }
             preAllies.clear();preAllies.addAll(d.preAllies);
             preEnemies.clear();preEnemies.addAll(d.preEnemies);
-            if(d.nextSeat>0)st.pickPos=d.nextSeat;
+            // V64 : le siege ne recule jamais dans une meme draft.
+            if(d.nextSeat>0)st.pickPos=sameDraft
+                ?Math.max(st.pickPos,d.nextSeat):d.nextSeat;
             if(d.teamFirst!=null)st.teamFirst=d.teamFirst;
             if(d.yourTurn&&d.nextSeat>0)mySeat=d.nextSeat;
             filledA=0;filledE=0;
@@ -529,8 +537,7 @@ public class OverlayService extends Service {
             int named=d.allies.size()+d.enemies.size();
             detectStatus=d.mode<0?""
                 :filled>named&&!prepNow
-                ?"\u26a0 "+(filled-named)+" locked pick(s) with no recognized name. "
-                 +Portraits.lastDiag
+                ?"\u26a0 "+(filled-named)+" locked pick(s) with no recognized name"
                 :(!d.preAllies.isEmpty()||!d.preEnemies.isEmpty())&&!prepNow
                 ?"Pre-pick without green tick, not counted as a pick: "
                  +String.join(", ",d.preAllies)
@@ -830,7 +837,7 @@ public class OverlayService extends Service {
     }
     public static int defaultCollXPx(int sw,int sh,float density,boolean game){
         if(sw<=sh)return (int)(6*density);
-        int left=(int)(sw*(game?0.666f:0.54f));
+        int left=(int)(sw*(game?0.686f:0.56f)); // v64 : decale un peu a droite
         return sw-left-collWidthPx(sw,sh,density,game);
     }
     public static int defaultCollYPx(int sw,int sh,float density,boolean game){
@@ -905,7 +912,7 @@ public class OverlayService extends Service {
      *  pendant les games, même réduit, beaucoup moins visible). */
     /** V63 : fond du reduit, alpha selon la phase. */
     public static int collBgColor(boolean game,boolean prep){
-        int a=game?0x4D:prep?0x66:0x8C; // 30 % / 40 % / 55 %
+        int a=game?0x1A:prep?0x26:0x33; // v64 : presque invisible, 10 % / 15 % / 20 %
         return (a<<24)|0x071233;
     }
     void styleCollapsed(){
@@ -935,7 +942,7 @@ public class OverlayService extends Service {
             closeBtn.setVisibility(collapsed?View.GONE:View.VISIBLE);
         if(headLabel!=null)headLabel.setTextSize(collapsed?12:14);
         if(reduceBtn!=null){reduceBtn.setText(collapsed?"▴":"▾ Collapse");
-            reduceBtn.setAlpha(collapsed?0.75f:1f);}
+            reduceBtn.setAlpha(collapsed?0.45f:1f);}
     }
 
     // ---------- Écran principal : lecture d'écran uniquement ----------

@@ -540,19 +540,11 @@ public class Engine {
                 sc+=W_BAN_PICK23*4;
                 x.why.add("we have first pick: strong enemy pick 2-3");
             }else x.why.add("we have first pick: meta threat, our first pick "+ours+" is kept");
-            // Bans selon le pool de maxés de Tristan (v15, les deux ordres)
-            if(s.pool!=null&&!s.pool.isEmpty()){
-                int countersPool=0; boolean poolAnswers=false;
-                for(String pm:s.pool){
-                    if(ctr!=null&&ctr.contains(pm))countersPool++;
-                    Set<String> pc=Data.COUNTERS.get(pm);
-                    if(pc!=null&&pc.contains(b.name))poolAnswers=true;
-                }
-                if(countersPool>=2){sc+=60+countersPool*20;
-                    x.why.add(0,"counter "+countersPool+" of your maxed brawlers");}
-                if(!poolAnswers&&b.meta>=88){sc+=70;
-                    x.why.add(0,"none of your maxed brawlers counters them");}
-            }
+            // V64 (Tristan : « pourquoi me dire de ban Chester a
+            // chaque fois, on s'en fiche que je n'ai aucun brawler
+            // qui le counter, ce n'est pas comme ca que l'on choisit
+            // qui ban ») : bans = meta de la map + ordre de pick
+            // (table deepdraft/saison + menace), aucun bonus pool.
             // Ban anti-combo (v15, les deux ordres) : casser un gros combo
             for(Object[] cb:Data.COMBOS){
                 if((Integer)cb[2]<16)continue;
