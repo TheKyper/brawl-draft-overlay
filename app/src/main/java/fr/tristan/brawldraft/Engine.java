@@ -49,6 +49,11 @@ public class Engine {
         public Map<String,Collection.Info> collection=null; // nuances p11 (v9)
         public Map<String,Double> personal=null; // bonus historique Tristan (v12)
         public boolean banThreat=false; // v55 : menace de référence bans
+        // V56 (retour Tristan : Surge proposé alors que déjà pick en
+        // face) : tout brawler déjà pris ou ban, pré-picks affichés
+        // compris (icône sans tick vert). Jamais proposé, ni en pick
+        // ni en ban. Rempli par l'overlay à chaque lecture.
+        public Set<String> unavailable=new HashSet<>();
     }
     public static class Rec {
         public Data.B b; public double score; public List<String> why=new ArrayList<>();
@@ -63,7 +68,8 @@ public class Engine {
     public static List<Rec> recommend(State s,int n){
         List<Rec> out=new ArrayList<>();
         for(Data.B b:Data.ALL){
-            if(s.bans.contains(b.name)||s.allies.contains(b.name)||s.enemies.contains(b.name)) continue;
+            if(s.bans.contains(b.name)||s.allies.contains(b.name)
+                ||s.enemies.contains(b.name)||s.unavailable.contains(b.name)) continue;
             if(s.pool!=null && !s.pool.contains(b.name)) continue;
             out.add(score(s,b));
         }
@@ -156,6 +162,7 @@ public class Engine {
         Set<String> ours=new HashSet<>(s.allies); ours.add(pick);
         Set<String> theirs=new HashSet<>(s.enemies);
         Set<String> taken=new HashSet<>(s.bans); taken.addAll(ours); taken.addAll(theirs);
+        taken.addAll(s.unavailable);
         int[] ally=allySeats(s.teamFirst);
         // Sièges restants après le siège courant, dans l'ordre
         List<Boolean> seq=new ArrayList<>(); // true = allié
@@ -480,6 +487,7 @@ public class Engine {
         if(s.teamFirst){
             State fp=new State(); fp.mode=s.mode; fp.map=s.map; fp.pickPos=1;
             fp.teamFirst=true; fp.bans=new HashSet<>(s.bans); fp.pool=s.pool;
+            fp.unavailable=new HashSet<>(s.unavailable);
             fp.collection=s.collection;
             List<Rec> firsts=recommend(fp,1);
             if(!firsts.isEmpty())ours=firsts.get(0).b.name;
@@ -492,10 +500,12 @@ public class Engine {
         State threat=new State(); threat.mode=s.mode; threat.map=s.map;
         threat.pickPos=s.teamFirst?2:1; threat.teamFirst=!s.teamFirst;
         threat.bans=new HashSet<>(s.bans); threat.banThreat=true;
+        threat.unavailable=new HashSet<>(s.unavailable);
         List<Rec> out=new ArrayList<>();
         for(Data.B b:Data.ALL){
             if(s.bans.contains(b.name)||s.allies.contains(b.name)
-                ||s.enemies.contains(b.name)||b.name.equals(ours))continue;
+                ||s.enemies.contains(b.name)||s.unavailable.contains(b.name)
+                ||b.name.equals(ours))continue;
             Rec x=new Rec(); x.b=b;
             // Table de bans apprise contre deepdraft par map et par
             // ordre de pick (BanTable, v37) : elle domine, la menace
@@ -569,6 +579,7 @@ public class Engine {
             probe.mode=s.mode;probe.map=s.map;probe.pickPos=seat;probe.teamFirst=s.teamFirst;
             probe.bans=new HashSet<>(s.bans);probe.allies=new HashSet<>(assumed);
             probe.enemies=new HashSet<>(s.enemies);probe.pool=null;
+            probe.unavailable=new HashSet<>(s.unavailable);
             List<Rec> recs=recommend(probe,2);
             out.put(seat,recs);
             if(!recs.isEmpty())assumed.add(recs.get(0).b.name);

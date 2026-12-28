@@ -1,5 +1,21 @@
 # Brawl Draft Overlay
 
+V56 : retours réels Tristan 28 déc. 2026. Lecture en game bonne,
+mais Surge proposé en 2e alors que déjà pick en face : les
+pré-picks affichés (icône sans tick vert) n'entraient pas dans
+l'état, donc un brawler déjà pris pouvait être reproposé.
+Maintenant tout brawler déjà pick (allié, ennemi, pré-pick) ou
+déjà ban est exclu des picks et des bans proposés. Overlay
+réduit remonté : position effacée une fois, bande tout en haut
+entre gemmes/% et timer. Lecture continue pendant la draft
+(demande Tristan : ne plus recliquer) : un appui sur Read screen
+lance la boucle, bans/picks/phase/recommandations mis à jour au
+fil de la draft, cycle ~2,2 s après lecture réussie, 4,5 s après
+échec, arrêt en partie, après 6 échecs ou 12 minutes, ou nouvel
+appui. Panneau masqué seulement le temps de la capture, réaffiché
+avant l'OCR. Test tests/V56Test.java vert. Non testé sur son
+Redmi, son test en vraie draft dira.
+
 V55 : prédiction, draft et lecture améliorées (demande Tristan
 28 déc. 2026 : « Cherche des moyens de devenir meilleur en
 prédiction, en draft, et en lecture de draft et applique les »).

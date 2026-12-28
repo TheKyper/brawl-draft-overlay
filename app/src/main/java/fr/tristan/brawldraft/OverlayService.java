@@ -21,6 +21,9 @@ public class OverlayService extends Service {
     WindowManager wm; View bubble, panel;
     WindowManager.LayoutParams bubbleLp, panelLp;
     Engine.State st=new Engine.State();
+    // V56 : pré-picks affichés (sans tick vert), jamais reproposés.
+    java.util.Set<String> preAllies=new java.util.HashSet<>(),
+        preEnemies=new java.util.HashSet<>();
     Set<String> pool=new HashSet<>();
     LinearLayout detectedBox, corrBox, recoBox, mainBox, rootBox, headBox;
     ScrollView mainScroll;
@@ -34,6 +37,13 @@ public class OverlayService extends Service {
     SharedPreferences prefs;
     ScreenReader reader; String detectStatus="",prevTop=null,lastVerdict="";
     boolean pendingRead=false,reading=false,detectOk=false,hasRead=false,banPhaseNow=true;
+    // V56 (demande Tristan : lecture continue pendant la draft,
+    // sans recliquer) : un appui lance la boucle, un appui l'arrête.
+    // Cycle ~2,2 s après chaque lecture réussie, 4,5 s après un
+    // échec, arrêt en partie, après 6 échecs ou 12 minutes.
+    boolean autoRead=false; int autoFails=0; long autoStartedAt=0;
+    final Handler autoHandler=new Handler(Looper.getMainLooper());
+    Runnable autoTick=null;
     // V47 (demandes Tristan) : préparation des builds = pourcentage
     // de win + build seulement, plus de suggestions de pick ;
     // en partie, overlay réduit beaucoup moins visible.
@@ -56,10 +66,13 @@ public class OverlayService extends Service {
         // l'ancienne position haut-droite mémorisée écraserait le
         // nouveau défaut, on l'efface une seule fois. Un drag après
         // la mise à jour sera de nouveau mémorisé et conservé.
-        if(prefs.getInt("panelCollPosVer",0)<2){
+        // V56 (retour Tristan : réduit plus du tout au bon endroit,
+        // le remonter) : position réduite effacée une fois, la bande
+        // repart tout en haut, entre gemmes/% et timer.
+        if(prefs.getInt("panelCollPosVer",0)<3){
             collX=-1;collY=-1;
             prefs.edit().remove("panelCollX").remove("panelCollY")
-                .putInt("panelCollPosVer",2).apply();
+                .putInt("panelCollPosVer",3).apply();
         }
         Updater.loadCache(this);
         Updater.check(this,true,null);
@@ -118,6 +131,37 @@ public class OverlayService extends Service {
         return START_STICKY;
     }
     void readScreen(){readScreen(0);}
+    /** V56 : bouton lecture = démarrer/arrêter la lecture continue. */
+    void toggleAutoRead(){
+        if(autoRead){stopAutoRead();refresh();return;}
+        autoRead=true;autoFails=0;autoStartedAt=System.currentTimeMillis();
+        readScreen(0);
+    }
+    void stopAutoRead(){
+        autoRead=false;
+        if(autoTick!=null)autoHandler.removeCallbacks(autoTick);
+        autoTick=null;
+    }
+    void scheduleAutoRead(boolean success){
+        if(!autoRead)return;
+        if(inGame||System.currentTimeMillis()-autoStartedAt>12*60*1000){
+            stopAutoRead();return;}
+        autoFails=success?0:autoFails+1;
+        if(autoFails>=6){stopAutoRead();return;}
+        if(autoTick!=null)autoHandler.removeCallbacks(autoTick);
+        autoTick=()->{if(autoRead&&!reading)readScreen(0);};
+        autoHandler.postDelayed(autoTick,success?2200:4500);
+    }
+    /** V56 : panneau masqué le temps de la capture seulement, pas
+     *  détruit : moins de clignotement en lecture continue. */
+    void hideForCapture(){
+        if(panel!=null)panel.setVisibility(View.INVISIBLE);
+        if(bubble!=null)bubble.setVisibility(View.INVISIBLE);
+    }
+    void showAfterCapture(){
+        if(panel!=null)panel.setVisibility(View.VISIBLE);
+        if(bubble!=null)bubble.setVisibility(View.VISIBLE);
+    }
     void readScreen(int mode){
         scanMode=mode;
         if(reading)return;
@@ -126,7 +170,7 @@ public class OverlayService extends Service {
         if(A11yService.active()){
             reading=true;
             detectStatus="Reading the screen…";
-            closePanel(false); // notre panneau ne doit pas être dans la capture
+            hideForCapture(); // notre panneau ne doit pas être dans la capture
             final int token=++readToken;
             armReadTimeout(token);
             new Handler(Looper.getMainLooper()).postDelayed(
@@ -163,7 +207,7 @@ public class OverlayService extends Service {
             if(reading&&token==readToken){reading=false;readToken++;detectOk=false; // v54 : résultat tardif invalidé, bouton relançable
                 detectStatus="⚠ Reading took too long, gave up. "
                     +"Go to the draft screen and press \"Try reading again\".";
-                openPanel();}
+                openPanel();scheduleAutoRead(false);}
         },scanMode==0?12000:60000); // v53 : draft, réponse ou échec vite, la phase ban n'attend pas
     }
     /** Capture via accessibilité ; un réessai auto si Android limite le rythme. */
@@ -184,7 +228,7 @@ public class OverlayService extends Service {
                     +"\"Brawl Draft Overlay\" service is still on in "
                     +"Settings > Accessibility, or turn it off to go back "
                     +"to regular capture.";
-                openPanel();
+                stopAutoRead();openPanel();
             }
         });
         if(!started){ // service coupé entre-temps : secours capture classique
@@ -194,6 +238,9 @@ public class OverlayService extends Service {
     }
     /** OCR + application du résultat, commun aux deux modes de capture. */
     void processFrame(final Bitmap frame,final int coll,final int token){
+        // V56 : capture prise, le panneau revient tout de suite,
+        // l'OCR tourne sur l'image déjà capturée.
+        new Handler(Looper.getMainLooper()).post(()->showAfterCapture());
         if(frame!=null){
             int tw=Math.min(640,frame.getWidth());
             lastFrame=Bitmap.createScaledBitmap(frame,tw,
@@ -211,9 +258,10 @@ public class OverlayService extends Service {
                         +"Likely cause: permission expired or capture stopped by the system. "
                         +"Press \"Try reading again\" to allow it again.";
                     reader.stop();
-                    openPanel();return;
+                    stopAutoRead();openPanel();return;
                 }
-                if(coll==1)applyCollection(words); else if(coll==2)applyDetail(words); else applyDetected(d);
+                if(coll==1)applyCollection(words); else if(coll==2)applyDetail(words);
+                else{applyDetected(d);scheduleAutoRead(detectOk);}
             });
         }).start();
     }
@@ -362,7 +410,7 @@ public class OverlayService extends Service {
                 +"Press \"Try reading again\"; if it keeps happening, restart the overlay.";
         }else if(d.mode<0&&d.bans.isEmpty()&&d.allies.isEmpty()&&d.enemies.isEmpty()&&d.preAllies.isEmpty()&&d.preEnemies.isEmpty()){
             if(prepNow){ // draft finie puis écran de partie : discret
-                inGame=true;detectStatus="";openPanel();setCollapsed(true);return;
+                inGame=true;detectStatus="";stopAutoRead();openPanel();setCollapsed(true);return;
             }
             detectOk=false;
             StringBuilder raw=new StringBuilder();
@@ -386,6 +434,8 @@ public class OverlayService extends Service {
             st.bans.clear();st.bans.addAll(d.bans);
             st.allies.clear();st.allies.addAll(d.allies);
             st.enemies.clear();st.enemies.addAll(d.enemies);
+            preAllies.clear();preAllies.addAll(d.preAllies);
+            preEnemies.clear();preEnemies.addAll(d.preEnemies);
             if(d.nextSeat>0)st.pickPos=d.nextSeat;
             if(d.teamFirst!=null)st.teamFirst=d.teamFirst;
             banPhaseNow=Matcher.banPhase(d);
@@ -514,7 +564,7 @@ public class OverlayService extends Service {
         bsText(t,size,color);t.setPadding(0,dp(2),0,dp(2));return t;}
 
     void openPanel(){
-        if(panel!=null)return;
+        if(panel!=null)closePanel(false); // V56 : reconstruire, contenu frais
         pool=Collection.loadPool(prefs);
         if(bubble!=null){wm.removeView(bubble);bubble=null;}
         // V34 (retour Tristan : réduit, « je peux scroll et je peux
@@ -539,7 +589,7 @@ public class OverlayService extends Service {
         reduceBtn=chip(collapsed?"▴ Expand":"▾ Collapse",false,BS_BLUE,
             v->setCollapsed(!collapsed));
         head.addView(reduceBtn);
-        head.addView(chip("✕",false,BS_RED,v->{closePanel(false);stopSelf();}));
+        head.addView(chip("✕",false,BS_RED,v->{stopAutoRead();closePanel(false);stopSelf();}));
         final int[] hd=new int[4];final boolean[] dragging={false};
         head.setOnTouchListener((v,ev)->{
             switch(ev.getAction()){
@@ -661,7 +711,7 @@ public class OverlayService extends Service {
         return Math.max(0,Math.min(Math.max(0,sw-dp(168)),v));
     }
     int collYFor(int sh){
-        int v=collY>=0?collY:dp(6);
+        int v=collY>=0?collY:dp(2);
         return Math.max(0,Math.min(Math.max(0,sh-dp(52)),v));
     }
     /** Mémorise la position courante dans l'état courant (v30). */
@@ -720,13 +770,14 @@ public class OverlayService extends Service {
         readBtn.setBackground(reading?bsButton(0xFF546E7A,0xFF263238)
             :bsButton(BS_GREEN,0xFF1B7A12));
         boolean failed=!detectStatus.isEmpty()&&!detectOk&&!reading;
-        readBtn.setText(reading?"Reading…"
+        readBtn.setText(autoRead?"Auto-reading… press to stop"
+            :reading?"Reading…"
             :failed?"Try reading again"
             :hasRead?"Read screen again"
-            :(reader.ready()||A11yService.active())?"Read screen"
+            :(reader.ready()||A11yService.active())?"Read screen (auto)"
             :"Read screen (allow capture)");
-        readBtn.setEnabled(!reading);
-        readBtn.setOnClickListener(v->readScreen());
+        readBtn.setEnabled(true);
+        readBtn.setOnClickListener(v->toggleAutoRead());
         LinearLayout.LayoutParams rlp=new LinearLayout.LayoutParams(-1,dp(46));
         rlp.setMargins(0,dp(6),0,dp(4));readBtn.setLayoutParams(rlp);
         root.addView(readBtn);
@@ -757,6 +808,11 @@ public class OverlayService extends Service {
         if(!hasRead||st.mode<0)return;
         if(st.map<0)st.map=0;
         st.pool=pool.isEmpty()?null:pool; st.collection=Collection.load(prefs);
+        // V56 (retour Tristan) : jamais proposer un brawler déjà
+        // pick (allié, ennemi, pré-pick affiché) ou déjà ban.
+        st.unavailable.clear();st.unavailable.addAll(st.bans);
+        st.unavailable.addAll(st.allies);st.unavailable.addAll(st.enemies);
+        st.unavailable.addAll(preAllies);st.unavailable.addAll(preEnemies);
         st.personal=History.bonus(prefs.getStringSet("history",new HashSet<>()),
             Data.MODES[st.mode],Data.MAPS[st.mode][st.map]);
         // V47 (demandes Tristan) : draft finie, préparation des
@@ -1009,6 +1065,7 @@ public class OverlayService extends Service {
     }
     String join(Set<String> s){return s.isEmpty()?"—":String.join(", ",s);}
     public void onDestroy(){
+        stopAutoRead();
         if(reader!=null)reader.stop();
         if(bubble!=null)wm.removeView(bubble);
         if(panel!=null)wm.removeView(panel);
