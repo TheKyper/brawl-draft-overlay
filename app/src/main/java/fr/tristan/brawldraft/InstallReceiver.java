@@ -30,7 +30,17 @@ public class InstallReceiver extends BroadcastReceiver {
             Toast.makeText(ctx,"Open Brawl Draft Overlay and tap Update again",
                 Toast.LENGTH_LONG).show();
         }else if(status==PackageInstaller.STATUS_SUCCESS){
-            Toast.makeText(ctx,"Update installed",Toast.LENGTH_SHORT).show();
+            // V62 : si l'accessibilité était activée avant la maj et
+            // que le système l'a coupée, le dire tout de suite avec
+            // la marche à suivre, pas le découvrir en draft.
+            boolean wasOn=ctx.getSharedPreferences("state",Context.MODE_PRIVATE)
+                .getBoolean("a11yWasOn",false);
+            if(wasOn&&!A11yService.enabledInSettings(ctx))
+                Toast.makeText(ctx,"Update installed, but Android turned "
+                    +"accessibility off. Open Brawl Draft Overlay: "
+                    +"App info, allow restricted settings, then turn "
+                    +"accessibility back on.",Toast.LENGTH_LONG).show();
+            else Toast.makeText(ctx,"Update installed",Toast.LENGTH_SHORT).show();
         }else if(status==PackageInstaller.STATUS_FAILURE_ABORTED){
             Toast.makeText(ctx,"Update canceled",Toast.LENGTH_SHORT).show();
         }else if(status!=-1){

@@ -1129,3 +1129,26 @@ l'appli, démarrage de l'overlay, et chaque lecture si le pack est
 absent ou périmé, réessai au plus une fois par minute si la
 connexion lâche (Portraits.ensureAsync). Rien à presser. Test
 `tests/V58Test.java`.
+
+## v62 (28 décembre 2026) : maj dans l'appli et accessibilité
+
+Signalements Tristan : « L'update dans l'appli marche plus » et
+« Les settings d'accessibilité ont le même pb que tt à l'heure et
+se desactivent tt seul a chaque update ». Cause trouvée : depuis
+la v59, le manifest publiait le SHA-256 des octets bruts de chaque
+morceau APK au lieu du texte base64 attendu par l'appli, qui
+rejetait donc chaque morceau comme corrompu après 10 essais.
+Vérifié : v59, v60 et v61 à 0/84 morceaux valides pour l'ancien
+updater, v58 et avant corrects. Chaque update passait alors par
+le lien direct du chat, voie fichier qui réinitialise les
+paramètres restreints et coupe l'accessibilité, d'où le second
+signalement malgré le correctif v50. Corrections : manifest v62
+régénéré par make_release (SHA texte, 84/84 vérifiés, APK
+réassemblé identique), updater tolérant aux deux formes de SHA de
+morceau, installation par session uniquement sans repli voie
+fichier silencieux, installeur explicite et update ownership
+demandée, état accessibilité mémorisé avant maj et signalé après
+si le système l'a coupée. Limite honnête : Android interdit de
+réactiver l'accessibilité ou les paramètres restreints par code ;
+si le système les coupe encore, l'appli le dit tout de suite avec
+la marche à suivre. Test `tests/V62Test.java`.

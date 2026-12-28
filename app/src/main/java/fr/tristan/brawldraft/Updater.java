@@ -335,10 +335,26 @@ public class Updater {
      * La session est la voie des installeurs reconnus : provenance
      * stable d'une maj à l'autre, réglages conservés. Confirmation
      * Android toujours demandée (STATUS_PENDING_USER_ACTION relayé par
-     * InstallReceiver). Repli ACTION_VIEW seulement si la session
-     * échoue avant commit.
+     * InstallReceiver).
+     * V62 : Tristan signale encore l'accessibilité et les paramètres
+     * restreints désactivés à chaque update malgré la v50. Cause en
+     * chaîne : la maj dans l'appli était cassée depuis la v59 (SHA de
+     * morceaux, voir chunkShaMatches), donc chaque update passait par
+     * le lien direct du chat, voie fichier qui réinitialise ces
+     * réglages. En plus, le repli ACTION_VIEW silencieux ci-dessous
+     * pouvait faire la même chose sans le dire. Il est supprimé :
+     * session ou échec clair avec réessai, jamais de voie fichier en
+     * silence. Provenance rendue explicite et stable : installeur =
+     * cette appli, update ownership demandée (Android 14+).
      */
-    private static void launchInstall(Context ctx){
+    private static void launchInstall(Context ctx)throws Exception{
+        // Mémoriser l'état accessibilité avant la maj, pour signaler
+        // après coup si le système l'a coupée (MainActivity, receiver).
+        try{
+            if(A11yService.enabledInSettings(ctx))
+                ctx.getSharedPreferences("state",Context.MODE_PRIVATE)
+                    .edit().putBoolean("a11yWasOn",true).apply();
+        }catch(Exception ignored){}
         File apk=new File(ctx.getCacheDir(),"BrawlDraftOverlay-update.apk");
         try{
             android.content.pm.PackageInstaller installer=
@@ -347,6 +363,9 @@ public class Updater {
                 new android.content.pm.PackageInstaller.SessionParams(
                     android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);
             params.setAppPackageName(ctx.getPackageName());
+            params.setInstallerPackageName(ctx.getPackageName());
+            if(Build.VERSION.SDK_INT>=34)
+                params.setRequestUpdateOwnership(true);
             if(Build.VERSION.SDK_INT>=31)
                 params.setRequireUserAction(
                     android.content.pm.PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
@@ -369,14 +388,33 @@ public class Updater {
                 session.commit(pi.getIntentSender());
             }finally{session.close();}
         }catch(Exception e){
-            // Repli : ancienne voie fichier (réinitialise les paramètres
-            // restreints, mais mieux qu'une maj impossible).
-            Uri uri=Uri.parse("content://fr.tristan.brawldraft.apk/update.apk");
-            Intent i=new Intent(Intent.ACTION_VIEW);
-            i.setDataAndType(uri,"application/vnd.android.package-archive");
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            ctx.startActivity(i);
+            // V62 : pas de repli voie fichier, elle réinitialise les
+            // paramètres restreints et coupe l'accessibilité. Échec
+            // clair, APK gardé sur le téléphone, réessai en un appui.
+            throw new DownloadFail("Install could not start here ("
+                +e.getMessage()+"). The verified APK is kept: tap "
+                +"\"Retry update\". Avoid the chat direct link if you "
+                +"can, it resets accessibility and restricted settings.");
         }
+    }
+
+    /** V62 : un SHA de morceau du manifest peut porter sur le texte
+     *  base64 (forme attendue, make_release) ou sur les octets bruts
+     *  décodés (forme publiée par erreur en v59-v61 : l'appli rejetait
+     *  alors chaque morceau comme corrompu et la maj dans l'appli ne
+     *  marchait plus, signalé par Tristan le 28 déc. 2026). Accepter
+     *  les deux formes ; le SHA-256 de l'APK entier reste vérifié. */
+    public static boolean chunkShaMatches(String content,String wantSha){
+        if(wantSha==null||wantSha.isEmpty())return true;
+        String clean=content.replaceAll("\\s","");
+        try{
+            if(wantSha.equalsIgnoreCase(
+                RemoteData.sha256Hex(clean.getBytes("UTF-8"))))return true;
+        }catch(Exception ignored){}
+        try{
+            byte[] raw=Base64.getDecoder().decode(clean);
+            return wantSha.equalsIgnoreCase(RemoteData.sha256Hex(raw));
+        }catch(Exception e){return false;}
     }
 
     /** Lit un morceau déjà sur le téléphone s'il est valide, sinon null. */
@@ -385,9 +423,7 @@ public class Updater {
             if(!dest.exists()||dest.length()==0)return null;
             String content=new String(readAll(dest),"UTF-8").trim();
             if(content.isEmpty())return null;
-            if(!wantSha.isEmpty()
-                &&!wantSha.equalsIgnoreCase(RemoteData.sha256Hex(content.getBytes("UTF-8"))))
-                return null;
+            if(!chunkShaMatches(content,wantSha))return null;
             return content;
         }catch(Exception e){return null;}
     }
@@ -427,8 +463,7 @@ public class Updater {
                 }
                 String content=new String(readAll(part),"UTF-8").trim();
                 if(content.isEmpty())throw new IOException("empty chunk");
-                if(!wantSha.isEmpty()
-                    &&!wantSha.equalsIgnoreCase(RemoteData.sha256Hex(content.getBytes("UTF-8")))){
+                if(!chunkShaMatches(content,wantSha)){
                     part.delete();
                     throw new IOException("chunk corrupted during download");
                 }
