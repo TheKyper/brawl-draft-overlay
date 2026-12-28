@@ -448,8 +448,13 @@ public class Portraits {
             det.allyFilled[i]=allyState[i]>0;
         }
         for(int i=0;i<3;i++){
-            double tick=colorFrac(bmp,eneX[i]+0.005f,eneY+0.02f,
-                eneX[i]+0.065f,eneY+0.095f,2);
+            // V43 : zone du tick ennemi resserrée (x+0,02..0,065,
+            // y+0,02..0,055) : l'ancienne descendait sur le pin de
+            // ban, un pin aux cheveux verts (Angelo) faisait un
+            // faux tick sur slot vide. Séparation nette mesurée
+            // sur 15 écrans anglais et les captures de Tristan.
+            double tick=colorFrac(bmp,eneX[i]+0.02f,eneY+0.02f,
+                eneX[i]+0.065f,eneY+0.055f,2);
             double red=colorFrac(bmp,eneX[i]-0.032f,eneY-0.07f,
                 eneX[i]+0.032f,eneY+0.07f,1);
             eneState[i]=(tick>0.008&&tick<0.25)?2:(red<0.45?1:0);
@@ -467,10 +472,17 @@ public class Portraits {
         float[] banHs=new float[banWs.length];
         for(int i=0;i<banWs.length;i++)banHs[i]=banWs[i]*aspect;
         // Bans d'abord, exclusion par camp (même ban des deux côtés possible).
+        // V43 : recalage des centres de ban sur le signe interdit
+        // rouge vif, détecté en composantes connexes. Le centre du
+        // pin est décalé de (-0,012,-0,022) par rapport au centre du
+        // signe. Mesuré : bans vidéo anciens + nouveaux écrans
+        // anglais améliorés, captures de Tristan inchangées.
+        List<float[]> slash=slashBlobs(bmp);
         Set<String> confidentBans=new HashSet<>();
         Set<String> allyBans=new HashSet<>();
         for(int i=0;i<3;i++){
-            List<Cand> r=matchSlot(crops(bmp,allyBanX,allyY[i]-0.02f,
+            float[] bc=refineBan(allyBanX,allyY[i]-0.02f,slash);
+            List<Cand> r=matchSlot(crops(bmp,bc[0],bc[1],
                 banWs,banHs,banOff,banDy,true,null,true),true,true,allyBans);
             diag.append("banA ").append(fmt(r)).append(" ; ");
             if(colorFrac(bmp,allyBanX-0.016f,allyY[i]-0.06f,allyBanX+0.016f,allyY[i]+0.02f,3)>=0.03
@@ -479,7 +491,8 @@ public class Portraits {
         }
         Set<String> eneBans=new HashSet<>();
         for(int i=0;i<3;i++){
-            List<Cand> r=matchSlot(crops(bmp,eneX[i]+0.004f,eneY+eneBanDy,
+            float[] bc=refineBan(eneX[i]+0.004f,eneY+eneBanDy,slash);
+            List<Cand> r=matchSlot(crops(bmp,bc[0],bc[1],
                 banWs,banHs,banOff,banDy,true,null,false),true,false,eneBans);
             diag.append("banE ").append(fmt(r)).append(" ; ");
             if(colorFrac(bmp,eneX[i]-0.012f,eneY+eneBanDy-0.04f,eneX[i]+0.02f,eneY+eneBanDy+0.04f,3)>=0.03
@@ -514,6 +527,51 @@ public class Portraits {
         det.allies.removeAll(det.bans);det.enemies.removeAll(det.bans);
         det.enemies.removeAll(det.allies);
         lastDiag=diag.toString();
+    }
+    /** Centres normalisés des signes interdits : blobs rouge vif
+     *  (r>150, r>g+60, r>b+40) de taille compatible, x<0,42. */
+    static List<float[]> slashBlobs(Bitmap bmp){
+        int W=bmp.getWidth(),H=bmp.getHeight(),step=2;
+        int gw=(int)(W*0.42)/step,gh=H/step;
+        boolean[] mask=new boolean[gw*gh];
+        for(int j=0;j<gh;j++)for(int i=0;i<gw;i++){
+            int px=bmp.getPixel(i*step,j*step);
+            int r=Color.red(px),g=Color.green(px),b=Color.blue(px);
+            mask[j*gw+i]=r>150&&r>g+60&&r>b+40;
+        }
+        List<float[]> out=new ArrayList<>();
+        int[] stack=new int[gw*gh];
+        for(int s=0;s<mask.length;s++){
+            if(!mask[s])continue;
+            int sp=0;stack[sp++]=s;mask[s]=false;
+            int minx=gw,maxx=0,miny=gh,maxy=0,area=0;long sx=0,sy=0;
+            while(sp>0){
+                int cur=stack[--sp],x=cur%gw,y=cur/gw;
+                area++;sx+=x;sy+=y;
+                if(x<minx)minx=x;if(x>maxx)maxx=x;
+                if(y<miny)miny=y;if(y>maxy)maxy=y;
+                for(int dy=-1;dy<=1;dy++)for(int dx=-1;dx<=1;dx++){
+                    int nx=x+dx,ny=y+dy;
+                    if(nx<0||ny<0||nx>=gw||ny>=gh)continue;
+                    int n=ny*gw+nx;
+                    if(mask[n]){mask[n]=false;stack[sp++]=n;}
+                }
+            }
+            float w=(maxx-minx+1)*(float)step/W,h=(maxy-miny+1)*(float)step/H;
+            double frac=(double)area*step*step/((double)W*H);
+            if(w>0.012f&&w<0.032f&&h>0.022f&&h<0.06f&&frac>0.00025)
+                out.add(new float[]{(float)sx/area*step/W,(float)sy/area*step/H});
+        }
+        return out;
+    }
+    static float[] refineBan(float cx,float cy,List<float[]> slash){
+        float[] best=null;double bd=1e9;
+        for(float[] b:slash){
+            double dx=Math.abs(b[0]-cx),dy=Math.abs(b[1]-cy);
+            if(dx<0.04&&dy<0.07&&dx+dy<bd){bd=dx+dy;best=b;}
+        }
+        if(best==null)return new float[]{cx,cy};
+        return new float[]{best[0]-0.012f,best[1]-0.022f};
     }
     static boolean acceptBan(List<Cand> r){
         return !r.isEmpty()&&r.get(0).score>=0.42&&margin(r)>=0.02;

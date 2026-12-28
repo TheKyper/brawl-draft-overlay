@@ -1,5 +1,22 @@
 # Brawl Draft Overlay
 
+V43 : lecture de draft entraînée sur vidéos (28 déc. 2026,
+demande Tristan « Entraîne toi encore a lire sur des videos »,
+jeu en anglais). 15 écrans ranked anglais étiquetés à la main
+(Arthur, IDarkJoker, Drage, nov-déc 2026, video-test2/), bans
+et picks avec état locké tick vert / pré-pick / vide. Correctifs :
+centres de ban recalés sur le signe interdit rouge détecté en
+composantes connexes, zone du tick ennemi resserrée (un pin de
+ban aux cheveux verts faisait un faux tick sur slot vide).
+Mesuré : bans nouveaux écrans anglais 78/90 avant, 81/90 après ;
+anciens écrans vidéo 198/222 avant, 200/222 après ; captures de
+Tristan 24/24 inchangées. Picks vidéo anglais 54/66, états
+86/90 avant resserrement du tick : layouts facecam avec jeu
+compressé sur 80 % de la largeur, pas sa géométrie téléphone,
+donc pas de surajustement dessus. Multi-templates pin+portrait
+testés sans gain, écartés. Test tests/V43Test.java vert, V42 et
+V41 verts. Non testé sur son Redmi, pas de 100 % annoncé.
+
 V42 : noms des brawlers en anglais (demande Tristan 28 déc. 2026 :
 « Change le nom des brawlers en anglais dans l'app »). Le roster
 était déjà en noms officiels anglais, revérifié caractère par
