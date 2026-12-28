@@ -577,8 +577,17 @@ public class OverlayService extends Service {
         int w=collapsed?dp(168):land?Math.min(dp(330),Math.max(dp(262),(int)(sw*0.30)))
             :(int)(sw*0.92);
         int h=collapsed?-2:land?(int)(sh*0.72):(int)(sh*0.58);
+        // V51 (signalement Tristan : overlay ouvert et réduit, impossible
+        // de taper dans aucune appli, le clavier ne s'ouvre pas) : la
+        // fenêtre du panneau prenait le focus clavier (pas de
+        // FLAG_NOT_FOCUSABLE), donc l'IME ne pouvait s'ouvrir pour
+        // aucune autre appli. Maintenant non focusable par défaut,
+        // ouvert comme réduit ; le focus n'est pris que le temps de
+        // taper dans la recherche de correction (panelFocusable).
         panelLp=new WindowManager.LayoutParams(w,h,type(),
-            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,PixelFormat.TRANSLUCENT);
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+            |WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,PixelFormat.TRANSLUCENT);
+        panelLp.softInputMode=WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN;
         // Réduit : haut-droite par défaut, jamais sur Play (bas-droite).
         panelLp.gravity=(collapsed?Gravity.TOP:Gravity.BOTTOM)|Gravity.END;
         panelLp.x=collapsed?(collX>=0?collX:dp(6)):(openX>=0?openX:dp(6));
@@ -587,7 +596,39 @@ public class OverlayService extends Service {
         styleCollapsed();
         updateAll();
     }
+    /** V51 : focus clavier du panneau, uniquement pour taper dans la
+     *  recherche de correction. Sinon la fenêtre reste non focusable
+     *  et ne bloque ni le clavier ni les touches des autres applis. */
+    void panelFocusable(boolean on,View focusView){
+        if(panel==null||panelLp==null)return;
+        int before=panelLp.flags;
+        if(on){
+            panelLp.flags&=~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+            panelLp.softInputMode=WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE
+                |WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
+        }else{
+            panelLp.flags|=WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+            panelLp.softInputMode=WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN;
+            android.view.inputmethod.InputMethodManager imm=
+                (android.view.inputmethod.InputMethodManager)
+                getSystemService(INPUT_METHOD_SERVICE);
+            if(imm!=null&&panel.getWindowToken()!=null)
+                imm.hideSoftInputFromWindow(panel.getWindowToken(),0);
+        }
+        if(panelLp.flags!=before)wm.updateViewLayout(panel,panelLp);
+        if(on&&focusView!=null){
+            focusView.requestFocus();
+            focusView.postDelayed(()->{
+                android.view.inputmethod.InputMethodManager imm=
+                    (android.view.inputmethod.InputMethodManager)
+                    getSystemService(INPUT_METHOD_SERVICE);
+                if(imm!=null)imm.showSoftInput(focusView,
+                    android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+            },80);
+        }
+    }
     void closePanel(boolean bubbleBack){
+        panelFocusable(false,null);
         if(panel!=null){wm.removeView(panel);panel=null;}
         if(bubbleBack)showBubble();
     }
@@ -605,6 +646,7 @@ public class OverlayService extends Service {
      *  Réduit (v30) : la bande part en haut-droite, déplaçable au
      *  doigt, position mémorisée, pour ne jamais couvrir Play. */
     void setCollapsed(boolean c){
+        if(c)panelFocusable(false,null); // réduit : jamais le clavier
         if(panel!=null&&mainBox!=null)savePanelPos(); // état sortant
         collapsed=c;
         if(panel==null||mainBox==null)return;
@@ -678,6 +720,7 @@ public class OverlayService extends Service {
     }
 
     void updateAll(){
+        if(corrKind==null)panelFocusable(false,null);
         if(detectedBox==null)return;
         detectedBox.removeAllViews();corrBox.removeAllViews();recoBox.removeAllViews();
         if(!hasRead||st.mode<0)return;
@@ -816,6 +859,9 @@ public class OverlayService extends Service {
             search.setText(corrQuery);search.setTextColor(Color.WHITE);
             search.setHintTextColor(0xFF888888);search.setTextSize(13);
             search.setSelection(corrQuery.length());
+            // V51 : appui sur la recherche = seul moment où le panneau
+            // prend le focus clavier ; relâché dès la correction finie.
+            search.setOnClickListener(v->panelFocusable(true,search));
             opts.addView(search);
             LinearLayout grid=new LinearLayout(this);grid.setOrientation(LinearLayout.VERTICAL);
             opts.addView(grid);
