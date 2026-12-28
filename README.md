@@ -1,5 +1,7 @@
 # Brawl Draft Overlay
 
+V39 : regroupe v37 (bans classés et entraînés contre deepdraft par map et par ordre de pick) et v38 (parties ranked via API), publiés ensemble pour éviter tout écrasement entre chantiers parallèles.
+
 V38 : parties ranked récupérées automatiquement via l'API
 (question Tristan 28 déc. 2026 : « Est ce que pour chaque partie
 plutôt que d'indiquer moi même l'issue, l'App pourra récup les
@@ -38,6 +40,27 @@ Test tests/V37Test.java vert (24 maps x 2 ordres : classement,
 first pick protégé, bans hors pool en ennemi first, listes
 différentes selon l'ordre, Heist Colt gardé chez nous first et ban
 n°1 en ennemi first). Non testé sur son Redmi.
+Entraînement des bans comme le picking (précision Tristan 28 déc.
+2026 : « Regarde si tu peux t'entraîner pour savoir quel ban faire
+en fonction de la Map et de la meta, normalement il y a 3 bans par
+ordre de pick(first ou last pour notre équipe), par map. A adapter
+en fonction de la meta. Regarde si tu peux regarder quels sont les
+meilleurs bans sur deepdraft et pareil que pour le picking tu te
+renseigner à des qu'il y a des patch/maj »). Pour les 24 maps x 2
+ordres (nous first / ennemi first donc nous last), set de 3 bans
+optimisé par recherche locale jugée par le vrai moteur deepdraft
+exécuté en local depuis ses fichiers publics, jamais redistribués
+ni commités, first pick protégé exclu quand nous commençons,
+classement dans le set par contribution marginale, 5 suivants en
+réserve. Table apprise dans BanTable.java, elle domine le score de
+ban, pool maxé et anti-combo ajustent par-dessus. Valeur deepdraft
+du set : gain moyen +0,073 par rapport aux bans v36 (+0,020 nous
+first, +0,126 nous last, là où le bug pool coûtait le plus).
+Limites : modèle de ban deepdraft séquentiel alors que le jeu ban
+en aveugle simultané, positions générées, alignement avec son
+évaluation, pas vérité terrain. À chaque patch/maj : retélécharger
+ses fichiers publics, rejouer optimisation des bans et entraînement
+du picking, régénérer BanTable et Learned, réadapter la meta.
 
 V36 : bans/picks, overlay simplifié, réduit transparent (retour
 Tristan 28 déc. 2026, capture Hot Zone Ring of Fire : mode/map et
