@@ -1,5 +1,41 @@
 # Brawl Draft Overlay
 
+V35 : détection draft et état réduit corrigés (retour Tristan
+28 déc. 2026 : « Ça ne détecte pas, et sous forme réduit c'est
+bizarre je peux scroll et je peux bouger l'overlay mais mal, ça
+marche pas bien », captures Gem Grab Double Swoosh). Causes :
+une seule passe OCR plein écran + bandeau identique, mots de
+phrase exigés consécutifs dans la liste OCR, chiffres de siège
+jetés (mots >= 2 lettres), seuil portraits 0,50 jamais atteint
+par les vrais picks (Carl 0,43, Bull 0,44) ni les bans (< 0,37),
+pack portraits peut-être absent, et bandeau de l'overlay dans le
+ScrollView (le défilement interceptait le glisser). Corrections :
+passes OCR en cascade jusqu'à lire le mode (plein écran, bandeau
+x3, bandeau texte blanc seuillé, bandeau brut PSM 6, haut large
+PSM 12), phrase cherchée par mots sur la même ligne, diagnostic
+visible en échec (texte lu + passes), portraits en meilleur crop
+grille calibrée sur ses captures (Carl 0,78, Bull 0,54, Damian
+0,65, Nita 0,70, bans Surge/Rosa/Edgar/Shade 0,47 à 0,67),
+occupation des slots contre les faux picks de slots vides,
+seuils pick 0,42/marge 0,055 et ban 0,40/marge 0,04, bans
+dupliqués entre camps acceptés, pack portraits téléchargé auto
+si absent. Sièges lus sur les badges 1..6, YOUR PICK TURN lu,
+siège de Tristan = ligne alliée vide à son tour (4 sur sa
+capture, pré-pick siège 5 déjà locké), first pick par le siège 1.
+État réduit : bandeau fixe hors défilement, seul le contenu
+défile, réduit = fine bande sans scroll, glisser avec seuil et
+bornes écran, position mémorisée. Test tests/V35Test.java vert.
+Non testé sur son Redmi.
+
+V34 : icône de l'appli (demande Tristan 28 déc. 2026 : « Rends
+l'icône de l'App plus sympa »). Il n'y en avait aucune, c'était celle
+par défaut d'Android. Icône adaptative vectorielle : fond marine en
+léger dégradé, deux cartes de draft inclinées (bleu allié, vert)
+derrière l'étoile jaune de l'appli, formes plates, aucun asset du
+jeu, lisible en petite taille. Aperçu icone-v34-apercu.jpg composé
+(formes rond, squircle et petites tailles), pas une capture.
+Non testé sur son Redmi.
+
 V33 : design simplifié (retours Tristan 28 déc. 2026 : « Pas fou »,
 « Tu essaie de faire trop »). Moins d'effets, moins de couleurs,
 hiérarchie claire, beaucoup d'espace : fond marine, cartes plates à
