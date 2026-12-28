@@ -1,5 +1,75 @@
 # Brawl Draft Overlay
 
+V47 : entraînement saison continué + préparation (demandes Tristan
+28 déc. 2026 : « Continue a l'entrainer, est ce que ça sert
+vraiment a savoir quoi pick ? », « Donne moi le pourcentage de
+prédiction réussi a chaque nouvelle session », pourcentage de
+chance de win en préparation des builds, overlay réduit beaucoup
+moins visible pendant les games, build seulement en préparation
+et sélection gear/gadget/star power, plus de suggestions de pick
+en préparation).
+Session d'entraînement : pas d'apprentissage relevés (le modèle
+v46 était sous-entraîné). Prédiction du vainqueur réussie sur
+jours inédits 24-25 déc. (modèle entraîné 17-22 déc.) : 61,25 %
+(AUC 0,658, logloss 0,6525), contre 59,47 % (AUC 0,633) en v46.
+Avec elo : 62,35 %. Calibration par tranches de 10 % vérifiée.
+Sert-il à choisir quoi pick ? Positions réelles inédites 24-25
+déc., juge outcome entraîné sur le seul 23 déc. (même famille de
+modèle, gain donc probablement surestimé) : win attendu moteur
+seul 53,0 %, v46 53,7 %, nouveau modèle poids 800 : 55,1 %,
+poids 1600 : 57,0 %, saison seule 59,7 % (2 alliés et 2 ennemis
+connus, 4 000 positions). Issues réelles, 50 000 sets : quand le
+joueur avait pris le top 1 recommandé, win réel 53,8 % moteur
+seul, 54,4 % poids 800, 55,7 % poids 1600, 65,5 % saison seule
+mais suivi dans 2,5 % des cas seulement. Poids saison relevé
+800 -> 1600, compromis sans écraser deepdraft ni le pool.
+Correction : le terme counter comptait moitié dans le score
+candidat v46. Préparation : draft finie 3v3 lockés nommés,
+pourcentage de win du modèle saison (sans elo), build du brawler
+de Tristan (appui sur son brawler parmi les 3 alliés), plus de
+suggestions de pick, build retiré de la phase de picks. Réduit :
+opacité 55 % en draft, 35 % en préparation, 15 % en partie
+(bouton « Partie lancée : réduire » ou lecture sans draft après
+préparation). Test tests/V47Test.java vert. Non testé sur son
+Redmi.
+
+V46 : stats de saison ranked en complément de deepdraft (demande
+Tristan 28 déc. 2026, après les captures de Maxime entraînant
+Claude sur 4,7 millions de matchs de la saison : « tu pense que tu
+devrais faire pareil et t'entraîner sur des stats de la saison ? »).
+Jeu de données retrouvé : EliF77/brawlstars-ranked sur Hugging
+Face, saison 57, licence MIT (Copyright (c) 2026 Eli Fried),
+4 748 113 sets ranked solo du 17 au 25 déc. 2026, API publique
+Brawl Stars, 109 brawlers, 24 maps. Aucune donnée brute
+redistribuée dans le dépôt : seuls les coefficients appris sont
+embarqués (SeasonStats.java), avec cette attribution. Modèle :
+régression logistique sur l'issue du set (4 733 069 sets
+utilisables), force de base par map et par brawler + counter
+candidat contre chaque ennemi + synergie avec chaque allié, écart
+d'elo contrôlé à l'entraînement. Limites de la source : pas de
+bans, pas d'ordre de draft, échantillon non uniforme (elo moyen
+environ 12 à 21), Rey et Ruby absents donc neutres.
+Mesure honnête avant/après, modèle entraîné sur les seuls
+17-22 déc., jours inédits : AUC de prédiction du vainqueur sans
+elo 0,632 le 23 déc. (501 292 sets) et 0,633 les 24-25 déc.
+(490 725 sets), exactitude environ 59,5 % ; avec elo 0,651 et
+0,650 (l'elo n'est pas connu en draft, il ne sert qu'à
+déconfondre l'entraînement). Sur échantillons inédits de
+60 000 sets : moteur actuel seul (position + modèle deepdraft)
+AUC 0,554, saison seule 0,634, combinaison 0,634. En draft
+partielle 2 contre 2 : moteur 0,525, saison 0,605. Le modèle de
+Claude de Maxime annonçait 65 % d'AUC : comparable à notre 0,651
+avec elo, notre chiffre sans elo est 0,632.
+Intégration en complément, pas en remplacement de deepdraft :
+poids 800 points par logit dans le score de pick et la menace de
+ban. Sur 2 000 positions inédites simulées depuis les sets des
+24-25 déc. : premier pick changé 292 fois, top 3 changé 530
+fois, ban n°1 changé 77 fois. Coefficients finaux réentraînés
+sur toute la saison. À chaque nouvelle saison ou patch :
+retélécharger le jeu de données, réentraîner, régénérer
+SeasonStats.java. Test tests/V46Test.java vert. Non testé sur
+son Redmi.
+
 V45 : mise à jour depuis l'appli rétablie (retour Tristan
 28 déc. 2026, capture v42 voyant la v44 : « Je peux plus
 update a partir de l'app »). Cause : la v41 avait retiré

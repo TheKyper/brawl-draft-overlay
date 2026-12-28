@@ -34,6 +34,10 @@ public class OverlayService extends Service {
     SharedPreferences prefs;
     ScreenReader reader; String detectStatus="",prevTop=null,lastVerdict="";
     boolean pendingRead=false,reading=false,detectOk=false,hasRead=false,banPhaseNow=true;
+    // V47 (demandes Tristan) : préparation des builds = pourcentage
+    // de win + build seulement, plus de suggestions de pick ;
+    // en partie, overlay réduit beaucoup moins visible.
+    boolean prepNow=false,inGame=false; String myPick=null;
     int scanMode=0; // 0 draft, 1 collection, 2 détail brawler (v13)
     int readToken=0;
     Bitmap lastFrame; // miniature de la dernière capture, montrée si échec
@@ -347,6 +351,9 @@ public class OverlayService extends Service {
             detectStatus="⚠ OCR indisponible ("+reader.lastError+"). "
                 +"Réappuie sur « Réessayer » ; si ça persiste, redémarre l'overlay.";
         }else if(d.mode<0&&d.bans.isEmpty()&&d.allies.isEmpty()&&d.enemies.isEmpty()&&d.preAllies.isEmpty()&&d.preEnemies.isEmpty()){
+            if(prepNow){ // draft finie puis écran de partie : discret
+                inGame=true;detectStatus="";openPanel();setCollapsed(true);return;
+            }
             detectOk=false;
             StringBuilder raw=new StringBuilder();
             for(int i=0;i<d.raw.size()&&i<24;i++){
@@ -372,6 +379,9 @@ public class OverlayService extends Service {
             if(d.nextSeat>0)st.pickPos=d.nextSeat;
             if(d.teamFirst!=null)st.teamFirst=d.teamFirst;
             banPhaseNow=Matcher.banPhase(d);
+            prepNow=Matcher.prepPhase(d);
+            if(prepNow)inGame=false;
+            else if(banPhaseNow){inGame=false;myPick=null;}
             prevTop=null;
             int filled=Matcher.filledCount(d);
             int named=d.allies.size()+d.enemies.size();
@@ -412,6 +422,7 @@ public class OverlayService extends Service {
         bubbleLp=new WindowManager.LayoutParams(dp(62),dp(62),type(),
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,PixelFormat.TRANSLUCENT);
         bubbleLp.gravity=Gravity.TOP|Gravity.START; bubbleLp.x=dp(8); bubbleLp.y=dp(120);
+        bubbleLp.alpha=inGame?0.15f:1f; // v47 : discrète en partie
         final int[] down=new int[4]; final boolean[] moved={false};
         t.setOnTouchListener((v,ev)->{
             switch(ev.getAction()){
@@ -614,11 +625,12 @@ public class OverlayService extends Service {
     }
     /** Réduit (v36, Tristan : forme réduite plus minimaliste et
      *  transparente pour jouer sans fermer l'overlay) : fond et
-     *  bandeau transparents, fenêtre à 55 % d'opacité, juste
-     *  l'étoile, le premier pick et les boutons. Ouvert : opaque. */
+     *  bandeau transparents, fenêtre à 55 % d'opacité en draft,
+     *  35 % en préparation, 15 % en partie (v47, demande Tristan :
+     *  pendant les games, même réduit, beaucoup moins visible). */
     void styleCollapsed(){
         if(panelLp==null)return;
-        panelLp.alpha=collapsed?0.55f:1f;
+        panelLp.alpha=collapsed?(inGame?0.15f:prepNow?0.35f:0.55f):1f;
         if(rootBox!=null)rootBox.setBackground(collapsed
             ?chunky(0x00000000,14,0x00000000,0)
             :grad(0xF20E2A66,0xF2071233,18,0xFF000000,3));
@@ -673,8 +685,49 @@ public class OverlayService extends Service {
         st.pool=pool.isEmpty()?null:pool; st.collection=Collection.load(prefs);
         st.personal=History.bonus(prefs.getStringSet("history",new HashSet<>()),
             Data.MODES[st.mode],Data.MAPS[st.mode][st.map]);
+        // V47 (demandes Tristan) : draft finie, préparation des
+        // builds. Plus de suggestions de pick, seulement le
+        // pourcentage de win et le build à prendre.
+        if(prepNow||(st.allies.size()>=3&&st.enemies.size()>=3)){
+            double wp=SeasonStats.winProb(st.mode,st.map,st.allies,st.enemies);
+            recoBox.addView(label("Draft finie \u00b7 pr\u00e9paration"));
+            if(wp>=0){
+                int pct=(int)Math.round(wp*100);
+                recoBox.addView(compactCard("Chance de win : "+pct+" %",
+                    "Mod\u00e8le saison ranked, sans elo. "
+                    +String.join(", ",st.allies)+" contre "
+                    +String.join(", ",st.enemies)+".",
+                    0xFF1B5E20,0xFFE8F5E9));
+                prevTop=pct+" % win";
+                if(collapsed&&headLabel!=null)
+                    headLabel.setText("\u2605 "+pct+" %");
+            }
+            if(myPick==null||!st.allies.contains(myPick)){
+                recoBox.addView(text("Appuie sur ton brawler pour son build :",
+                    0xFFB0BEC5,12));
+                LinearLayout row=new LinearLayout(this);
+                for(String n:new ArrayList<>(st.allies))
+                    row.addView(chip(n,false,BS_BLUE,
+                        v->{myPick=n;updateAll();}));
+                recoBox.addView(row);
+            }else{
+                String load=Loadouts.advice(st,myPick);
+                recoBox.addView(compactCard("Build "+myPick,
+                    (load!=null?load:"donn\u00e9e inconnue")+" \u2022 Gears : "
+                        +Loadouts.gearsAdvice(st,myPick),
+                    0xFF4A148C,0xFFF3E5F5));
+                LinearLayout row=new LinearLayout(this);
+                row.addView(chip("Changer de brawler",false,
+                    v->{myPick=null;updateAll();}));
+                row.addView(chip("Partie lanc\u00e9e : r\u00e9duire",false,BS_GREEN,
+                    v->{inGame=true;setCollapsed(true);}));
+                recoBox.addView(row);
+            }
+            return;
+        }
         // V36 (Tristan : trop d'infos dans l'overlay) : phase de ban
-        // = quoi ban, phase de picks = top 3 + build du premier.
+        // = quoi ban, phase de picks = top 3. V47 : le build ne
+        // s'affiche plus pendant les picks, seulement en préparation.
         if(banPhaseNow){
             // V37 (demande Tristan) : les 3 meilleurs bans classés du
             // meilleur au moins bon, numérotés, le n°1 à privilégier.
@@ -709,10 +762,6 @@ public class OverlayService extends Service {
         String top=recs.get(0).b.name;
         prevTop=top;
         if(collapsed&&headLabel!=null)headLabel.setText("\u2605 "+top);
-        String load=Loadouts.advice(st,top);
-        recoBox.addView(compactCard("Build "+top,
-            (load!=null?load:"donn\u00e9e inconnue")+" \u2022 Gears : "
-                +Loadouts.gearsAdvice(st,top),0xFF4A148C,0xFFF3E5F5));
     }
     void detectedRow(String title,Set<String> set,String kind){
         LinearLayout row=new LinearLayout(this);

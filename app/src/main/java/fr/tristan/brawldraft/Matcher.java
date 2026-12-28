@@ -206,6 +206,12 @@ public class Matcher {
     public static boolean banPhase(Detected out){
         return out.banTurn||filledCount(out)==0;
     }
+    /** Préparation des builds (v47, demande Tristan) : draft finie,
+     *  3 picks lockés nommés de chaque côté. Plus de suggestions de
+     *  pick, seulement pourcentage de win et build. */
+    public static boolean prepPhase(Detected out){
+        return out.allies.size()>=3&&out.enemies.size()>=3;
+    }
     /** First pick et siège de Tristan, à rappeler après les portraits
      *  (occupation des slots alliés connue seulement là). V36 : les
      *  badges lus donnent le camp first pick sans exiger le badge 1
