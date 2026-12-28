@@ -1,5 +1,20 @@
 # Brawl Draft Overlay
 
+V40 : lecture de draft entraînée la nuit du 28 déc. 2026 (demande
+Tristan : « Entraîne toi la nuit a bien lire les draft »). Testée sur
+ses 4 captures et sur des écrans de draft extraits de 15 vidéos
+ranked publiques de la nouvelle interface. Règle de Tristan : un
+pick n'est confirmé que par le tick de validation vert, l'icône
+seule peut être un pré-pick, elle ne compte ni pour la phase ni
+pour le siège. Géométrie ancrée sur le panneau bleu et interpolée
+selon le ratio d'écran, descripteurs 16x16 couleur+contours sur
+fond du camp, score = moyenne des 5 meilleurs crops (picks),
+présence de ban vérifiée par le signe interdit rouge, templates
+pour les 111 brawlers (Jae-Yong normalisé, Rey/Ruby/Thunder Frogs
+via le wiki, absents de Brawlify). Pack portraits BRP3, l'ancien
+est retéléchargé automatiquement. Alias de modes portugais ajoutés.
+Test tests/V40Test.java vert. Non testé sur son Redmi.
+
 V39 : regroupe v37 (bans classés et entraînés contre deepdraft par map et par ordre de pick) et v38 (parties ranked via API), publiés ensemble pour éviter tout écrasement entre chantiers parallèles.
 
 V38 : parties ranked récupérées automatiquement via l'API

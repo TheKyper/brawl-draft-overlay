@@ -13,7 +13,7 @@ import java.util.*;
  * V5 : interface lecture d'écran uniquement. Aucun sélecteur manuel dans
  * l'interface principale : « Lire l'écran » détecte mode, map, bans, picks
  * et siège, puis les recommandations s'affichent. Un élément détecté faux
- * se corrige en le tapotant (petit choix de remplacement). Hors draft :
+ * se corrige en appuyant dessus (petit choix de remplacement). Hors draft :
  * Overlay = draft uniquement (v6) : pool, historique, maj et données sont
  * dans l'appli (MainActivity/PoolUi). Ici, au plus une alerte maj discrète.
  */
@@ -22,12 +22,18 @@ public class OverlayService extends Service {
     WindowManager.LayoutParams bubbleLp, panelLp;
     Engine.State st=new Engine.State();
     Set<String> pool=new HashSet<>();
-    LinearLayout detectedBox, corrBox, recoBox, mainBox;
+    LinearLayout detectedBox, corrBox, recoBox, mainBox, rootBox, headBox;
+    ScrollView mainScroll;
     TextView headLabel; Button reduceBtn;
     boolean collapsed=false;
+    // Positions séparées (v30) : panneau ouvert ancré bas-droite,
+    // bande réduite ancrée haut-droite pour ne jamais couvrir le
+    // bouton Play du lobby (bas-droite). Les deux sont déplaçables
+    // au doigt par le bandeau et mémorisées.
+    int openX=-1,openY=-1,collX=-1,collY=-1;
     SharedPreferences prefs;
     ScreenReader reader; String detectStatus="",prevTop=null,lastVerdict="";
-    boolean pendingRead=false,reading=false,detectOk=false,hasRead=false;
+    boolean pendingRead=false,reading=false,detectOk=false,hasRead=false,banPhaseNow=true;
     int scanMode=0; // 0 draft, 1 collection, 2 détail brawler (v13)
     int readToken=0;
     Bitmap lastFrame; // miniature de la dernière capture, montrée si échec
@@ -39,6 +45,8 @@ public class OverlayService extends Service {
     public void onCreate(){
         super.onCreate();
         prefs=getSharedPreferences("draft",MODE_PRIVATE);
+        openX=prefs.getInt("panelOpenX",-1);openY=prefs.getInt("panelOpenY",-1);
+        collX=prefs.getInt("panelCollX",-1);collY=prefs.getInt("panelCollY",-1);
         Updater.loadCache(this);
         Updater.check(this,true,null);
         pool=Collection.loadPool(prefs);
@@ -47,6 +55,15 @@ public class OverlayService extends Service {
             startForeground(1,notif(),android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         else startForeground(1,notif());
         reader=new ScreenReader(this);
+        // Pack portraits : sans lui, picks et bans en portraits ne
+        // sont jamais lus. Téléchargement auto en arrière-plan si
+        // absent (v34 : Tristan ne l'avait peut-être pas).
+        if(!Portraits.installed(this))
+            new Thread(()->Portraits.download(this)).start();
+        // V38 : parties ranked récupérées via l'API au démarrage de
+        // l'overlay (silencieux, au plus toutes les 5 minutes), pour
+        // alimenter l'historique sans indiquer l'issue à la main.
+        RankedSync.syncQuietly(prefs);
         wm=(WindowManager)getSystemService(WINDOW_SERVICE);
         showBubble();
     }
@@ -72,7 +89,7 @@ public class OverlayService extends Service {
             }catch(Exception e){
                 pendingRead=false;detectOk=false;
                 detectStatus="⚠ La capture n'a pas démarré ("+e.getMessage()+"). "
-                    +"Retapote « Lire l'écran » et accepte la demande système. "
+                    +"Réappuie sur « Lire l'écran » et accepte la demande système. "
                     +"Si ça recommence : redémarre l'overlay depuis l'appli.";
                 openPanel();
             }
@@ -80,7 +97,7 @@ public class OverlayService extends Service {
         if(i!=null&&"capture-denied".equals(i.getAction())){
             pendingRead=false;detectOk=false;
             detectStatus="⚠ Capture refusée : sans elle, pas de lecture automatique. "
-                +"Retapote « Lire l'écran » et accepte la demande système "
+                +"Réappuie sur « Lire l'écran » et accepte la demande système "
                 +"(« Commencer maintenant »).";
             openPanel();
         }
@@ -131,9 +148,9 @@ public class OverlayService extends Service {
         new Handler(Looper.getMainLooper()).postDelayed(()->{
             if(reading&&token==readToken){reading=false;detectOk=false;
                 detectStatus="⚠ Lecture trop longue, abandonnée. "
-                    +"Mets-toi sur l'écran de draft et retapote « Réessayer ».";
+                    +"Mets-toi sur l'écran de draft et réappuie sur « Réessayer ».";
                 openPanel();}
-        },scanMode==0?20000:60000); // scan collection : plusieurs passes OCR
+        },scanMode==0?30000:60000); // scan collection : plusieurs passes OCR
     }
     /** Capture via accessibilité ; un réessai auto si Android limite le rythme. */
     void shootA11y(final int token,final int attempt){
@@ -149,7 +166,7 @@ public class OverlayService extends Service {
                 }
                 reading=false;detectOk=false;
                 detectStatus="⚠ Lecture par accessibilité échouée : "+reason+". "
-                    +"Retapote « Réessayer ». Si ça persiste, vérifie que le "
+                    +"Réappuie sur « Réessayer ». Si ça persiste, vérifie que le "
                     +"service « Brawl Draft Overlay » est toujours activé dans "
                     +"Paramètres > Accessibilité, ou désactive-le pour repasser "
                     +"en capture classique.";
@@ -178,7 +195,7 @@ public class OverlayService extends Service {
                     detectOk=false;
                     detectStatus="⚠ Aucune image reçue de la capture. "
                         +"Cause probable : autorisation expirée ou capture arrêtée par le système. "
-                        +"Retapote « Réessayer » pour réautoriser.";
+                        +"Réappuie sur « Réessayer » pour réautoriser.";
                     reader.stop();
                     openPanel();return;
                 }
@@ -190,7 +207,7 @@ public class OverlayService extends Service {
     void applyCollection(List<Matcher.Word> words){
         if(words==null){
             detectOk=false;
-            detectStatus="⚠ OCR indisponible ("+reader.lastError+"). Retapote « Scanner ma collection ».";
+            detectStatus="⚠ OCR indisponible ("+reader.lastError+"). Réappuie sur « Scanner ma collection ».";
             openPanel();return;
         }
         Map<String,Integer> found=Matcher.detectCollection(words);
@@ -279,7 +296,7 @@ public class OverlayService extends Service {
     void applyDetail(List<Matcher.Word> words){
         if(words==null){
             detectOk=false;
-            detectStatus="⚠ OCR indisponible ("+reader.lastError+"). Retapote « Scanner ce brawler ».";
+            detectStatus="⚠ OCR indisponible ("+reader.lastError+"). Réappuie sur « Scanner ce brawler ».";
             openPanel();return;
         }
         Map<String,Integer> found=Matcher.detectCollection(words);
@@ -294,7 +311,7 @@ public class OverlayService extends Service {
             detectStatus="⚠ Brawler non identifié avec certitude sur cet "
                 +"écran, rien n'a été enregistré. "+lu
                 +"Ouvre le détail d'un brawler dans le jeu (son nom en gros "
-                +"en haut), puis retapote « Scanner ce brawler ».";
+                +"en haut), puis réappuie sur « Scanner ce brawler ».";
             openPanel();return;
         }
         String name=detailName;
@@ -328,12 +345,24 @@ public class OverlayService extends Service {
         if(d==null){
             detectOk=false;
             detectStatus="⚠ OCR indisponible ("+reader.lastError+"). "
-                +"Retapote « Réessayer » ; si ça persiste, redémarre l'overlay.";
-        }else if(d.mode<0&&d.bans.isEmpty()&&d.allies.isEmpty()&&d.enemies.isEmpty()){
+                +"Réappuie sur « Réessayer » ; si ça persiste, redémarre l'overlay.";
+        }else if(d.mode<0&&d.bans.isEmpty()&&d.allies.isEmpty()&&d.enemies.isEmpty()&&d.preAllies.isEmpty()&&d.preEnemies.isEmpty()){
             detectOk=false;
-            detectStatus="⚠ Rien détecté sur cet écran. Tu es bien sur l'écran de draft "
-                +"(mode, bans et picks visibles en texte) ? Reviens dessus et "
-                +"retapote « Réessayer ». La lecture lit les noms affichés, pas les portraits.";
+            StringBuilder raw=new StringBuilder();
+            for(int i=0;i<d.raw.size()&&i<24;i++){
+                if(i>0)raw.append(", ");
+                raw.append(d.raw.get(i));
+            }
+            detectStatus="⚠ Rien détecté sur cet écran. Texte lu ("
+                +d.raw.size()+" mots) : "
+                +(d.raw.isEmpty()?"rien du tout":raw.toString())
+                +". Diagnostic : "+reader.lastDiag+". "
+                +(Portraits.installed(this)?""
+                    :"Portraits non téléchargés : picks et bans en "
+                     +"portraits illisibles, téléchargement en cours. ")
+                +"Regarde la miniature ci-dessous : si c'est bien ta draft, "
+                +"envoie-moi une capture de ce panneau, je calibrerai dessus. "
+                +"Sinon reviens sur l'écran de draft et réappuie sur « Réessayer ».";
         }else{
             hasRead=true;detectOk=d.mode>=0;
             st.mode=d.mode;st.map=d.map;
@@ -342,11 +371,20 @@ public class OverlayService extends Service {
             st.enemies.clear();st.enemies.addAll(d.enemies);
             if(d.nextSeat>0)st.pickPos=d.nextSeat;
             if(d.teamFirst!=null)st.teamFirst=d.teamFirst;
+            banPhaseNow=Matcher.banPhase(d);
             prevTop=null;
-            detectStatus=d.mode>=0
-                ?"✓ Lu sur l'écran. Un élément faux ? Tapote-le pour le corriger."
-                :"⚠ Picks/bans lus, mais mode non lu : tapote « Mode : non lu » "
-                 +"ci-dessous pour le corriger, ou retapote « Réessayer » sur l'écran de draft.";
+            int filled=Matcher.filledCount(d);
+            int named=d.allies.size()+d.enemies.size();
+            detectStatus=d.mode<0
+                ?"\u26a0 Mode non lu, réappuie sur \u00ab R\u00e9essayer \u00bb sur l'\u00e9cran de draft."
+                :filled>named
+                ?"\u26a0 "+(filled-named)+" pick(s) locké(s) sans nom reconnu. "
+                 +Portraits.lastDiag
+                :(!d.preAllies.isEmpty()||!d.preEnemies.isEmpty())
+                ?"Pré-pick sans tick vert, pas compté comme pick : "
+                 +String.join(", ",d.preAllies)
+                 +(d.preEnemies.isEmpty()?"":" / "+String.join(", ",d.preEnemies))
+                :"";
         }
         openPanel();
     }
@@ -458,14 +496,18 @@ public class OverlayService extends Service {
         if(panel!=null)return;
         pool=Collection.loadPool(prefs);
         if(bubble!=null){wm.removeView(bubble);bubble=null;}
-        ScrollView sv=new ScrollView(this);
-        sv.setBackground(grad(0xF20E2A66,0xF2071233,18,0xFF000000,3));
-        LinearLayout root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);
+        // V34 (retour Tristan : réduit, « je peux scroll et je peux
+        // bouger l'overlay mais mal ») : le bandeau était DANS le
+        // ScrollView, le défilement interceptait le glisser de
+        // déplacement et les deux gestes se battaient. Maintenant
+        // racine fixe : bandeau en haut, seul le contenu dessous
+        // défile. Réduit, le contenu disparaît, aucun défilement.
+        LinearLayout root=new LinearLayout(this);rootBox=root;root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(7),dp(6),dp(7),dp(7));
-        sv.addView(root);
+        root.setBackground(grad(0xF20E2A66,0xF2071233,18,0xFF000000,3));
         // Bandeau fin, toujours visible : glisser pour déplacer,
         // réduire/agrandir à tout moment pour libérer la grille.
-        LinearLayout head=new LinearLayout(this);
+        LinearLayout head=new LinearLayout(this);headBox=head;
         head.setGravity(Gravity.CENTER_VERTICAL);
         head.setPadding(dp(8),dp(2),dp(4),dp(2));
         head.setBackground(grad(0xFF4DDBFF,BS_CYAN,10,0xFF000000,2));
@@ -477,37 +519,61 @@ public class OverlayService extends Service {
             v->setCollapsed(!collapsed));
         head.addView(reduceBtn);
         head.addView(chip("✕",false,BS_RED,v->{closePanel(false);stopSelf();}));
-        final int[] hd=new int[4];
+        final int[] hd=new int[4];final boolean[] dragging={false};
         head.setOnTouchListener((v,ev)->{
             switch(ev.getAction()){
                 case MotionEvent.ACTION_DOWN:
                     hd[0]=(int)ev.getRawX();hd[1]=(int)ev.getRawY();
-                    hd[2]=panelLp.x;hd[3]=panelLp.y;return true;
-                case MotionEvent.ACTION_MOVE:
-                    panelLp.x=hd[2]-((int)ev.getRawX()-hd[0]);
-                    panelLp.y=hd[3]-((int)ev.getRawY()-hd[1]);
-                    wm.updateViewLayout(panel,panelLp);return true;
+                    hd[2]=panelLp.x;hd[3]=panelLp.y;dragging[0]=false;
+                    return true;
+                case MotionEvent.ACTION_MOVE:{
+                    int dx=(int)ev.getRawX()-hd[0],dy=(int)ev.getRawY()-hd[1];
+                    if(!dragging[0]&&Math.abs(dx)+Math.abs(dy)<dp(6))return true;
+                    dragging[0]=true;
+                    v.getParent().requestDisallowInterceptTouchEvent(true);
+                    // Gravité END : x = écart au bord droit. Ouvert ancré
+                    // BOTTOM, réduit ancré TOP : signe de y inversé.
+                    // Borné à l'écran pour ne jamais perdre le panneau.
+                    int sw=getResources().getDisplayMetrics().widthPixels;
+                    int sh=getResources().getDisplayMetrics().heightPixels;
+                    int pw=panel.getWidth()>0?panel.getWidth():panelLp.width;
+                    int ph=panel.getHeight()>0?panel.getHeight():dp(52);
+                    panelLp.x=Math.max(0,Math.min(Math.max(0,sw-pw),hd[2]-dx));
+                    int ny=collapsed?hd[3]+dy:hd[3]-dy;
+                    panelLp.y=Math.max(0,Math.min(Math.max(0,sh-ph),ny));
+                    wm.updateViewLayout(panel,panelLp);return true;}
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    if(dragging[0])savePanelPos();
+                    dragging[0]=false;return true;
             }return false;});
         root.addView(head);
         mainBox=new LinearLayout(this);mainBox.setOrientation(LinearLayout.VERTICAL);
-        mainBox.setVisibility(collapsed?View.GONE:View.VISIBLE);
-        root.addView(mainBox);
         buildMain(mainBox);
-        panel=sv;
+        ScrollView sv=new ScrollView(this);
+        sv.setClipToPadding(false);
+        sv.addView(mainBox);
+        sv.setVisibility(collapsed?View.GONE:View.VISIBLE);
+        mainScroll=sv;
+        root.addView(sv,new LinearLayout.LayoutParams(-1,0,1));
+        panel=root;
         // Paysage (draft) : carte ancrée bas-droite sur la zone sombre sous
         // la grille, les picks à gauche, le timer et le mode en haut restent
         // visibles. Portrait : feuille du bas.
         int sw=getResources().getDisplayMetrics().widthPixels;
         int sh=getResources().getDisplayMetrics().heightPixels;
         boolean land=sw>sh;
-        int w=collapsed?dp(196):land?Math.min(dp(330),Math.max(dp(262),(int)(sw*0.30)))
+        int w=collapsed?dp(168):land?Math.min(dp(330),Math.max(dp(262),(int)(sw*0.30)))
             :(int)(sw*0.92);
-        int h=collapsed?dp(52):land?(int)(sh*0.72):(int)(sh*0.58);
+        int h=collapsed?-2:land?(int)(sh*0.72):(int)(sh*0.58);
         panelLp=new WindowManager.LayoutParams(w,h,type(),
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,PixelFormat.TRANSLUCENT);
-        panelLp.gravity=Gravity.BOTTOM|Gravity.END;
-        panelLp.x=dp(6);panelLp.y=dp(6);
+        // Réduit : haut-droite par défaut, jamais sur Play (bas-droite).
+        panelLp.gravity=(collapsed?Gravity.TOP:Gravity.BOTTOM)|Gravity.END;
+        panelLp.x=collapsed?(collX>=0?collX:dp(6)):(openX>=0?openX:dp(6));
+        panelLp.y=collapsed?(collY>=0?collY:dp(6)):(openY>=0?openY:dp(6));
         wm.addView(panel,panelLp);
+        styleCollapsed();
         updateAll();
     }
     void closePanel(boolean bubbleBack){
@@ -515,21 +581,51 @@ public class OverlayService extends Service {
         if(bubbleBack)showBubble();
     }
     void refresh(){closePanel(false);openPanel();}
+    /** Mémorise la position courante dans l'état courant (v30). */
+    void savePanelPos(){
+        if(panelLp==null)return;
+        if(collapsed){collX=panelLp.x;collY=panelLp.y;}
+        else{openX=panelLp.x;openY=panelLp.y;}
+        prefs.edit().putInt("panelOpenX",openX).putInt("panelOpenY",openY)
+            .putInt("panelCollX",collX).putInt("panelCollY",collY).apply();
+    }
     /** Réduit le panneau en fine bande (la grille redevient libre pour
-     *  picker) ou le rouvre. Le bouton reste toujours visible. */
+     *  picker) ou le rouvre. Le bouton reste toujours visible.
+     *  Réduit (v30) : la bande part en haut-droite, déplaçable au
+     *  doigt, position mémorisée, pour ne jamais couvrir Play. */
     void setCollapsed(boolean c){
+        if(panel!=null&&mainBox!=null)savePanelPos(); // état sortant
         collapsed=c;
         if(panel==null||mainBox==null)return;
-        mainBox.setVisibility(c?View.GONE:View.VISIBLE);
+        if(mainScroll!=null)mainScroll.setVisibility(c?View.GONE:View.VISIBLE);
         if(reduceBtn!=null)reduceBtn.setText(c?"▴ Agrandir":"▾ Réduire");
         if(headLabel!=null)headLabel.setText(c&&prevTop!=null?"★ "+prevTop:"★");
         int sw=getResources().getDisplayMetrics().widthPixels;
         int sh=getResources().getDisplayMetrics().heightPixels;
         boolean land=sw>sh;
-        panelLp.width=c?dp(196):land?Math.min(dp(330),Math.max(dp(262),(int)(sw*0.30)))
+        panelLp.width=c?dp(168):land?Math.min(dp(330),Math.max(dp(262),(int)(sw*0.30)))
             :(int)(sw*0.92);
-        panelLp.height=c?dp(52):land?(int)(sh*0.72):(int)(sh*0.58);
+        panelLp.height=c?-2:land?(int)(sh*0.72):(int)(sh*0.58);
+        panelLp.gravity=(c?Gravity.TOP:Gravity.BOTTOM)|Gravity.END;
+        panelLp.x=c?(collX>=0?collX:dp(6)):(openX>=0?openX:dp(6));
+        panelLp.y=c?(collY>=0?collY:dp(6)):(openY>=0?openY:dp(6));
+        styleCollapsed();
         wm.updateViewLayout(panel,panelLp);
+    }
+    /** Réduit (v36, Tristan : forme réduite plus minimaliste et
+     *  transparente pour jouer sans fermer l'overlay) : fond et
+     *  bandeau transparents, fenêtre à 55 % d'opacité, juste
+     *  l'étoile, le premier pick et les boutons. Ouvert : opaque. */
+    void styleCollapsed(){
+        if(panelLp==null)return;
+        panelLp.alpha=collapsed?0.55f:1f;
+        if(rootBox!=null)rootBox.setBackground(collapsed
+            ?chunky(0x00000000,14,0x00000000,0)
+            :grad(0xF20E2A66,0xF2071233,18,0xFF000000,3));
+        if(headBox!=null)headBox.setBackground(collapsed
+            ?chunky(0x33000000,10,0x00000000,0)
+            :grad(0xFF4DDBFF,BS_CYAN,10,0xFF000000,2));
+        if(reduceBtn!=null)reduceBtn.setText(collapsed?"▴":"▾ Réduire");
     }
 
     // ---------- Écran principal : lecture d'écran uniquement ----------
@@ -549,40 +645,11 @@ public class OverlayService extends Service {
         LinearLayout.LayoutParams rlp=new LinearLayout.LayoutParams(-1,dp(46));
         rlp.setMargins(0,dp(6),0,dp(4));readBtn.setLayoutParams(rlp);
         root.addView(readBtn);
-        LinearLayout scanRow=new LinearLayout(this);
-        Button scanBtn=new Button(this);
-        scanBtn.setAllCaps(false);bsText(scanBtn,11,Color.WHITE);
-        scanBtn.setBackground(chunky(BS_CARD,10,BS_CYAN,2));
-        scanBtn.setText("Scanner collection");
-        scanBtn.setEnabled(!reading);
-        scanBtn.setOnClickListener(v->readScreen(1));
-        LinearLayout.LayoutParams slp=new LinearLayout.LayoutParams(0,dp(34),1);
-        slp.setMargins(0,dp(2),dp(3),dp(3));scanBtn.setLayoutParams(slp);
-        scanRow.addView(scanBtn);
-        Button detailBtn=new Button(this);
-        detailBtn.setAllCaps(false);bsText(detailBtn,11,Color.WHITE);
-        detailBtn.setBackground(chunky(BS_CARD,10,BS_CYAN,2));
-        detailBtn.setText("Scanner ce brawler");
-        detailBtn.setEnabled(!reading);
-        detailBtn.setOnClickListener(v->readScreen(2));
-        LinearLayout.LayoutParams dlp=new LinearLayout.LayoutParams(0,dp(34),1);
-        dlp.setMargins(dp(3),dp(2),0,dp(3));detailBtn.setLayoutParams(dlp);
-        scanRow.addView(detailBtn);
-        if(hasRead&&scanMode==0)scanRow.setVisibility(View.GONE);
-        root.addView(scanRow);
-        TextView ds=text(!detectStatus.isEmpty()?detectStatus
-            :A11yService.active()?"Accessibilité active : lecture sans redemander "
-                +"l'autorisation. Mets-toi sur l'écran de draft et tapote le bouton."
-            :reader.ready()?"Mets-toi sur l'écran de draft et tapote le bouton : "
-                +"mode, map, bans, picks et siège sont lus tout seuls."
-            :"Première fois : tapote le bouton et accepte la capture système, "
-                +"la lecture se lance toute seule juste après.",
-            detectStatus.isEmpty()||detectOk?0xFF80CBC4:0xFFFF8A80,13);
-        if(hasRead&&detectOk)ds.setVisibility(View.GONE);
-        root.addView(ds);
+        if(!detectStatus.isEmpty())
+            root.addView(text(detectStatus,0xFFFF8A80,12));
         // Échec de lecture : montrer ce qui a été capturé, pour distinguer
         // capture noire / mauvais écran / OCR qui rate les noms.
-        if(lastFrame!=null&&!detectOk&&!detectStatus.isEmpty()&&!reading){
+        if(lastFrame!=null&&!hasRead&&!detectStatus.isEmpty()&&!reading){
             root.addView(text("Ce que l'appli a capturé :",0xFFB0BEC5,12));
             ImageView iv=new ImageView(this);
             iv.setImageBitmap(lastFrame);
@@ -590,128 +657,62 @@ public class OverlayService extends Service {
             iv.setLayoutParams(new LinearLayout.LayoutParams(-1,dp(180)));
             root.addView(iv);
         }
-        if(pool.isEmpty())
-            root.addView(text("⚠ Ton pool maxés est vide : coche tes brawlers niveau 11 "
-                +"dans l'appli, sinon aucun pick perso ne sera proposé.",
-                0xFFFFD54F,13));
         detectedBox=new LinearLayout(this);detectedBox.setOrientation(LinearLayout.VERTICAL);
         root.addView(detectedBox);
         corrBox=new LinearLayout(this);corrBox.setOrientation(LinearLayout.VERTICAL);
         root.addView(corrBox);
         recoBox=new LinearLayout(this);recoBox.setOrientation(LinearLayout.VERTICAL);
         root.addView(recoBox);
-        if(hasRead){
-            LinearLayout row=new LinearLayout(this);
-            row.addView(chip("Nouvelle draft",false,v->{
-                hasRead=false;detectStatus="";corrKind=null;prevTop=null;lastVerdict="";
-                st.mode=-1;st.map=-1;st.bans.clear();st.allies.clear();st.enemies.clear();
-                refresh();}));
-            root.addView(row);
-        }
-        // Maj appli : bouton dans MainActivity uniquement (v6).
-        // Ici, au plus une ligne discrète si une maj existe.
-        TextView maj=text("",0xFFFFCC80,11);
-        if(Updater.updateAvailable())
-            maj.setText("● Mise à jour v"+Updater.latestVersionName+" dispo dans l'appli");
-        root.addView(maj);
-        Updater.check(this,false,msg->{
-            if(Updater.updateAvailable())
-                maj.setText("● Mise à jour v"+Updater.latestVersionName+" dispo dans l'appli");});
     }
 
     void updateAll(){
         if(detectedBox==null)return;
         detectedBox.removeAllViews();corrBox.removeAllViews();recoBox.removeAllViews();
-        if(!hasRead)return;
-        // Éléments lus, tapotables pour corriger
-        detectedBox.addView(label("Lu sur l'écran · tapote pour corriger"));
-        LinearLayout r1=new LinearLayout(this);
-        r1.addView(chip("Mode : "+(st.mode>=0?Data.MODES[st.mode]:"non lu"),st.mode<0,
-            v->{corrKind="mode";corrName=null;updateAll();}));
-        r1.addView(chip("Map : "+(st.mode>=0&&st.map>=0?Data.MAPS[st.mode][st.map]:"non lue"),false,
-            v->{if(st.mode>=0){corrKind="map";corrName=null;updateAll();}}));
-        r1.addView(chip("Siège "+st.pickPos+" • "+(st.teamFirst?"nous first":"ennemi first"),false,
-            v->{corrKind="seat";corrName=null;updateAll();}));
-        HorizontalScrollView h1=new HorizontalScrollView(this);h1.addView(r1);detectedBox.addView(h1);
-        detectedRow("Bans lus :",st.bans,"ban");
-        detectedRow("Alliés lus :",st.allies,"ally");
-        detectedRow("Ennemis lus :",st.enemies,"enemy");
-        buildCorrection();
-        if(st.mode<0){
-            recoBox.addView(text("Conseils en attente du mode : corrige-le ci-dessus ou relis l'écran.",
-                0xFFFFD54F,13));
-            return;
-        }
+        if(!hasRead||st.mode<0)return;
         if(st.map<0)st.map=0;
         st.pool=pool.isEmpty()?null:pool; st.collection=Collection.load(prefs);
         st.personal=History.bonus(prefs.getStringSet("history",new HashSet<>()),
             Data.MODES[st.mode],Data.MAPS[st.mode][st.map]);
-        // Phase de ban : les bans d'abord. Draft commencée : ton pick
-        // en premier, lisible en un coup d'œil pendant ton tour.
-        LinearLayout banBox=new LinearLayout(this);banBox.setOrientation(LinearLayout.VERTICAL);
-        LinearLayout pickBox=new LinearLayout(this);pickBox.setOrientation(LinearLayout.VERTICAL);
-        boolean banPhase=st.allies.isEmpty()&&st.enemies.isEmpty();
-        recoBox.addView(banPhase?banBox:pickBox);
-        recoBox.addView(banPhase?pickBox:banBox);
-        banBox.addView(label("Quoi ban ("
-            +(st.teamFirst?"ton équipe first pick, toi siège ":"ennemi first pick, toi siège ")
-            +st.pickPos+")"));
-        List<Engine.Rec> banRecs=Engine.bans(st,3);
-        for(int i=0;i<banRecs.size();i++)banBox.addView(recLine(banRecs.get(i),false,i+1));
-        if(!banRecs.isEmpty())
-            banBox.addView(text("À suggérer en ban : "+banRecs.get(0).b.name,0xFFFFD54F,13));
-        pickBox.addView(label("Ton pick · siège "+st.pickPos));
-        if(pool.isEmpty()){
-            pickBox.addView(text("Coche ton pool niveau 11 dans l'appli : "
-                +"je ne te proposerai que des brawlers maxés.",0xFFFFD54F,13));
-        }else{
-            List<Engine.Rec> recs=Engine.recommend(st,3);
-            if(recs.isEmpty())
-                pickBox.addView(text("Aucun de tes maxés n'est dispo (bans/picks lus).",Color.WHITE,13));
-            for(int i=0;i<recs.size();i++)pickBox.addView(recLine(recs.get(i),true,i+1));
-            if(!recs.isEmpty()){
-                String top=recs.get(0).b.name;
-                String alertEnemy=prevTop!=null&&!prevTop.equals(top)
-                    ?Engine.counterAlert(st,prevTop):Engine.counterAlert(st,top);
-                if(alertEnemy!=null)
-                    pickBox.addView(text("⚠ "+alertEnemy+" counter ton pick envisagé"
-                        +(prevTop!=null&&!prevTop.equals(top)?" ("+prevTop+")":"")
-                        +" — plan B : "+top,0xFFFF8A80,13));
-                prevTop=top;
-                // Build et plan de jeu en cartes compactes, juste sous
-                // le premier pick, sans regonfler le panneau.
-                String load=Loadouts.advice(st,top);
-                pickBox.addView(compactCard("Build "+top,
-                    load!=null?load+" • Gears : "+Loadouts.gearsAdvice(st,top)
-                    :"donnée inconnue, vérifie en jeu • Gears : "
-                        +Loadouts.gearsAdvice(st,top),0xFF4A148C,0xFFF3E5F5));
-                pickBox.addView(compactCard("Comment jouer",
-                    String.join(" ",Engine.gamePlan(st,top)),0xFF1B5E20,0xFFE8F5E9));
+        // V36 (Tristan : trop d'infos dans l'overlay) : phase de ban
+        // = quoi ban, phase de picks = top 3 + build du premier.
+        if(banPhaseNow){
+            // V37 (demande Tristan) : les 3 meilleurs bans classés du
+            // meilleur au moins bon, numérotés, le n°1 à privilégier.
+            // La liste change selon l'ordre de pick de l'équipe.
+            recoBox.addView(label("Quoi ban \u00b7 du meilleur au moins bon"));
+            recoBox.addView(text(st.teamFirst
+                ?"Nous first pick : notre premier pick est gard\u00e9, on ban ce qui le counter et les forts picks ennemis."
+                :"Ennemi first pick, nous last : on retire ses plus fortes menaces de la map.",
+                0xFFB0BEC5,11));
+            List<Engine.Rec> banRecs=Engine.bans(st,3);
+            for(int i=0;i<banRecs.size();i++)
+                recoBox.addView(recLine(banRecs.get(i),false,i+1));
+            if(!banRecs.isEmpty()){
+                prevTop=banRecs.get(0).b.name;
+                if(collapsed&&headLabel!=null)
+                    headLabel.setText("\u2715 Ban 1 \u00b7 "+prevTop);
             }
+            return;
         }
-        Engine.Grade gr=Engine.grade(st,prevTop);
-        recoBox.addView(label("Note de la draft"));
-        recoBox.addView(text(gr.verdict+(gr.gaps.isEmpty()?"":" • "+String.join(" • ",gr.gaps)),
-            0xFFFFD54F,13));
-        String[][] lp=Data.lanes(st.mode,st.map);
-        if(lp!=null)recoBox.addView(text("Lanes : mid = "+lp[2][0]+" • sides = "+lp[3][0],0xFF80CBC4,12));
-        recoBox.addView(label("À suggérer à tes teammates"));
-        java.util.Map<Integer,List<Engine.Rec>> sug=Engine.teammateSuggestions(st);
-        if(sug.isEmpty())
-            recoBox.addView(text("Tous les sièges alliés sont déjà pickés.",Color.WHITE,13));
-        for(java.util.Map.Entry<Integer,List<Engine.Rec>> e:sug.entrySet()){
-            if(e.getValue().isEmpty())continue;
-            Engine.Rec r=e.getValue().get(0);
-            recoBox.addView(text("Siège "+e.getKey()+" : suggère "+r.b.name
-                +(e.getValue().size()>1?" (ou "+e.getValue().get(1).b.name+")":"")
-                +" — "+String.join(" ; ",r.why),0xFF90CAF9,13));
+        recoBox.addView(label("Tes 3 picks \u00b7 si\u00e8ge "+st.pickPos));
+        if(pool.isEmpty()){
+            recoBox.addView(text("Coche ton pool niveau 11 dans l'appli.",
+                0xFFFFD54F,13));
+            return;
         }
-        recoBox.addView(label("Après la partie"));
-        LinearLayout pg=new LinearLayout(this);
-        pg.addView(chip("Victoire",false,v->recordResult(true)));
-        pg.addView(chip("Défaite",false,v->recordResult(false)));
-        recoBox.addView(pg);
-        if(!lastVerdict.isEmpty())recoBox.addView(text(lastVerdict,0xFF80CBC4,12));
+        List<Engine.Rec> recs=Engine.recommend(st,3);
+        if(recs.isEmpty()){
+            recoBox.addView(text("Aucun de tes max\u00e9s n'est dispo.",Color.WHITE,13));
+            return;
+        }
+        for(int i=0;i<recs.size();i++)recoBox.addView(recLine(recs.get(i),true,i+1));
+        String top=recs.get(0).b.name;
+        prevTop=top;
+        if(collapsed&&headLabel!=null)headLabel.setText("\u2605 "+top);
+        String load=Loadouts.advice(st,top);
+        recoBox.addView(compactCard("Build "+top,
+            (load!=null?load:"donn\u00e9e inconnue")+" \u2022 Gears : "
+                +Loadouts.gearsAdvice(st,top),0xFF4A148C,0xFFF3E5F5));
     }
     void detectedRow(String title,Set<String> set,String kind){
         LinearLayout row=new LinearLayout(this);
@@ -724,7 +725,7 @@ public class OverlayService extends Service {
         HorizontalScrollView hsv=new HorizontalScrollView(this);hsv.addView(row);
         detectedBox.addView(hsv);
     }
-    // Petit choix de remplacement pour l'élément tapoté, rien d'autre.
+    // Petit choix de remplacement pour l'élément sélectionné, rien d'autre.
     void buildCorrection(){
         if(corrKind==null)return;
         corrBox.addView(label("Corriger : "+("mode".equals(corrKind)?"le mode"
@@ -812,14 +813,21 @@ public class OverlayService extends Service {
     View compactCard(String title,String body,int bg,int fg){
         LinearLayout card=new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(8),dp(4),dp(8),dp(5));
+        card.setGravity(Gravity.TOP);
+        card.setPadding(dp(8),dp(5),dp(8),dp(6));
         card.setBackground(chunky(bg,12,0xFF000000,2));
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);
         lp.setMargins(0,dp(3),0,dp(1));card.setLayoutParams(lp);
         TextView t=new TextView(this);
         t.setText(title.toUpperCase(Locale.ROOT));
+        t.setIncludeFontPadding(false);t.setGravity(Gravity.TOP);
         bsTitle(t,12,BS_YELLOW);card.addView(t);
         TextView b=new TextView(this);b.setText(body);
+        // Retour Tristan 28 déc. 2026 : le dernier texte semblait trop
+        // bas dans le cadre. Texte calé en haut, sans le padding de
+        // police par défaut qui le poussait vers le bas.
+        b.setIncludeFontPadding(false);b.setGravity(Gravity.TOP);
+        b.setPadding(0,dp(2),0,0);
         bsText(b,11,fg);card.addView(b);
         return card;
     }
@@ -829,17 +837,20 @@ public class OverlayService extends Service {
         LinearLayout card=new LinearLayout(this);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        boolean hero=pick&&rank==1;
+        boolean hero=rank==1;
         card.setPadding(dp(7),dp(4),dp(7),dp(4));
-        card.setBackground(hero?grad(0xFFFFD94D,0xFFFFAA00,14,0xFF000000,3)
+        // V37 : le n°1 ressort dans les deux cas, doré en pick,
+        // rouge vif en ban ; 2 et 3 en retrait. Badge = rang.
+        card.setBackground(hero&&pick?grad(0xFFFFD94D,0xFFFFAA00,14,0xFF000000,3)
+            :hero?grad(0xFFFF3B30,0xFFB30F16,14,0xFF000000,3)
             :pick?grad(0xFF1D4FD7,BS_BLUE,14,0xFF000000,2)
-            :grad(0xFFB30F16,BS_RED,14,0xFF000000,2));
+            :grad(0xFF7A0A10,0xFFB30F16,14,0xFF000000,2));
         LinearLayout.LayoutParams clp=new LinearLayout.LayoutParams(-1,-2);
         clp.setMargins(0,dp(2),0,dp(2));card.setLayoutParams(clp);
         TextView badge=new TextView(this);
-        badge.setText(pick?String.valueOf(rank):"✕");
+        badge.setText(String.valueOf(rank));
         badge.setGravity(Gravity.CENTER);
-        bsTitle(badge,hero?17:14,hero?0xFF1A1200:Color.WHITE);
+        bsTitle(badge,hero?17:14,hero&&pick?0xFF1A1200:Color.WHITE);
         badge.setBackground(chunky(hero?0xFFFFFFFF:BS_DARK,10,0xFF000000,2));
         card.addView(badge,new LinearLayout.LayoutParams(dp(hero?34:28),dp(hero?34:28)));
         LinearLayout col=new LinearLayout(this);
@@ -848,14 +859,14 @@ public class OverlayService extends Service {
         TextView name=new TextView(this);
         name.setText(r.b.name.toUpperCase(Locale.ROOT)
             +"  ·  "+Data.CLASS_FR[r.b.cls]);
-        bsTitle(name,hero?18:15,hero?0xFF1A1200:Color.WHITE);
-        if(hero)name.setShadowLayer(0,0,0,0);
+        bsTitle(name,hero?18:15,hero&&pick?0xFF1A1200:Color.WHITE);
+        if(hero&&pick)name.setShadowLayer(0,0,0,0);
         col.addView(name);
         if(!r.why.isEmpty()){
             TextView why=new TextView(this);
             why.setText(String.join(" ; ",r.why));
-            bsText(why,hero?12:11,hero?0xFF3A2A00:0xFFE3F2FD);
-            if(hero)why.setShadowLayer(0,0,0,0);
+            bsText(why,hero?12:11,hero&&pick?0xFF3A2A00:0xFFFFE3E3);
+            if(hero&&pick)why.setShadowLayer(0,0,0,0);
             col.addView(why);
         }
         card.addView(col,new LinearLayout.LayoutParams(0,-2,1));
