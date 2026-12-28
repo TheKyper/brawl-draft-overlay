@@ -1,5 +1,15 @@
 # Brawl Draft Overlay
 
+V33 : design simplifié (retours Tristan 28 déc. 2026 : « Pas fou »,
+« Tu essaie de faire trop »). Moins d'effets, moins de couleurs,
+hiérarchie claire, beaucoup d'espace : fond marine, cartes plates à
+bord fin, boutons plats avec fine tranche, texte courant non gras et
+atténué, titres de section petits avec barre d'accent. Style Brawl
+Stars en touches légères : étoile jaune, bleu et vert des actions.
+Arrêt de l'overlay en bouton discret, pool en cellules plates avec
+badge atténué. Toutes les fonctions gardées. Aperçu
+appli-v33-apercu.jpg composé, pas une capture. Non testé sur son Redmi.
+
 V28 : build en chiffres et alignement (retours Tristan 28 déc. 2026 :
 « Pour la suggestion de build pas besoin de dire le nom des gadget et
 star power, dis simplement le premier ou le deuxième pour chacun »,
@@ -553,3 +563,60 @@ d'ennemis counterés, compensant en partie un retard de meta, sans
 règle rigide. Après : 696/1000 sur la graine d'entraînement, 716 et
 712 sur deux graines fraîches. Limite : oracle maison, pas des
 parties réelles ni deepdraft rejoué.
+
+## v29 (28 décembre 2026) : premier pick dans le top 3 deepdraft
+
+Exigence Tristan : « je veux que ton premier pick soit dans son top 3
+dans 90% du temps ». Protocole : positions de pick générées (24 maps,
+sièges variés, bans et picks plausibles, pool restreint 40 % du temps),
+jugées par le vrai moteur deepdraft exécuté en local depuis ses
+fichiers publics, jamais redistribués. Top 3 deepdraft = ses 3
+meilleurs premiers coups parmi 20 lignes cherchées. Calibration par
+descente de coordonnées sur 1600 positions, sélection sur 800 autres,
+mesure finale sur 800 positions fraîches jamais utilisées pour corriger.
+Avant : 81,1 % dans le top 3 sur les fraîches, premier choix identique
+48,6 %. Après : 95,9 % dans le top 3 (767/800), premier choix
+identique 62,8 % ; entraînement 96,1 %, sélection 95,0 %. Corrections :
+poids meta, top mode et top map fortement relevés, ajustements par
+classe (space, tank et support pénalisés, anti-tank et sniper relevés),
+counters spécifiques réduits, lookahead maison désactivé car il
+dégradait l'alignement. Bonus counter 2/3 et 3/3 renforcé à la nouvelle
+échelle pour garder le principe Tristan. Limites : positions générées
+plausibles, pas de vraies drafts ; deepdraft juge avec sa propre
+évaluation, ce n'est pas une vérité terrain indépendante.
+
+## v30 (28 décembre 2026) : bande réduite hors du bouton Play
+
+Signalement Tristan : « Lorsqu'il est réduit l'overlay est en bas a
+droite et m'empêche de cliquer sur play ». La bande réduite est
+maintenant ancrée en haut-droite par défaut, déplaçable au doigt par
+le bandeau, position mémorisée séparément de celle du panneau ouvert
+(qui reste bas-droite, déplaçable et mémorisée aussi).
+
+## v31 (28 décembre 2026) : modèle appris contre deepdraft, 80 %
+
+Exigence Tristan : « Essaie de monter ça a 80% », premier pick
+identique au meilleur deepdraft dans 80 % des cas, sans faire chuter
+le top 3 sous 90 %. Avant (v29/v30) : 62,8 % identique et 95,9 %
+dans le top 3 sur 800 positions fraîches ; 65,7 % et 95,6 % sur un
+second jeu frais de 800 positions généré pour cette version.
+
+Méthode : modèle appris entraîné contre le vrai moteur deepdraft
+exécuté en local depuis ses fichiers publics, jamais redistribués
+ni commités. 7200 positions générées pour l'entraînement (24 maps,
+sièges, bans, picks et pools plausibles), cible = classement
+deepdraft. Paramètres appris dans `Learned.java` : force de base par
+map et par brawler, interactions candidat x classes ennemies et
+alliées, candidat x siège, counters et combos. Le score appris
+domine le score final (poids 160), la logique Bobby/meta départage
+et garde les nuances pool/collection et le principe counter de
+Tristan, non rigide comme il l'a précisé.
+
+Après, positions fraîches jamais utilisées pour corriger : premier
+jeu 85,0 % identique (680/800) et 99,1 % dans le top 3 ; second jeu
+87,0 % identique (696/800) et 99,5 % dans le top 3. Objectif 80 %
+dépassé, top 3 largement au-dessus de 90 %. Limites : positions
+générées plausibles, pas de vraies drafts ; deepdraft juge avec sa
+propre évaluation, l'alignement avec lui n'est pas une vérité
+terrain. À chaque mise à jour du jeu, réentraîner contre deepdraft
+avec la nouvelle meta, comme demandé par Tristan.
