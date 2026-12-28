@@ -1,5 +1,27 @@
 # Brawl Draft Overlay
 
+V55 : prédiction, draft et lecture améliorées (demande Tristan
+28 déc. 2026 : « Cherche des moyens de devenir meilleur en
+prédiction, en draft, et en lecture de draft et applique les »).
+Prédiction vainqueur, modèle saison réentraîné (Adam+EMA, deltas
+counter/synergie par mode, pente par niveau de match, sets 2-0
+pesés, ensemble 3 graines) : jours inédits 24-25 déc. 61,25 %
+(v47) -> 61,52 %, AUC 0,658 -> 0,662, logloss 0,6525 -> 0,6502.
+Draft : poids saison par phase (counter 3200 en fin de draft),
+pénalité réponse ennemie et bonus denial, nouvelle BanTable
+fusion deepdraft + menace saison + valeur marginale simulée ;
+juge MLP indépendant +0,09 à +0,29 pt selon le siège, win réel
+si top1 suivi +2,9 pts en 2v2 et +3,6 en last pick, picks de fin
+de draft plus counter/off-meta. Lecture : pack BRP5 retéléchargé
+automatiquement, descripteurs bans +contours et picks +HSV,
+templates ennemis img seul, prior géométrique et grilles
+élargies, attribution jointe bans+picks (distincts, aucun pick =
+un ban), accumulation multi-frames des bans ; réplique écrans
+étiquetés bans 254 -> 264/288, picks anglais 55 -> 64/66, états
+89/90. Pas 100 % prouvé, rien confirmé sur son Redmi, son test
+en vraie draft dira. Test tests/V55Test.java vert, V54 et V47
+verts. Non testé sur son Redmi.
+
 V54 : trois bugs mesurés au harness sur la capture Tristan du
 28 déc. 2026 (Hot Zone Open Business, phase ban), en plus de la
 v53. Faux pick locké siège 4 : la zone tick vert débordait sur

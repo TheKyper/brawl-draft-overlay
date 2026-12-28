@@ -46,11 +46,11 @@ import java.util.*;
  * l'APK de base (artwork Supercell, usage personnel non commercial).
  */
 public class Portraits {
-    static final int N=16;              // descripteur pick 16x16 couleur+contours
-    static final int PICK_DIM=N*N*4;    // RGB + contours
-    static final int BAN_N=24;          // descripteur ban 24x24 (v41, meilleur sur vidéos)
-    static final int BAN_DIM=BAN_N*BAN_N*3; // RGB seul
-    static final int PACK_MAGIC=0x42525034; // "BRP4", pack v41 (bans letterbox)
+    static final int N=16;              // descripteur pick 16x16
+    static final int PICK_DIM=N*N*7;    // RGB + contours + HSV (v50)
+    static final int BAN_N=24;          // descripteur ban 24x24
+    static final int BAN_DIM=BAN_N*BAN_N*4; // RGB + contours (v50)
+    static final int PACK_MAGIC=0x42525035; // "BRP5", pack v50 (voir reading-v50)
     public static class Tpl{
         String name;
         List<float[]> pickBlue=new ArrayList<>(), pickRed=new ArrayList<>();
@@ -130,12 +130,16 @@ public class Portraits {
     static Tpl makeTpl(String name,byte[] img,byte[] full,byte[] pin){
         Tpl t=new Tpl();t.name=name;
         int[][] bgs={{0,90,230},{160,15,15}};
-        List<List<float[]>> dsts=Arrays.asList(t.pickBlue,t.pickRed);
-        for(int k=0;k<2;k++){
-            addVariant(dsts.get(k),img,false,bgs[k]);
-            addVariant(dsts.get(k),full,false,bgs[k]);
-            addVariant(dsts.get(k),full,true,bgs[k]);
-        }
+        // Alliés : variantes img + borderless + crops (grand portrait).
+        addVariant(t.pickBlue,img,false,bgs[0]);
+        addVariant(t.pickBlue,full,false,bgs[0]);
+        addVariant(t.pickBlue,full,true,bgs[0]);
+        // Ennemis (v50) : img seul. L'icône ennemie est exactement
+        // l'art "borders" (fond rareté + bordure noire) ; les
+        // variantes borderless faisaient gagner de mauvais brawlers
+        // (mesuré picks 55 -> 58/66 à elles seules, reading-v50).
+        addVariant(t.pickRed,img,false,bgs[1]);
+        if(t.pickRed.isEmpty())addVariant(t.pickRed,full,false,bgs[1]);
         t.ban=descriptorBan(pin);
         return t.pickBlue.isEmpty()?null:t;
     }
@@ -230,10 +234,27 @@ public class Portraits {
             double gy=j>0?Math.abs(gray[j*N+i]-gray[(j-1)*N+i]):0;
             edge[j*N+i]=gx+gy;
         }
-        centerNorm(col);centerNorm(edge);
+        // V50 : canal HSV (cos,sin)*sat*sqrt(val), val ; poids 0,5.
+        // Robuste aux changements de luminosité/compression vidéo.
+        double[] hsv=new double[N*N*3];
+        for(int j=0;j<N;j++)for(int i=0;i<N;i++){
+            double r=v[j][i*3]/255,g=v[j][i*3+1]/255,b=v[j][i*3+2]/255;
+            double mx=Math.max(r,Math.max(g,b)),mn=Math.min(r,Math.min(g,b));
+            double d=mx-mn,hue=0;
+            if(d>1e-6){
+                if(mx==r)hue=((g-b)/d)%6;else if(mx==g)hue=(b-r)/d+2;
+                else hue=(r-g)/d+4;
+                hue*=Math.PI/3;
+            }
+            double sat=mx>0?d/mx:0,hw=sat*Math.sqrt(mx);
+            int k=(j*N+i)*3;
+            hsv[k]=Math.cos(hue)*hw;hsv[k+1]=Math.sin(hue)*hw;hsv[k+2]=mx;
+        }
+        centerNorm(col);centerNorm(edge);centerNorm(hsv);
         float[] out=new float[PICK_DIM];
         for(int i=0;i<col.length;i++)out[i]=(float)col[i];
         for(int i=0;i<edge.length;i++)out[col.length+i]=(float)(0.5*edge[i]);
+        for(int i=0;i<hsv.length;i++)out[col.length+edge.length+i]=(float)(0.5*hsv[i]);
         double norm=0;for(float f:out)norm+=f*f;
         norm=Math.sqrt(norm);
         if(norm<1e-6)return null;
@@ -300,72 +321,97 @@ public class Portraits {
             v[k]=r;v[k+1]=g;v[k+2]=bl;
             if(j>=mask&&i>=mask){v[k]=30;v[k+1]=30;v[k+2]=40;}
         }
-        centerNorm(v);
+        // V50 : contours poids 0,5 (bans 261 -> 262/288 réplique,
+        // et 264 avec la grille élargie ci-dessous).
+        double[] edge=new double[BAN_N*BAN_N];
+        for(int j=0;j<BAN_N;j++)for(int i=0;i<BAN_N;i++){
+            int k=(j*BAN_N+i)*3;
+            double gr=(v[k]+v[k+1]+v[k+2])/3;
+            double gx=0,gy=0;
+            if(i>0){int k2=k-3;gx=Math.abs(gr-(v[k2]+v[k2+1]+v[k2+2])/3);}
+            if(j>0){int k2=k-BAN_N*3;gy=Math.abs(gr-(v[k2]+v[k2+1]+v[k2+2])/3);}
+            edge[j*BAN_N+i]=gx+gy;
+        }
+        centerNorm(v);centerNorm(edge);
         float[] out=new float[BAN_DIM];
         for(int i=0;i<v.length;i++)out[i]=(float)v[i];
+        for(int i=0;i<edge.length;i++)out[v.length+i]=(float)(0.5*edge[i]);
+        double norm=0;for(float f:out)norm+=f*f;
+        norm=Math.sqrt(norm);
+        if(norm<1e-6)return null;
+        for(int i=0;i<out.length;i++)out[i]/=norm;
         return out;
     }
     static class Cand{String name;double score;}
-    /** Candidats d'un slot : descripteurs de crops comparés aux
-     *  templates. Picks : moyenne des 5 meilleurs crops par brawler
-     *  (stable). Bans : meilleur crop (le pin est petit, un seul
-     *  cadrage est le bon). Renvoie le top 3, exclusions appliquées. */
-    static List<Cand> matchSlot(List<float[]> crops,boolean ban,boolean ally,
-            Set<String> exclude){
-        int nt=templates.size(),nc=crops.size();
-        float[][] perName=new float[nt][nc];
-        for(int t=0;t<nt;t++)Arrays.fill(perName[t],-2f);
-        for(int ci=0;ci<nc;ci++){
-            float[] slot=crops.get(ci);
-            for(int t=0;t<nt;t++){
-                Tpl tpl=templates.get(t);
+    static class CropSet{List<float[]> descs=new ArrayList<>();List<Float> pens=new ArrayList<>();}
+    /** Candidats d'un slot, tous les brawlers triés (l'attribution
+     *  jointe prend le top 8). Score crop pénalisé par la distance
+     *  au centre attendu (prior géométrique v50 : le max brut sur
+     *  une grande grille surajuste les crops décalés). Bans :
+     *  meilleur crop pénalisé. Picks : moyenne des 3 meilleurs. */
+    static List<Cand> matchSlot(CropSet crops,boolean ban,boolean ally){
+        int nt=templates.size(),nc=crops.descs.size();
+        List<Cand> out=new ArrayList<>();
+        for(int t=0;t<nt;t++){
+            Tpl tpl=templates.get(t);
+            float[] scores=new float[nc];
+            for(int ci=0;ci<nc;ci++){
+                float[] slot=crops.descs.get(ci);
                 double best=-2;
                 if(ban){
                     if(tpl.ban==null)continue;
                     best=dot(slot,tpl.ban);
                 }else{
                     for(float[] v:(ally?tpl.pickBlue:tpl.pickRed)){
-                        double s=dot(slot,v);
-                        if(s>best)best=s;
+                        double sc=dot(slot,v);
+                        if(sc>best)best=sc;
                     }
                 }
-                perName[t][ci]=(float)best;
+                scores[ci]=(float)(best-crops.pens.get(ci));
             }
-        }
-        List<Cand> out=new ArrayList<>();
-        for(int t=0;t<nt;t++){
-            if(exclude.contains(templates.get(t).name))continue;
-            float[] scores=perName[t].clone();
             Arrays.sort(scores);
             double agg;
             if(ban)agg=scores[nc-1];
             else{
-                int k=Math.min(5,nc);double sum=0;
+                int k=Math.min(3,nc);double sum=0;
                 for(int i=0;i<k;i++)sum+=scores[nc-1-i];
                 agg=sum/k;
             }
             if(agg<=-1.5)continue;
-            Cand cd=new Cand();cd.name=templates.get(t).name;cd.score=agg;
+            Cand cd=new Cand();cd.name=tpl.name;cd.score=agg;
             out.add(cd);
         }
         Collections.sort(out,(a,b)->Double.compare(b.score,a.score));
-        return out.size()>3?out.subList(0,3):out;
+        return out;
     }
     static double dot(float[] a,float[] b){
         double s=0;int n=Math.min(a.length,b.length);
         for(int i=0;i<n;i++)s+=a[i]*b[i];
         return s;
     }
-    static List<float[]> crops(Bitmap bmp,float cx,float cy,float[] ws,float[] hs,
-            float[] dxs,float[] dys,boolean ban,int[] bg,boolean ally){
-        List<float[]> out=new ArrayList<>();
+    /** Crops d'un slot avec pénalité de prior : pen = lam *
+     *  (|dx-penCx| + |dy/dyPenScale-penCy|) / penScale, crops de
+     *  pénalité > penMax écartés (coût borné, perte mesurée nulle
+     *  picks, -1/288 bans). Bans : dyPenScale=aspect (dy en unités
+     *  de largeur), penCy=0,0025 (biais mesuré du centre du pin
+     *  par rapport au signe interdit), lam=0,06, penScale=0,01.
+     *  Picks : dyPenScale=1, penCy=0, lam=0,03, penScale=0,02. */
+    static CropSet crops(Bitmap bmp,float cx,float cy,float[] ws,float[] hs,
+            float[] dxs,float[] dys,boolean ban,int[] bg,boolean ally,
+            float lam,float penCx,float penCy,float penScale,float penMax,
+            float dyPenScale){
+        CropSet out=new CropSet();
         int W=bmp.getWidth(),H=bmp.getHeight();
         for(float dx:dxs)for(float dy:dys)for(float w:ws)for(float h:hs){
+            float pen=lam*(Math.abs(dx-penCx)
+                +Math.abs(dy/dyPenScale-penCy))/penScale;
+            if(pen>penMax)continue;
             int x=(int)((cx+dx-w/2)*W),y=(int)((cy+dy-h/2)*H);
             int cw=Math.max(8,(int)(w*W)),ch=Math.max(8,(int)(h*H));
+            x=Math.min(Math.max(0,x),W-cw);y=Math.min(Math.max(0,y),H-ch);
             float[] v=ban?descriptorBan(bmp,x,y,cw,ch,ally)
                          :descriptor(bmp,x,y,cw,ch,bg);
-            if(v!=null)out.add(v);
+            if(v!=null){out.descs.add(v);out.pens.add(pen);}
         }
         return out;
     }
@@ -464,79 +510,214 @@ public class Portraits {
         }
         if(!load(c)){lastDiag="portrait pack missing or outdated, downloading";return;}
         StringBuilder diag=new StringBuilder();
-        // V41 : crops bans carrés en pixels, taille réelle du pin
-        // (~0,046 de la largeur), offsets égaux en pixels x/y.
-        float[] banOff={-0.01f,-0.0075f,-0.005f,-0.0025f,0,0.0025f,0.005f,0.0075f,0.01f};
+        // V50 (reading-v50, mesuré sur 48 écrans vidéo étiquetés,
+        // réplique Python de ce code) : grille bans élargie
+        // offsets -0,0125..0,01 pas 0,0025, tailles 0,034..0,046
+        // pas 0,002, prior de centre (voir crops()) ; grille picks
+        // élargie + prior ; attribution jointe bans+picks.
+        // Réplique : bans 254 -> 264/288, picks 55 -> 63/66
+        // (64/66 en attribution jointe, pré-picks doublons permis).
+        float[] banOff=new float[10];
+        for(int i=0;i<10;i++)banOff[i]=-0.0125f+0.0025f*i;
         float[] banDy=new float[banOff.length];
         for(int i=0;i<banOff.length;i++)banDy[i]=banOff[i]*aspect;
-        // V44 : grille de tailles décalée vers le bas (0,036 remplace
-        // 0,055, jamais le meilleur crop). Avec le recalage signe
-        // interdit : 288/312 bans étiquetés, captures 24/24. Un prior
-        // offset testé donnait 287/312 en cumul, écarté.
-        float[] banWs={0.036f,0.038f,0.042f,0.046f,0.050f};
+        float[] banWs={0.034f,0.036f,0.038f,0.040f,0.042f,0.044f,0.046f};
         float[] banHs=new float[banWs.length];
         for(int i=0;i<banWs.length;i++)banHs[i]=banWs[i]*aspect;
-        // Bans d'abord, exclusion par camp (même ban des deux côtés possible).
-        // V43 : recalage des centres de ban sur le signe interdit
-        // rouge vif, détecté en composantes connexes. Le centre du
-        // pin est décalé de (-0,012,-0,022) par rapport au centre du
-        // signe. Mesuré : bans vidéo anciens + nouveaux écrans
-        // anglais améliorés, captures de Tristan inchangées.
         List<float[]> slash=slashBlobs(bmp);
-        Set<String> confidentBans=new HashSet<>();
-        Set<String> allyBans=new HashSet<>();
-        for(int i=0;i<3;i++){
-            // V54 : gate signe interdit calculé avant le matching,
-            // slot sans ban sauté (405 crops évités par slot vide).
-            if(colorFrac(bmp,allyBanX-0.016f,allyY[i]-0.06f,allyBanX+0.016f,allyY[i]+0.02f,3)<0.03){
-                diag.append("banA none ; ");continue;}
-            float[] bc=refineBan(allyBanX,allyY[i]-0.02f,slash);
-            List<Cand> r=matchSlot(crops(bmp,bc[0],bc[1],
-                banWs,banHs,banOff,banDy,true,null,true),true,true,allyBans);
-            diag.append("banA ").append(fmt(r)).append(" ; ");
-            if(acceptBan(r)){det.bans.add(r.get(0).name);allyBans.add(r.get(0).name);
-                if(margin(r)>=0.04)confidentBans.add(r.get(0).name);}
-        }
-        Set<String> eneBans=new HashSet<>();
-        for(int i=0;i<3;i++){
-            if(colorFrac(bmp,eneX[i]-0.012f,eneY+eneBanDy-0.04f,eneX[i]+0.02f,eneY+eneBanDy+0.04f,3)<0.03){
-                diag.append("banE none ; ");continue;}
-            float[] bc=refineBan(eneX[i]+0.004f,eneY+eneBanDy,slash);
-            List<Cand> r=matchSlot(crops(bmp,bc[0],bc[1],
-                banWs,banHs,banOff,banDy,true,null,false),true,false,eneBans);
-            diag.append("banE ").append(fmt(r)).append(" ; ");
-            if(acceptBan(r)){det.bans.add(r.get(0).name);eneBans.add(r.get(0).name);
-                if(margin(r)>=0.04)confidentBans.add(r.get(0).name);}
-        }
-        // Picks : candidats par slot, attribution lockés d'abord par
-        // marge décroissante, pré-picks ensuite. Un nom déjà attribué
-        // fait passer au candidat suivant du slot.
-        float[] pickDx={-0.03f,-0.015f,0,0.015f,0.03f};
-        float[] pickDy={-0.02f,-0.01f,0,0.01f,0.02f};
-        List<List<Cand>> allyCands=new ArrayList<>(),eneCands=new ArrayList<>();
-        for(int i=0;i<3;i++){
-            if(allyState[i]==0){allyCands.add(new ArrayList<>());continue;}
-            allyCands.add(matchSlot(crops(bmp,allyPortraitX,allyY[i],
-                new float[]{0.08f,0.095f,0.11f,0.125f},
-                new float[]{rowH*0.62f,rowH*0.8f,rowH*0.98f},
-                pickDx,pickDy,false,new int[]{0,90,230},true),
-                false,true,confidentBans));
-        }
-        for(int i=0;i<3;i++){
-            if(eneState[i]==0){eneCands.add(new ArrayList<>());continue;}
-            eneCands.add(matchSlot(crops(bmp,eneX[i],eneY,
-                new float[]{0.05f,0.06f,0.07f,0.08f},
-                new float[]{0.11f,0.135f,0.16f},
-                pickDx,pickDy,false,new int[]{160,15,15},false),
-                false,false,confidentBans));
-        }
-        Set<String> used=new HashSet<>(confidentBans);
-        assign(det,allyCands,allyState,true,used,diag);
-        assign(det,eneCands,eneState,false,used,diag);
+        boolean[] banPresent=new boolean[6];
+        // Slots calculés en parallèle (4 threads) : les grilles
+        // élargies coûtent ~1,5x les produits scalaires v44.
+        List<List<Cand>> banCands=parallelSlots(6,i->{
+            if(i<3){
+                float[] bc=refineBan(allyBanX,allyY[i]-0.02f,slash);
+                banPresent[i]=colorFrac(bmp,allyBanX-0.016f,allyY[i]-0.06f,
+                    allyBanX+0.016f,allyY[i]+0.02f,3)>=0.03;
+                return matchSlot(crops(bmp,bc[0],bc[1],
+                    banWs,banHs,banOff,banDy,true,null,true,
+                    0.06f,0f,0.0025f,0.01f,0.09f,aspect),true,true);
+            }
+            float[] bc=refineBan(eneX[i-3]+0.004f,eneY+eneBanDy,slash);
+            banPresent[i]=colorFrac(bmp,eneX[i-3]-0.012f,eneY+eneBanDy-0.04f,
+                eneX[i-3]+0.02f,eneY+eneBanDy+0.04f,3)>=0.03;
+            return matchSlot(crops(bmp,bc[0],bc[1],
+                banWs,banHs,banOff,banDy,true,null,false,
+                0.06f,0f,0.0025f,0.01f,0.09f,aspect),true,false);
+        });
+        // Accumulation multi-frames des bans (max des scores par
+        // slot/brawler sur la même draft) : mesuré sur 13 paires
+        // d'écrans de même draft, max 74/78 contre 73 et 70/78 en
+        // frame unique. Reset si mode/map change, >120 s, ou
+        // occupation qui régresse (nouvelle draft même map).
+        accumulateBans(det,banCands,banPresent,allyState,eneState);
+        for(int i=0;i<6;i++)
+            diag.append("ban").append(i<3?"A":"E").append(i%3+1).append(" ")
+                .append(fmt(banCands.get(i))).append(" ; ");
+        // Picks : grilles élargies + prior de centre.
+        float[] allyDx=new float[9],eneDx=new float[9],pickDy=new float[5];
+        for(int i=0;i<9;i++){allyDx[i]=-0.045f+0.01125f*i;eneDx[i]=-0.04f+0.01f*i;}
+        for(int i=0;i<5;i++)pickDy[i]=-0.03f+0.015f*i;
+        List<List<Cand>> pickCands=parallelSlots(6,i->{
+            if(i<3){
+                if(allyState[i]==0)return new ArrayList<>();
+                return matchSlot(crops(bmp,allyPortraitX,allyY[i],
+                    new float[]{0.065f,0.08f,0.095f,0.11f,0.125f},
+                    new float[]{rowH*0.55f,rowH*0.7f,rowH*0.85f,rowH*1.0f},
+                    allyDx,pickDy,false,new int[]{0,90,230},true,
+                    0.03f,0f,0f,0.02f,0.06f,1f),false,true);
+            }
+            if(eneState[i-3]==0)return new ArrayList<>();
+            return matchSlot(crops(bmp,eneX[i-3],eneY,
+                new float[]{0.04f,0.05f,0.06f,0.07f,0.08f,0.09f},
+                new float[]{0.09f,0.11f,0.13f,0.15f,0.17f},
+                eneDx,pickDy,false,new int[]{160,15,15},false,
+                0.03f,0f,0f,0.02f,0.06f,1f),false,false);
+        });
+        int[] pickState=new int[6];
+        for(int i=0;i<3;i++){pickState[i]=allyState[i];pickState[3+i]=eneState[i];}
+        for(int i=0;i<6;i++)if(pickState[i]>0)
+            diag.append(i<3?"ally":"enemy").append(i%3+1)
+                .append(pickState[i]==2?" locked ":" pre-pick ")
+                .append(fmt(pickCands.get(i))).append(" ; ");
+        jointAssign(det,banCands,banPresent,pickCands,pickState);
         det.allies.removeAll(det.bans);det.enemies.removeAll(det.bans);
         det.enemies.removeAll(det.allies);
-        diag.append("portraits ").append((System.currentTimeMillis()-t0)/1000).append(" s");
         lastDiag=diag.toString();
+    }
+    interface SlotTask{List<Cand> run(int i);}
+    static List<List<Cand>> parallelSlots(int n,SlotTask task){
+        @SuppressWarnings("unchecked")
+        List<Cand>[] out=new List[n];
+        java.util.concurrent.atomic.AtomicInteger next=
+            new java.util.concurrent.atomic.AtomicInteger();
+        RuntimeException[] err=new RuntimeException[1];
+        Thread[] th=new Thread[Math.min(4,n)];
+        for(int t=0;t<th.length;t++){
+            th[t]=new Thread(()->{
+                int i;
+                while((i=next.getAndIncrement())<n){
+                    try{out[i]=task.run(i);}
+                    catch(RuntimeException e){err[0]=e;return;}
+                }
+            });
+            th[t].start();
+        }
+        for(Thread t:th)try{t.join();}catch(InterruptedException e){
+            Thread.currentThread().interrupt();}
+        if(err[0]!=null)throw err[0];
+        return Arrays.asList(out);
+    }
+    // --- accumulation bans multi-frames ---
+    static Map<String,Double>[] banAccum=null;
+    static int accumSig=Integer.MIN_VALUE,accumFilled=-1;
+    static long accumTime=0;
+    @SuppressWarnings("unchecked")
+    static void accumulateBans(Matcher.Detected det,List<List<Cand>> banCands,
+            boolean[] banPresent,int[] allyState,int[] eneState){
+        int sig=det.mode*100+det.map;
+        int filled=0;
+        for(int v:allyState)if(v>0)filled++;
+        for(int v:eneState)if(v>0)filled++;
+        long now=System.currentTimeMillis();
+        if(banAccum==null||sig!=accumSig||now-accumTime>120000
+                ||filled<accumFilled){
+            banAccum=new Map[6];
+            for(int i=0;i<6;i++)banAccum[i]=new HashMap<>();
+            accumSig=sig;
+        }
+        accumTime=now;accumFilled=filled;
+        for(int i=0;i<6;i++){
+            if(!banPresent[i])continue;
+            for(Cand cd:banCands.get(i)){
+                Double old=banAccum[i].get(cd.name);
+                if(old==null||cd.score>old)banAccum[i].put(cd.name,cd.score);
+            }
+            List<Cand> merged=new ArrayList<>();
+            for(Map.Entry<String,Double> e:banAccum[i].entrySet()){
+                Cand cd=new Cand();cd.name=e.getKey();cd.score=e.getValue();
+                merged.add(cd);
+            }
+            Collections.sort(merged,(a,b)->Double.compare(b.score,a.score));
+            banCands.set(i,merged);
+        }
+    }
+    /** Attribution jointe bans+picks (v50) : maximise la somme des
+     *  scores sous contraintes de draft : bans distincts par camp
+     *  (même ban des deux côtés permis), picks distincts sauf
+     *  pré-picks doublons entre eux, aucun pick = un ban. Seuil
+     *  d'acceptation intégré comme option "non assigné" de valeur
+     *  seuil : ban 0,42, pick locké 0,30, pré-pick 0,35. Top 8
+     *  candidats par slot, backtracking avec élagage. */
+    static void jointAssign(Matcher.Detected det,List<List<Cand>> banCands,
+            boolean[] banPresent,List<List<Cand>> pickCands,int[] pickState){
+        // slots : 0..5 bans, 6..11 picks ; -1 = absent
+        List<Integer> slots=new ArrayList<>();
+        for(int i=0;i<6;i++)if(banPresent[i])slots.add(i);
+        for(int i=0;i<6;i++)if(pickState[i]>0)slots.add(6+i);
+        int n=slots.size();
+        List<List<Cand>> cand=new ArrayList<>();
+        double[] thr=new double[n];
+        for(int k=0;k<n;k++){
+            int sl=slots.get(k);
+            List<Cand> src=sl<6?banCands.get(sl):pickCands.get(sl-6);
+            cand.add(src.subList(0,Math.min(8,src.size())));
+            thr[k]=sl<6?0.42:(pickState[sl-6]==2?0.30:0.35);
+        }
+        Integer[] order=new Integer[n];
+        for(int i=0;i<n;i++)order[i]=i;
+        Arrays.sort(order,(a,b)->Double.compare(
+            margin(cand.get(b)),margin(cand.get(a))));
+        double[] suffix=new double[n+1];
+        for(int t=n-1;t>=0;t--){
+            double best=cand.get(order[t]).isEmpty()?thr[order[t]]
+                :Math.max(thr[order[t]],cand.get(order[t]).get(0).score);
+            suffix[t]=suffix[t+1]+best;
+        }
+        String[] chosen=new String[n];
+        double[] bestTotal={-1e18};
+        String[][] bestChosen=new String[1][];
+        jointRec(0,0,slots,cand,thr,order,suffix,pickState,chosen,
+            bestTotal,bestChosen);
+        if(bestChosen[0]==null)return;
+        for(int k=0;k<n;k++){
+            String name=bestChosen[0][k];
+            if(name==null)continue;
+            int sl=slots.get(k);
+            if(sl<6)det.bans.add(name);
+            else if(pickState[sl-6]==2)
+                (sl<9?det.allies:det.enemies).add(name);
+            else (sl<9?det.preAllies:det.preEnemies).add(name);
+        }
+    }
+    static void jointRec(int t,double total,List<Integer> slots,
+            List<List<Cand>> cand,double[] thr,Integer[] order,
+            double[] suffix,int[] pickState,String[] chosen,
+            double[] bestTotal,String[][] bestChosen){
+        if(total+suffix[t]<=bestTotal[0])return;
+        if(t==slots.size()){
+            bestTotal[0]=total;bestChosen[0]=chosen.clone();return;
+        }
+        int k=order[t],sl=slots.get(k);
+        // option non assigné (valeur seuil)
+        chosen[k]=null;
+        jointRec(t+1,total+thr[k],slots,cand,thr,order,suffix,
+            pickState,chosen,bestTotal,bestChosen);
+        for(Cand cd:cand.get(k)){
+            boolean ok=true;
+            for(int t2=0;t2<t&&ok;t2++){
+                int k2=order[t2],sl2=slots.get(k2);
+                if(!cd.name.equals(chosen[k2]))continue;
+                if(sl<6&&sl2<6)ok=(sl<3)!=(sl2<3); // bans : camps opposés ok
+                else if(sl>=6&&sl2>=6)
+                    ok=pickState[sl-6]==1&&pickState[sl2-6]==1;
+                else ok=false; // pick = ban interdit
+            }
+            if(!ok)continue;
+            chosen[k]=cd.name;
+            jointRec(t+1,total+cd.score,slots,cand,thr,order,suffix,
+                pickState,chosen,bestTotal,bestChosen);
+            chosen[k]=null;
+        }
     }
     /** Centres normalisés des signes interdits : blobs rouge vif
      *  (r>150, r>g+60, r>b+40) de taille compatible, x<0,42. */
@@ -583,35 +764,9 @@ public class Portraits {
         if(best==null)return new float[]{cx,cy};
         return new float[]{best[0]-0.012f,best[1]-0.022f};
     }
-    static boolean acceptBan(List<Cand> r){
-        return !r.isEmpty()&&r.get(0).score>=0.42&&margin(r)>=0.02;
-    }
     static double margin(List<Cand> r){
         if(r.isEmpty())return 0;
         return r.size()>1?r.get(0).score-r.get(1).score:r.get(0).score;
-    }
-    static void assign(Matcher.Detected det,List<List<Cand>> cands,int[] state,
-            boolean ally,Set<String> used,StringBuilder diag){
-        Integer[] order={0,1,2};
-        Arrays.sort(order,(a,b)->{
-            if(state[a]!=state[b])return Integer.compare(state[b],state[a]);
-            return Double.compare(margin(cands.get(b)),margin(cands.get(a)));
-        });
-        for(int i:order){
-            if(state[i]==0)continue;
-            diag.append(ally?"ally":"enemy").append(i+1)
-                .append(state[i]==2?" locked ":" pre-pick ")
-                .append(fmt(cands.get(i))).append(" ; ");
-            for(Cand cd:cands.get(i)){
-                if(used.contains(cd.name))continue;
-                double minScore=state[i]==2?0.30:0.35;
-                if(cd.score<minScore)break;
-                used.add(cd.name);
-                if(state[i]==2)(ally?det.allies:det.enemies).add(cd.name);
-                else (ally?det.preAllies:det.preEnemies).add(cd.name);
-                break;
-            }
-        }
     }
     static String fmt(List<Cand> r){
         if(r==null||r.isEmpty())return "?";

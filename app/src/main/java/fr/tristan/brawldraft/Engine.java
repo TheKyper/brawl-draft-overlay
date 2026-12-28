@@ -48,6 +48,7 @@ public class Engine {
         public Set<String> pool=null;             // null = tous
         public Map<String,Collection.Info> collection=null; // nuances p11 (v9)
         public Map<String,Double> personal=null; // bonus historique Tristan (v12)
+        public boolean banThreat=false; // v55 : menace de référence bans
     }
     public static class Rec {
         public Data.B b; public double score; public List<String> why=new ArrayList<>();
@@ -445,7 +446,7 @@ public class Engine {
         }
         sc+=W_LEARNED*Learned.score(s,b);
         double season=SeasonStats.score(s,b);
-        sc+=W_SEASON*season;
+        sc+=SeasonStats.weightedScore(s,b); // v55 : poids saison par phase + réponse/denial
         if(season>=0.12)r.why.add(0,"strong on this map this season (ranked stats)");
         r.score=sc;
         if(r.why.isEmpty())r.why.add("solid in this mode's meta");
@@ -490,7 +491,7 @@ public class Engine {
         // c'est la force chez l'ennemi qui compte.
         State threat=new State(); threat.mode=s.mode; threat.map=s.map;
         threat.pickPos=s.teamFirst?2:1; threat.teamFirst=!s.teamFirst;
-        threat.bans=new HashSet<>(s.bans);
+        threat.bans=new HashSet<>(s.bans); threat.banThreat=true;
         List<Rec> out=new ArrayList<>();
         for(Data.B b:Data.ALL){
             if(s.bans.contains(b.name)||s.allies.contains(b.name)
@@ -502,7 +503,7 @@ public class Engine {
             int banRank=BanTable.rank(s.mode,s.map,s.teamFirst,b.name);
             double sc=BanTable.bonus(s.mode,s.map,s.teamFirst,b.name)
                 +score(threat,b).score*0.15
-                +W_SEASON*SeasonStats.banThreat(s.mode,s.map,b.name);
+                +400*SeasonStats.banThreat(s.mode,s.map,b.name); // v55 : table intègre déjà la saison
             if(banRank>=0&&banRank<3)
                 x.why.add("top deepdraft ban on this map, "
                     +(s.teamFirst?"we have first pick":"enemy first pick, we're last"));
