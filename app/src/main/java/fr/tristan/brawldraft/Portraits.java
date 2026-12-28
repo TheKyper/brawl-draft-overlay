@@ -383,7 +383,7 @@ public class Portraits {
             int r=Color.red(px),g=Color.green(px),b=Color.blue(px);
             boolean ok=kind==0?(b>130&&b>r+50)
                 :kind==1?(r>60&&r>g+30&&r>b+30)
-                :kind==3?(r>150&&r>g+60)
+                :kind==3?(r>200&&r>g+60) // v54 : panneau rouge ennemi r=158, signe interdit r~234
                 :(g>110&&g>r+40&&g>b+30);
             if(ok)hit++;
             total++;
@@ -420,6 +420,7 @@ public class Portraits {
      * preAllies/preEnemies = pré-picks sans tick.
      */
     public static void supplement(Context c,Bitmap bmp,Matcher.Detected det){
+        long t0=System.currentTimeMillis();
         lastDiag="";
         if(bmp==null)return;
         float[] anchors=panelAnchors(bmp);
@@ -440,7 +441,7 @@ public class Portraits {
         int[] allyState=new int[3],eneState=new int[3]; // 0 vide, 1 pré-pick, 2 locké
         for(int i=0;i<3;i++){
             double tick=colorFrac(bmp,allyBanX-0.035f,allyY[i]+0.03f,
-                allyBanX+0.03f,allyY[i]+0.105f,2);
+                allyBanX+0.013f,allyY[i]+0.105f,2); // v54 : +0,03 débordait sur la grille, faux tick siège vide
             double blue=colorFrac(bmp,0.01f,allyY[i]-rowH*0.42f,
                 0.13f,allyY[i]+rowH*0.42f,0);
             allyState[i]=(tick>0.02&&tick<0.25)?2:(tick>=0.25?0:(blue<0.38?1:0));
@@ -485,22 +486,26 @@ public class Portraits {
         Set<String> confidentBans=new HashSet<>();
         Set<String> allyBans=new HashSet<>();
         for(int i=0;i<3;i++){
+            // V54 : gate signe interdit calculé avant le matching,
+            // slot sans ban sauté (405 crops évités par slot vide).
+            if(colorFrac(bmp,allyBanX-0.016f,allyY[i]-0.06f,allyBanX+0.016f,allyY[i]+0.02f,3)<0.03){
+                diag.append("banA none ; ");continue;}
             float[] bc=refineBan(allyBanX,allyY[i]-0.02f,slash);
             List<Cand> r=matchSlot(crops(bmp,bc[0],bc[1],
                 banWs,banHs,banOff,banDy,true,null,true),true,true,allyBans);
             diag.append("banA ").append(fmt(r)).append(" ; ");
-            if(colorFrac(bmp,allyBanX-0.016f,allyY[i]-0.06f,allyBanX+0.016f,allyY[i]+0.02f,3)>=0.03
-                    &&acceptBan(r)){det.bans.add(r.get(0).name);allyBans.add(r.get(0).name);
+            if(acceptBan(r)){det.bans.add(r.get(0).name);allyBans.add(r.get(0).name);
                 if(margin(r)>=0.04)confidentBans.add(r.get(0).name);}
         }
         Set<String> eneBans=new HashSet<>();
         for(int i=0;i<3;i++){
+            if(colorFrac(bmp,eneX[i]-0.012f,eneY+eneBanDy-0.04f,eneX[i]+0.02f,eneY+eneBanDy+0.04f,3)<0.03){
+                diag.append("banE none ; ");continue;}
             float[] bc=refineBan(eneX[i]+0.004f,eneY+eneBanDy,slash);
             List<Cand> r=matchSlot(crops(bmp,bc[0],bc[1],
                 banWs,banHs,banOff,banDy,true,null,false),true,false,eneBans);
             diag.append("banE ").append(fmt(r)).append(" ; ");
-            if(colorFrac(bmp,eneX[i]-0.012f,eneY+eneBanDy-0.04f,eneX[i]+0.02f,eneY+eneBanDy+0.04f,3)>=0.03
-                    &&acceptBan(r)){det.bans.add(r.get(0).name);eneBans.add(r.get(0).name);
+            if(acceptBan(r)){det.bans.add(r.get(0).name);eneBans.add(r.get(0).name);
                 if(margin(r)>=0.04)confidentBans.add(r.get(0).name);}
         }
         // Picks : candidats par slot, attribution lockés d'abord par
@@ -530,6 +535,7 @@ public class Portraits {
         assign(det,eneCands,eneState,false,used,diag);
         det.allies.removeAll(det.bans);det.enemies.removeAll(det.bans);
         det.enemies.removeAll(det.allies);
+        diag.append("portraits ").append((System.currentTimeMillis()-t0)/1000).append(" s");
         lastDiag=diag.toString();
     }
     /** Centres normalisés des signes interdits : blobs rouge vif

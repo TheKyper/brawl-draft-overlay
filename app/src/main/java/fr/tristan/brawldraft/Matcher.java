@@ -151,6 +151,10 @@ public class Matcher {
         out.allies.removeAll(out.bans);out.enemies.removeAll(out.bans);
         out.enemies.removeAll(out.allies);
         parseSeats(words,out);
+        // V54 (capture Tristan : pseudo « Nani | M!G3R » lu comme
+        // pick allié) : en phase ban, aucun pick n'est locké, les
+        // noms texte du panneau gauche sont des pseudos.
+        if(out.banTurn){out.allies.clear();out.enemies.clear();}
         finalizeSeats(out);
         return out;
     }

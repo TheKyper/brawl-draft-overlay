@@ -160,11 +160,11 @@ public class OverlayService extends Service {
     }
     void armReadTimeout(final int token){
         new Handler(Looper.getMainLooper()).postDelayed(()->{
-            if(reading&&token==readToken){reading=false;detectOk=false;
+            if(reading&&token==readToken){reading=false;readToken++;detectOk=false; // v54 : résultat tardif invalidé, bouton relançable
                 detectStatus="⚠ Reading took too long, gave up. "
                     +"Go to the draft screen and press \"Try reading again\".";
                 openPanel();}
-        },scanMode==0?15000:60000); // v53 : draft, réponse ou échec vite, la phase ban n'attend pas
+        },scanMode==0?12000:60000); // v53 : draft, réponse ou échec vite, la phase ban n'attend pas
     }
     /** Capture via accessibilité ; un réessai auto si Android limite le rythme. */
     void shootA11y(final int token,final int attempt){

@@ -1,5 +1,21 @@
 # Brawl Draft Overlay
 
+V54 : trois bugs mesurés au harness sur la capture Tristan du
+28 déc. 2026 (Hot Zone Open Business, phase ban), en plus de la
+v53. Faux pick locké siège 4 : la zone tick vert débordait sur
+la grille (vert 0,067 venu des colonnes x 0,341-0,346, cellule
+verte sous le badge 4), slot vide classé locké, Rey inventé.
+Zone plafonnée à allyBanX+0,013, tick siège 4 à 0,000 sur la
+capture. Pseudo « Nani | M!G3R » lu comme pick allié par le
+texte : en phase ban, noms texte du panneau gauche vidés, ce
+sont des pseudos. Gate ban ennemi toujours ouvert : panneau
+rouge r=158 passait le seuil r>150, gate à r>200 (signe interdit
+r~234), gate ennemi 0,836 -> 0,000 sur slots vides. Gate calculé
+avant le matching, slot sans ban sauté : crops ban 2 430 -> 405
+sur cette capture. Timeout draft 12 s avec invalidation du
+résultat tardif, temps portraits ajouté au diagnostic.
+Test tests/V54Test.java vert, V53 vert. Non testé sur son Redmi.
+
 V53 : lecture rapide + réduit déplacé (capture réelle Tristan
 28 déc. 2026, Hot Zone Open Business, phase ban 9 s, « Ça détecte
 rien » panneau en READING ; demande : réduit plus à gauche que le
