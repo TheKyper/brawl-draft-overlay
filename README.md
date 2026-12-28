@@ -1,3 +1,21 @@
+V61 : video reelle Tristan 28 dec. 2026 au soir, Gem Grab
+Undermine. Frames analysees : draft finie (Surge locke siege 5),
+puis FINAL PREPARATION 15 s, overlay alternant YOUR 3 PICKS et
+WHAT TO BAN (Chester, Gale) au lieu du build et des conseils,
+panneau disparaissant et reapparaissant a chaque lecture,
+raisons buffies 2/3 only. Causes : ecran de preparation jamais
+reconnu (skins, slots hors format draft, filled=0 donc phase
+ban), et capture classique detruisant le panneau jusqu'a la fin
+de l'OCR. Correctifs : FINAL PREPARATION lu en haut a gauche
+(Matcher.finalPrep, test aux coordonnees de la frame video),
+jamais de bans en preparation, build et conseils affiches avec
+les picks gardes de la draft ; capture classique en masquage
+bref comme l'accessibilite ; boucle de lecture arretee apres
+deux lectures de preparation, ecran statique, plus de
+clignotement pendant les 15 s ; bouton auto raccourci.
+Contient la v60. Test tests/V61Test.java vert, V60 et V59
+verts. Non teste sur son Redmi : son test en vraie draft dira.
+
 V60 : retours reels Tristan 28 dec. 2026 au soir (« on dirait que
 l'overlay fait une crise d'epilepsie, je n'ai pas le build
 recommande, pas les conseils de comment jouer la game, forme

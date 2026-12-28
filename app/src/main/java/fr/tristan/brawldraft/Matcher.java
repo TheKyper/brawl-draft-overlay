@@ -29,6 +29,12 @@ public class Matcher {
         // preAllies/preEnemies, jamais comptés comme picks.
         public boolean[] allyLocked=new boolean[3], enemyLocked=new boolean[3];
         public boolean banTurn=false; // « BAN A BRAWLER TURN » lu
+        // V61 (video reelle Tristan, Gem Grab Undermine) : ecran
+        // FINAL PREPARATION lu en haut a gauche. Sans ca, la lecture
+        // de l'ecran de preparation (skins, aucun slot locke au
+        // format draft) retombait en phase ban : WHAT TO BAN pendant
+        // la preparation au lieu du build et des conseils.
+        public boolean finalPrep=false;
         public LinkedHashSet<String> preAllies=new LinkedHashSet<>(),
             preEnemies=new LinkedHashSet<>();
         public LinkedHashSet<String> bans=new LinkedHashSet<>(),
@@ -171,14 +177,17 @@ public class Matcher {
      * avant le siège 4 sur sa capture).
      */
     static void parseSeats(List<Word> words,Detected out){
-        boolean your=false,pick=false,ban=false;
+        boolean your=false,pick=false,ban=false,fin=false,prep=false;
         for(Word w:words){
             String n=norm(w.text);
-            if(w.x<0.34f&&w.y<0.12f){
+            if(w.x<0.40f&&w.y<0.12f){
                 if(n.equals("your"))your=true;
                 if(n.equals("pick")||n.equals("turn"))pick=true;
                 if(n.equals("ban")||n.contains("banabrawler"))ban=true;
+                if(n.equals("final"))fin=true;
+                if(n.startsWith("preparat"))prep=true;
             }
+            if(n.contains("finalpreparation")){fin=true;prep=true;}
             if(w.text.length()!=1)continue;
             char c=w.text.charAt(0);
             if(c<'1'||c>'6')continue;
@@ -195,7 +204,8 @@ public class Matcher {
             }
         }
         out.yourTurn=your&&pick;
-        out.banTurn=ban;
+        out.finalPrep=fin&&prep;
+        out.banTurn=ban&&!out.finalPrep;
     }
     /** Picks confirmés (tick vert), noms reconnus ou non. V40 : un
      *  pré-pick sans tick ne compte pas, sinon la phase et le siège
@@ -211,6 +221,7 @@ public class Matcher {
      *  l'ancien test (alliés et ennemis vides) affichait « quoi ban »
      *  en pleine phase de picks. L'occupation des slots tranche. */
     public static boolean banPhase(Detected out){
+        if(out.finalPrep)return false; // v61 : jamais de bans en preparation
         return out.banTurn||filledCount(out)==0;
     }
     /** Préparation des builds (v47, demande Tristan) : draft finie,
@@ -220,6 +231,7 @@ public class Matcher {
         // V60 : 3 slots lockes de chaque cote suffit, meme si un nom
         // n'est pas reconnu. Exiger 3v3 nommes privait Tristan du
         // build et des conseils des qu'une lecture ratait un pick.
+        if(out.finalPrep)return true; // v61 : texte FINAL PREPARATION lu
         int a=0,e=0;
         for(boolean f:out.allyLocked)if(f)a++;
         for(boolean f:out.enemyLocked)if(f)e++;

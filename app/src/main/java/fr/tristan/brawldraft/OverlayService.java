@@ -54,7 +54,7 @@ public class OverlayService extends Service {
     // V60 (retours Tristan 28 dec. soir) : siege de Tristan lu a son
     // tour, slots remplis, signature affichee pour ne reconstruire
     // le panneau que si quelque chose change vraiment.
-    int mySeat=-1,filledA=0,filledE=0;
+    int mySeat=-1,filledA=0,filledE=0,prepReads=0;
     String lastSig=null; boolean hiddenForCapture=false;
     Button closeBtn;
     int scanMode=0; // 0 draft, 1 collection, 2 détail brawler (v13)
@@ -212,15 +212,19 @@ public class OverlayService extends Service {
         }
         reading=true;
         if(!hasRead)detectStatus="Reading the screen…";
-        closePanel(false); // notre panneau ne doit pas être dans la capture
+        // V61 (video Tristan : panneau qui disparait et reapparait) :
+        // la capture classique detruisait le panneau jusqu'a la fin
+        // de l'OCR. Maintenant masquage bref comme l'accessibilite,
+        // reaffichage des la frame prise (processFrame).
+        hideForCapture();
         final int token=++readToken;
         armReadTimeout(token);
         new Thread(()->{
             try{Thread.sleep(160);}catch(Exception ignored){}
             Bitmap bmp=null;
-            for(int n=0;n<15&&bmp==null;n++){
+            for(int n=0;n<5&&bmp==null;n++){
                 bmp=reader.grab();
-                if(bmp==null)try{Thread.sleep(200);}catch(Exception ignored){}
+                if(bmp==null)try{Thread.sleep(120);}catch(Exception ignored){}
             }
             processFrame(bmp,scanMode,token);
         }).start();
@@ -243,8 +247,9 @@ public class OverlayService extends Service {
             public void fail(String reason,boolean retryable){
                 if(token!=readToken)return;
                 if(retryable&&attempt<1){
+                    showAfterCapture(); // v61 : pas de panneau absent 1,2 s
                     new Handler(Looper.getMainLooper()).postDelayed(
-                        ()->shootA11y(token,attempt+1),1200);
+                        ()->{hideForCapture();shootA11y(token,attempt+1);},1200);
                     return;
                 }
                 reading=false;detectOk=false;showAfterCapture();
@@ -468,9 +473,9 @@ public class OverlayService extends Service {
                 +"send me a screenshot of this panel, I will calibrate from it. "
                 +"Otherwise go back to the draft screen and press \"Try reading again\".";
         }else{
-            boolean newDraft=Matcher.banPhase(d)&&Matcher.filledCount(d)==0
-                &&(prepNow||inGame);
-            if(newDraft){prepNow=false;inGame=false;myPick=null;mySeat=-1;
+            boolean newDraft=!d.finalPrep&&Matcher.banPhase(d)
+                &&Matcher.filledCount(d)==0&&(prepNow||inGame);
+            if(newDraft){prepNow=false;inGame=false;myPick=null;mySeat=-1;prepReads=0;
                 st.allies.clear();st.enemies.clear();st.bans.clear();}
             hasRead=true;detectOk=d.mode>=0;
             boolean sameDraft=st.mode==d.mode&&!newDraft;
@@ -499,10 +504,13 @@ public class OverlayService extends Service {
                 if(d.allySeats[i]==mySeat&&d.allyBySlot[i]!=null
                         &&st.allies.contains(d.allyBySlot[i]))
                     myPick=d.allyBySlot[i];
-            banPhaseNow=Matcher.banPhase(d)&&filledA+filledE==0;
+            banPhaseNow=!d.finalPrep&&Matcher.banPhase(d)&&filledA+filledE==0;
             // Preparation verrouillee : une mauvaise lecture ne la defait pas.
+            // V61 : FINAL PREPARATION lu = preparation, meme si les
+            // picks de l'ecran de prep (skins) ne sont pas relus.
             if(Matcher.prepPhase(d)||(filledA>=3&&filledE>=3))prepNow=true;
-            if(banPhaseNow){prepNow=false;inGame=false;myPick=null;mySeat=-1;}
+            if(d.finalPrep){prepNow=true;filledA=3;filledE=3;}
+            if(banPhaseNow){prepNow=false;inGame=false;myPick=null;mySeat=-1;prepReads=0;}
             if(prepNow)inGame=false;
             prevTop=null;
             int filled=Matcher.filledCount(d);
@@ -518,6 +526,10 @@ public class OverlayService extends Service {
                 :"";
         }
         openPanel();
+        // V61 : ecran de preparation statique. Deux lectures suffisent
+        // (build et conseils affiches), on arrete la boucle : plus de
+        // masquage/reapparition pendant les 15 s de preparation.
+        if(prepNow&&autoRead&&++prepReads>=2){stopAutoRead();lastSig=null;openPanel();}
     }
     Notification notif(){
         String ch="overlay";
@@ -912,7 +924,7 @@ public class OverlayService extends Service {
         readBtn.setBackground(reading?bsButton(0xFF546E7A,0xFF263238)
             :bsButton(BS_GREEN,0xFF1B7A12));
         boolean failed=!detectStatus.isEmpty()&&!detectOk&&!reading;
-        readBtn.setText(autoRead?"Auto-reading… press to stop"
+        readBtn.setText(autoRead?"Auto-reading · stop"
             :reading?"Reading…"
             :failed?"Try reading again"
             :hasRead?"Read screen again"
