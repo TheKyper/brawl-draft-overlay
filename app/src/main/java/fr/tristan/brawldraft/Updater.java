@@ -323,12 +323,60 @@ public class Updater {
                 +"("+code+") doesn't match the announced version ("
                 +version+").");
     }
+    /**
+     * V50 : installation par session PackageInstaller, plus par
+     * ACTION_VIEW sur le fichier APK. Signalement Tristan 28 déc. 2026 :
+     * « A chaque update l'accessibilité et les paramètres restreints se
+     * desactivent ». Signature, package et nom du service inchangés
+     * entre versions (vérifié) : la cause est la provenance. Installer
+     * via l'intent fichier classe l'appli comme sideloadée non fiable,
+     * Android réinitialise alors l'autorisation « paramètres
+     * restreints » et coupe le service d'accessibilité à chaque maj.
+     * La session est la voie des installeurs reconnus : provenance
+     * stable d'une maj à l'autre, réglages conservés. Confirmation
+     * Android toujours demandée (STATUS_PENDING_USER_ACTION relayé par
+     * InstallReceiver). Repli ACTION_VIEW seulement si la session
+     * échoue avant commit.
+     */
     private static void launchInstall(Context ctx){
-        Uri uri=Uri.parse("content://fr.tristan.brawldraft.apk/update.apk");
-        Intent i=new Intent(Intent.ACTION_VIEW);
-        i.setDataAndType(uri,"application/vnd.android.package-archive");
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        ctx.startActivity(i);
+        File apk=new File(ctx.getCacheDir(),"BrawlDraftOverlay-update.apk");
+        try{
+            android.content.pm.PackageInstaller installer=
+                ctx.getPackageManager().getPackageInstaller();
+            android.content.pm.PackageInstaller.SessionParams params=
+                new android.content.pm.PackageInstaller.SessionParams(
+                    android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+            params.setAppPackageName(ctx.getPackageName());
+            if(Build.VERSION.SDK_INT>=31)
+                params.setRequireUserAction(
+                    android.content.pm.PackageInstaller.SessionParams.USER_ACTION_REQUIRED);
+            int sessionId=installer.createSession(params);
+            android.content.pm.PackageInstaller.Session session=
+                installer.openSession(sessionId);
+            try{
+                try(OutputStream out=session.openWrite("update.apk",0,apk.length());
+                    InputStream in=new FileInputStream(apk)){
+                    byte[] buf=new byte[65536];int n;
+                    while((n=in.read(buf))>0)out.write(buf,0,n);
+                    session.fsync(out);
+                }
+                Intent cb=new Intent(ctx,InstallReceiver.class);
+                android.app.PendingIntent pi=android.app.PendingIntent.getBroadcast(
+                    ctx,sessionId,cb,
+                    android.app.PendingIntent.FLAG_UPDATE_CURRENT
+                        |(Build.VERSION.SDK_INT>=31
+                            ?android.app.PendingIntent.FLAG_MUTABLE:0));
+                session.commit(pi.getIntentSender());
+            }finally{session.close();}
+        }catch(Exception e){
+            // Repli : ancienne voie fichier (réinitialise les paramètres
+            // restreints, mais mieux qu'une maj impossible).
+            Uri uri=Uri.parse("content://fr.tristan.brawldraft.apk/update.apk");
+            Intent i=new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(uri,"application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            ctx.startActivity(i);
+        }
     }
 
     /** Lit un morceau déjà sur le téléphone s'il est valide, sinon null. */

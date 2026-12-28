@@ -12,9 +12,18 @@ public class MainActivity extends Activity {
     TextView a11yStatus;
     protected void onResume(){
         super.onResume();
-        if(a11yStatus!=null)a11yStatus.setText(A11yService.enabledInSettings(this)
-            ?"● Accessibility on."
-            :"○ Accessibility off.");
+        if(a11yStatus==null)return;
+        // V50 : mémoriser que l'accessibilité était activée, pour
+        // signaler clairement si HyperOS l'a coupée après une maj.
+        android.content.SharedPreferences prefs=
+            getSharedPreferences("state",MODE_PRIVATE);
+        if(A11yService.enabledInSettings(this)){
+            prefs.edit().putBoolean("a11yWasOn",true).apply();
+            a11yStatus.setText("● Accessibility on.");
+        }else if(prefs.getBoolean("a11yWasOn",false)){
+            a11yStatus.setText("○ Accessibility was turned off by the system. "
+                +"Allow restricted settings, then turn it back on below.");
+        }else a11yStatus.setText("○ Accessibility off.");
     }
     protected void onCreate(Bundle b){
         super.onCreate(b);
@@ -177,6 +186,23 @@ public class MainActivity extends Activity {
                 Toast.LENGTH_LONG).show();}
         });
         secExtra.addView(a11yBtn);
+        // V50 : accès direct à la fiche de l'appli, où vivent
+        // « Allow restricted settings » (menu ⋮), Autostart et
+        // Battery saver > No restrictions sur HyperOS. Ce sont les
+        // trois réglages qui empêchent le système de couper le
+        // service après une maj ou un nettoyage mémoire.
+        Button appInfoBtn=BsStyle.button(this,
+            "App info: restricted settings, autostart, battery",
+            0xFF1D3A7A,0xFF12275E,14);
+        appInfoBtn.setOnClickListener(v->{
+            try{startActivity(new Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:"+getPackageName())));}
+            catch(Exception e){Toast.makeText(this,
+                "Open Settings > Apps > Brawl Draft Overlay",
+                Toast.LENGTH_LONG).show();}
+        });
+        secExtra.addView(appInfoBtn);
         Updater.loadCache(this);
         PoolUi poolUi=new PoolUi(this);
         poolUi.addTo(root);

@@ -941,3 +941,21 @@ générées plausibles, pas de vraies drafts ; deepdraft juge avec sa
 propre évaluation, l'alignement avec lui n'est pas une vérité
 terrain. À chaque mise à jour du jeu, réentraîner contre deepdraft
 avec la nouvelle meta, comme demandé par Tristan.
+
+## v50 (28 décembre 2026) : accessibilité conservée après mise à jour
+
+Signalement Tristan : « A chaque update l'accessibilité et les
+paramètres restreints se desactivent ». Signature, package et nom du
+service inchangés entre versions (vérifié) : la cause est la
+provenance d'installation. L'auto-maj lançait un ACTION_VIEW sur le
+fichier APK, voie sideload non fiable, Android réinitialisait alors
+l'autorisation paramètres restreints et coupait le service
+d'accessibilité. Correction : installation par session
+PackageInstaller (voie des installeurs reconnus, provenance stable),
+confirmation Android toujours demandée, InstallReceiver pour le
+résultat, repli ACTION_VIEW seulement si la session échoue. Dans
+l'appli : état accessibilité mémorisé, bouton direct vers la fiche
+de l'appli (paramètres restreints, autostart, batterie HyperOS).
+Limite : la première installation de la v50 par lien direct peut
+encore couper l'accessibilité une dernière fois ; les maj suivantes
+depuis l'appli doivent la conserver. Test `tests/V50Test.java`.
