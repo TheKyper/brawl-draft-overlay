@@ -1,3 +1,33 @@
+V60 : retours reels Tristan 28 dec. 2026 au soir (« on dirait que
+l'overlay fait une crise d'epilepsie, je n'ai pas le build
+recommande, pas les conseils de comment jouer la game, forme
+reduite pas au bon endroit, format tres bizarre pas pratique et
+moche, garder les dernieres recommandations plutot que le gros
+message d'erreur, description de pourquoi pick pas ce que
+j'attends, je sais deja que j'ai deux buffies sur trois sur
+Surge »). Causes : panneau detruit/recree a chaque lecture
+continue et masque 400 ms par capture ; preparation exigeant
+3v3 nommes et appui manuel sur son brawler pour le build ;
+largeur reduite plafonnee a 168 dp au-dela du cadre rouge,
+bandeau transparent avec croix et boutons serres, ancienne
+position memorisee ; lecture ratee remplacant les recos par un
+gros message ; raisons de pick = etat de collection affiche en
+premier. Correctifs : mise a jour du panneau en place, etat
+identique = rien ne bouge, reduit jamais masque pendant la
+capture, masquage ouvert 160 ms, cycle auto 3 s ; preparation
+des 3 slots lockes de chaque cote meme si un nom manque,
+verrouillee contre les mauvaises lectures, fusion monotone
+bans/picks, son brawler identifie par son siege (build auto,
+sinon builds des 3 allies), conseils toujours affiches ;
+dernieres recos gardees pendant les lectures ratees, pas de
+gros message d'erreur ; reduit en pilule navy lisible a la
+largeur exacte des cadres rouges, positions effacees une fois ;
+raisons de pick draft/matchup d'abord (counter, combo, lane),
+etat de collection en score silencieux, jamais affiche.
+Test tests/V60Test.java vert, V59 vert, raisons verifiees en
+reel (Surge : counters, plus de buffies). Non teste sur son
+Redmi : son test en vraie draft dira.
+
 # Brawl Draft Overlay
 
 V59 : géométrie téléphone contre vidéos (question Tristan 28 déc.

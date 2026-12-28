@@ -725,9 +725,13 @@ public class Portraits {
             if(name==null)continue;
             int sl=slots.get(k);
             if(sl<6)det.bans.add(name);
-            else if(pickState[sl-6]==2)
-                (sl<9?det.allies:det.enemies).add(name);
-            else (sl<9?det.preAllies:det.preEnemies).add(name);
+            else{
+                if(sl<9)det.allyBySlot[sl-6]=name;
+                else det.enemyBySlot[sl-9]=name;
+                if(pickState[sl-6]==2)
+                    (sl<9?det.allies:det.enemies).add(name);
+                else (sl<9?det.preAllies:det.preEnemies).add(name);
+            }
         }
     }
     static void jointRec(int t,double total,List<Integer> slots,

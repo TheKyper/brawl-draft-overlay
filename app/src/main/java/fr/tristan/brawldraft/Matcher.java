@@ -33,6 +33,9 @@ public class Matcher {
             preEnemies=new LinkedHashSet<>();
         public LinkedHashSet<String> bans=new LinkedHashSet<>(),
             allies=new LinkedHashSet<>(), enemies=new LinkedHashSet<>();
+        // V60 : nom par slot (ligne) pour identifier le brawler de
+        // Tristan via son siege, sans appui manuel en preparation.
+        public String[] allyBySlot=new String[3], enemyBySlot=new String[3];
         public List<String> raw=new ArrayList<>();
     }
 
@@ -214,7 +217,13 @@ public class Matcher {
      *  3 picks lockés nommés de chaque côté. Plus de suggestions de
      *  pick, seulement pourcentage de win et build. */
     public static boolean prepPhase(Detected out){
-        return out.allies.size()>=3&&out.enemies.size()>=3;
+        // V60 : 3 slots lockes de chaque cote suffit, meme si un nom
+        // n'est pas reconnu. Exiger 3v3 nommes privait Tristan du
+        // build et des conseils des qu'une lecture ratait un pick.
+        int a=0,e=0;
+        for(boolean f:out.allyLocked)if(f)a++;
+        for(boolean f:out.enemyLocked)if(f)e++;
+        return (out.allies.size()>=3&&out.enemies.size()>=3)||(a>=3&&e>=3);
     }
     /** First pick et siège de Tristan, à rappeler après les portraits
      *  (occupation des slots alliés connue seulement là). V36 : les

@@ -205,6 +205,14 @@ public class Engine {
         return positionValue(s,ours,theirs);
     }
 
+    static int whyRank(String w){
+        String s=w.toLowerCase(Locale.ROOT);
+        if(s.contains("counter")||s.contains("combo")||s.contains("lane")
+            ||s.contains("thrower")||s.contains("anti-tank")
+            ||s.contains("assassin")||s.contains("spawn"))return 0;
+        if(s.contains("top meta")||s.contains("strong on this map"))return 2;
+        return 1;
+    }
     static Rec score(State s,Data.B b){
         Rec r=new Rec(); r.b=b;
         double sc=b.meta*W_META+CLASS_ADJ[b.cls];
@@ -216,13 +224,12 @@ public class Engine {
         // Meta par map (v12) : top spécifique de la map, par-dessus le mode
         String[] mapTop=Data.mapTop(s.mode,s.map);
         if(mapTop!=null)for(int i=0;i<mapTop.length;i++)if(mapTop[i].equals(b.name)){
-            sc+=W_MAP_BASE-i*W_MAP_STEP; // v23/v25 : poids map calibré deepdraft if(i<4)r.why.add("top meta sur cette map"); break;
+            sc+=W_MAP_BASE-i*W_MAP_STEP; // v23/v25 : poids map calibré deepdraft if(i<4)r.why.add("top meta on this map"); break;
         }
         // Historique personnel (v12), plafonné dans History
         if(s.personal!=null){
             Double pb=s.personal.get(b.name);
-            if(pb!=null&&Math.abs(pb)>=2){sc+=pb;
-                r.why.add(pb>0?"you often win with them here":"your results with them here are average");}
+            if(pb!=null&&Math.abs(pb)>=2)sc+=pb; // v60 : historique perso = score seul, pas une raison affichee
         }
         // Type de map
         int mt=Data.MAP_TYPE[s.mode][s.map];
@@ -256,15 +263,15 @@ public class Engine {
         if(s.collection!=null){
             Collection.Info ci=s.collection.get(b.name);
             if(ci!=null){
-                if(ci.hyper==0){ double pen=s.mode==5?22:(s.mode==4?12:8); sc-=pen;
-                    r.why.add("no hypercharge"+(s.mode==5?" (hurts in Knockout)":"")); }
-                else if(ci.hyper==1&&s.mode==5){ sc+=8; r.why.add("hypercharge ready (Knockout)"); }
-                if(ci.buffies>=0&&ci.buffies<3){ sc-=(3-ci.buffies)*4;
-                    r.why.add("buffies "+ci.buffies+"/3 only"); }
-                if(ci.gears>=0&&ci.gears<2){ sc-=(2-ci.gears)*3;
-                    r.why.add("gears "+ci.gears+"/2 only"); }
-                if(ci.stars==0){ sc-=6; r.why.add("no star power"); }
-                if(ci.gadgets==0){ sc-=5; r.why.add("no gadget"); }
+                // V60 (retour Tristan : il sait deja ses buffies) :
+                // l'etat de collection pese sur le score, jamais affiche
+                // en raison. Les raisons = draft et matchup.
+                if(ci.hyper==0){ double pen=s.mode==5?22:(s.mode==4?12:8); sc-=pen; }
+                else if(ci.hyper==1&&s.mode==5)sc+=8;
+                if(ci.buffies>=0&&ci.buffies<3)sc-=(3-ci.buffies)*4;
+                if(ci.gears>=0&&ci.gears<2)sc-=(2-ci.gears)*3;
+                if(ci.stars==0)sc-=6;
+                if(ci.gadgets==0)sc-=5;
             }
         }
         if(last){ sc+=0; } // le poids counter ci-dessous fait le travail
@@ -457,7 +464,10 @@ public class Engine {
         if(season>=0.12)r.why.add(0,"strong on this map this season (ranked stats)");
         r.score=sc;
         if(r.why.isEmpty())r.why.add("solid in this mode's meta");
-        if(r.why.size()>3)r.why=r.why.subList(0,3);
+        // V60 : raisons draft/matchup d'abord (counter, combo, lane),
+        // meta ensuite. Tri stable, 3 raisons max.
+        r.why.sort((x,y)->Integer.compare(whyRank(x),whyRank(y)));
+        if(r.why.size()>3)r.why=new ArrayList<>(r.why.subList(0,3));
         return r;
     }
 

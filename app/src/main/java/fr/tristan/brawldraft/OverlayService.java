@@ -51,6 +51,12 @@ public class OverlayService extends Service {
     // de win + build seulement, plus de suggestions de pick ;
     // en partie, overlay réduit beaucoup moins visible.
     boolean prepNow=false,inGame=false; String myPick=null;
+    // V60 (retours Tristan 28 dec. soir) : siege de Tristan lu a son
+    // tour, slots remplis, signature affichee pour ne reconstruire
+    // le panneau que si quelque chose change vraiment.
+    int mySeat=-1,filledA=0,filledE=0;
+    String lastSig=null; boolean hiddenForCapture=false;
+    Button closeBtn;
     int scanMode=0; // 0 draft, 1 collection, 2 détail brawler (v13)
     int readToken=0;
     Bitmap lastFrame; // miniature de la dernière capture, montrée si échec
@@ -79,12 +85,12 @@ public class OverlayService extends Service {
         // bandeau mode/map, à gauche de Class/Search ; en partie en
         // haut à droite, entre timer central et % rouge) : anciennes
         // positions effacées une fois, les deux défauts s'appliquent.
-        if(prefs.getInt("panelCollPosVer",0)<4){
+        if(prefs.getInt("panelCollPosVer",0)<5){
             collDraftX=-1;collDraftY=-1;collGameX=-1;collGameY=-1;
             prefs.edit().remove("panelCollX").remove("panelCollY")
                 .remove("panelCollDraftX").remove("panelCollDraftY")
                 .remove("panelCollGameX").remove("panelCollGameY")
-                .putInt("panelCollPosVer",4).apply();
+                .putInt("panelCollPosVer",5).apply();
         }
         Updater.loadCache(this);
         Updater.check(this,true,null);
@@ -161,17 +167,23 @@ public class OverlayService extends Service {
         if(autoFails>=6){stopAutoRead();return;}
         if(autoTick!=null)autoHandler.removeCallbacks(autoTick);
         autoTick=()->{if(autoRead&&!reading)readScreen(0);};
-        autoHandler.postDelayed(autoTick,success?2200:4500);
+        autoHandler.postDelayed(autoTick,success?3000:4500); // v60 : 3 s, moins de clignotement
     }
     /** V56 : panneau masqué le temps de la capture seulement, pas
      *  détruit : moins de clignotement en lecture continue. */
     void hideForCapture(){
-        if(panel!=null)panel.setVisibility(View.INVISIBLE);
+        // V60 (Tristan : « on dirait que l'overlay fait une crise
+        // d'epilepsie ») : reduit, la bande est hors des zones lues
+        // (mode/map, picks, bans), on ne la masque plus du tout.
+        // Ouvert, masquage bref seulement, le panneau couvre la grille.
+        hiddenForCapture=!collapsed;
+        if(hiddenForCapture&&panel!=null)panel.setVisibility(View.INVISIBLE);
         if(bubble!=null)bubble.setVisibility(View.INVISIBLE);
     }
     void showAfterCapture(){
         if(panel!=null)panel.setVisibility(View.VISIBLE);
         if(bubble!=null)bubble.setVisibility(View.VISIBLE);
+        hiddenForCapture=false;
     }
     void readScreen(int mode){
         scanMode=mode;
@@ -180,12 +192,12 @@ public class OverlayService extends Service {
         // l'autorisation système. Sinon, capture classique en secours.
         if(A11yService.active()){
             reading=true;
-            detectStatus="Reading the screen…";
+            if(!hasRead)detectStatus="Reading the screen…"; // v60 : recos gardees, pas de message
             hideForCapture(); // notre panneau ne doit pas être dans la capture
             final int token=++readToken;
             armReadTimeout(token);
             new Handler(Looper.getMainLooper()).postDelayed(
-                ()->shootA11y(token,0),400);
+                ()->shootA11y(token,0),160);
             return;
         }
         if(!reader.ready()){
@@ -199,12 +211,12 @@ public class OverlayService extends Service {
             return;
         }
         reading=true;
-        detectStatus="Reading the screen…";
+        if(!hasRead)detectStatus="Reading the screen…";
         closePanel(false); // notre panneau ne doit pas être dans la capture
         final int token=++readToken;
         armReadTimeout(token);
         new Thread(()->{
-            try{Thread.sleep(400);}catch(Exception ignored){}
+            try{Thread.sleep(160);}catch(Exception ignored){}
             Bitmap bmp=null;
             for(int n=0;n<15&&bmp==null;n++){
                 bmp=reader.grab();
@@ -216,7 +228,9 @@ public class OverlayService extends Service {
     void armReadTimeout(final int token){
         new Handler(Looper.getMainLooper()).postDelayed(()->{
             if(reading&&token==readToken){reading=false;readToken++;detectOk=false; // v54 : résultat tardif invalidé, bouton relançable
-                detectStatus="⚠ Reading took too long, gave up. "
+                showAfterCapture();
+                if(hasRead){detectStatus="";} // v60 : dernieres recos gardees, reessai auto
+                else detectStatus="⚠ Reading took too long, gave up. "
                     +"Go to the draft screen and press \"Try reading again\".";
                 openPanel();scheduleAutoRead(false);}
         },scanMode==0?12000:60000); // v53 : draft, réponse ou échec vite, la phase ban n'attend pas
@@ -233,7 +247,8 @@ public class OverlayService extends Service {
                         ()->shootA11y(token,attempt+1),1200);
                     return;
                 }
-                reading=false;detectOk=false;
+                reading=false;detectOk=false;showAfterCapture();
+                if(hasRead){detectStatus="";openPanel();scheduleAutoRead(false);return;}
                 detectStatus="⚠ Accessibility reading failed: "+reason+". "
                     +"Press \"Try reading again\". If it keeps happening, check that the "
                     +"\"Brawl Draft Overlay\" service is still on in "
@@ -265,6 +280,7 @@ public class OverlayService extends Service {
                 reading=false;
                 if(frame==null){
                     detectOk=false;
+                    if(hasRead){detectStatus="";openPanel();scheduleAutoRead(false);return;}
                     detectStatus="⚠ No image received from capture. "
                         +"Likely cause: permission expired or capture stopped by the system. "
                         +"Press \"Try reading again\" to allow it again.";
@@ -413,23 +429,35 @@ public class OverlayService extends Service {
             +"fix it by long-pressing in the app if needed, it is kept.";
         openPanel();
     }
+    /** V60 : fusion monotone dans une meme draft. Bans et picks ne
+     *  font que croitre ; une lecture qui en voit moins est un rate,
+     *  pas un retour en arriere. Empeche recos, build et conseils de
+     *  disparaitre entre deux lectures. */
+    static java.util.LinkedHashSet<String> mergeKeep(
+            java.util.Set<String> old,java.util.Set<String> neu,int max){
+        java.util.LinkedHashSet<String> out=new java.util.LinkedHashSet<>(neu);
+        if(old!=null)for(String s:old)if(out.size()<max)out.add(s);
+        return out.size()<=max?out:new java.util.LinkedHashSet<>(neu);
+    }
     void applyDetected(Matcher.Detected d){
         corrKind=null;corrName=null;
         if(d==null){
             detectOk=false;
-            detectStatus="⚠ OCR unavailable ("+reader.lastError+"). "
+            if(hasRead)detectStatus=""; // v60 : recos gardees
+            else detectStatus="\u26a0 OCR unavailable ("+reader.lastError+"). "
                 +"Press \"Try reading again\"; if it keeps happening, restart the overlay.";
         }else if(d.mode<0&&d.bans.isEmpty()&&d.allies.isEmpty()&&d.enemies.isEmpty()&&d.preAllies.isEmpty()&&d.preEnemies.isEmpty()){
             if(prepNow){ // draft finie puis écran de partie : discret
                 inGame=true;detectStatus="";stopAutoRead();openPanel();setCollapsed(true);return;
             }
             detectOk=false;
+            if(hasRead){detectStatus="";openPanel();return;} // v60 : pas de gros message d'erreur, recos gardees
             StringBuilder raw=new StringBuilder();
             for(int i=0;i<d.raw.size()&&i<24;i++){
                 if(i>0)raw.append(", ");
                 raw.append(d.raw.get(i));
             }
-            detectStatus="⚠ Nothing detected on this screen. Text read ("
+            detectStatus="\u26a0 Nothing detected on this screen. Text read ("
                 +d.raw.size()+" words): "
                 +(d.raw.isEmpty()?"nothing at all":raw.toString())
                 +". Diagnostic: "+reader.lastDiag+". "
@@ -440,28 +468,50 @@ public class OverlayService extends Service {
                 +"send me a screenshot of this panel, I will calibrate from it. "
                 +"Otherwise go back to the draft screen and press \"Try reading again\".";
         }else{
+            boolean newDraft=Matcher.banPhase(d)&&Matcher.filledCount(d)==0
+                &&(prepNow||inGame);
+            if(newDraft){prepNow=false;inGame=false;myPick=null;mySeat=-1;
+                st.allies.clear();st.enemies.clear();st.bans.clear();}
             hasRead=true;detectOk=d.mode>=0;
-            st.mode=d.mode;st.map=d.map;
-            st.bans.clear();st.bans.addAll(d.bans);
-            st.allies.clear();st.allies.addAll(d.allies);
-            st.enemies.clear();st.enemies.addAll(d.enemies);
+            boolean sameDraft=st.mode==d.mode&&!newDraft;
+            if(d.mode>=0){st.mode=d.mode;if(d.map>=0)st.map=d.map;}
+            if(sameDraft){
+                st.bans=mergeKeep(st.bans,d.bans,6);
+                st.allies=mergeKeep(st.allies,d.allies,3);
+                st.enemies=mergeKeep(st.enemies,d.enemies,3);
+            }else{
+                st.bans=new java.util.LinkedHashSet<>(d.bans);
+                st.allies=new java.util.LinkedHashSet<>(d.allies);
+                st.enemies=new java.util.LinkedHashSet<>(d.enemies);
+            }
             preAllies.clear();preAllies.addAll(d.preAllies);
             preEnemies.clear();preEnemies.addAll(d.preEnemies);
             if(d.nextSeat>0)st.pickPos=d.nextSeat;
             if(d.teamFirst!=null)st.teamFirst=d.teamFirst;
-            banPhaseNow=Matcher.banPhase(d);
-            prepNow=Matcher.prepPhase(d);
+            if(d.yourTurn&&d.nextSeat>0)mySeat=d.nextSeat;
+            filledA=0;filledE=0;
+            for(boolean f:d.allyLocked)if(f)filledA++;
+            for(boolean f:d.enemyLocked)if(f)filledE++;
+            filledA=Math.max(filledA,st.allies.size());
+            filledE=Math.max(filledE,st.enemies.size());
+            // V60 : son brawler identifie par son siege, build auto.
+            for(int i=0;i<3;i++)
+                if(d.allySeats[i]==mySeat&&d.allyBySlot[i]!=null
+                        &&st.allies.contains(d.allyBySlot[i]))
+                    myPick=d.allyBySlot[i];
+            banPhaseNow=Matcher.banPhase(d)&&filledA+filledE==0;
+            // Preparation verrouillee : une mauvaise lecture ne la defait pas.
+            if(Matcher.prepPhase(d)||(filledA>=3&&filledE>=3))prepNow=true;
+            if(banPhaseNow){prepNow=false;inGame=false;myPick=null;mySeat=-1;}
             if(prepNow)inGame=false;
-            else if(banPhaseNow){inGame=false;myPick=null;}
             prevTop=null;
             int filled=Matcher.filledCount(d);
             int named=d.allies.size()+d.enemies.size();
-            detectStatus=d.mode<0
-                ?"\u26a0 Mode not read, press \"Try reading again\" on the draft screen."
-                :filled>named
+            detectStatus=d.mode<0?""
+                :filled>named&&!prepNow
                 ?"\u26a0 "+(filled-named)+" locked pick(s) with no recognized name. "
                  +Portraits.lastDiag
-                :(!d.preAllies.isEmpty()||!d.preEnemies.isEmpty())
+                :(!d.preAllies.isEmpty()||!d.preEnemies.isEmpty())&&!prepNow
                 ?"Pre-pick without green tick, not counted as a pick: "
                  +String.join(", ",d.preAllies)
                  +(d.preEnemies.isEmpty()?"":" / "+String.join(", ",d.preEnemies))
@@ -574,8 +624,33 @@ public class OverlayService extends Service {
     TextView text(String s,int color,int size){TextView t=new TextView(this);t.setText(s);
         bsText(t,size,color);t.setPadding(0,dp(2),0,dp(2));return t;}
 
+    String shownSig(){
+        return st.mode+"|"+st.map+"|"+st.bans+"|"+st.allies+"|"+st.enemies
+            +"|"+preAllies+"|"+preEnemies+"|"+banPhaseNow+"|"+prepNow
+            +"|"+inGame+"|"+myPick+"|"+collapsed+"|"+hasRead+"|"+autoRead
+            +"|"+st.pickPos+"|"+st.teamFirst+"|"+corrKind
+            +"|"+(hasRead?"":detectStatus);
+    }
     void openPanel(){
-        if(panel!=null)closePanel(false); // V56 : reconstruire, contenu frais
+        // V60 (Tristan : crise d'epilepsie) : panneau deja ouvert =
+        // mise a jour en place, jamais detruit/recree. Etat identique
+        // = rien ne bouge a l'ecran.
+        if(panel!=null&&mainBox!=null){
+            String sig=shownSig();
+            panel.setVisibility(View.VISIBLE);
+            if(sig.equals(lastSig))return;
+            lastSig=sig;
+            pool=Collection.loadPool(prefs);
+            mainBox.removeAllViews();
+            buildMain(mainBox);
+            if(mainScroll!=null)
+                mainScroll.setVisibility(collapsed?View.GONE:View.VISIBLE);
+            styleCollapsed();
+            if(collapsed)applyCollLayout();
+            updateAll();
+            return;
+        }
+        lastSig=shownSig();
         pool=Collection.loadPool(prefs);
         if(bubble!=null){wm.removeView(bubble);bubble=null;}
         // V34 (retour Tristan : réduit, « je peux scroll et je peux
@@ -595,12 +670,15 @@ public class OverlayService extends Service {
         head.setBackground(grad(0xFF4DDBFF,BS_CYAN,10,0xFF000000,2));
         headLabel=new TextView(this);
         headLabel.setText("★");
+        headLabel.setSingleLine(true);
+        headLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
         bsTitle(headLabel,14,Color.WHITE);
         head.addView(headLabel,new LinearLayout.LayoutParams(0,-2,1));
         reduceBtn=chip(collapsed?"▴ Expand":"▾ Collapse",false,BS_BLUE,
             v->setCollapsed(!collapsed));
         head.addView(reduceBtn);
-        head.addView(chip("✕",false,BS_RED,v->{stopAutoRead();closePanel(false);stopSelf();}));
+        closeBtn=chip("✕",false,BS_RED,v->{stopAutoRead();closePanel(false);stopSelf();});
+        head.addView(closeBtn);
         final int[] hd=new int[4];final boolean[] dragging={false};
         head.setOnTouchListener((v,ev)->{
             switch(ev.getAction()){
@@ -716,10 +794,11 @@ public class OverlayService extends Service {
      *  demande vise le paysage. Gravité END : x = écart au bord
      *  droit, donc x = largeur - bord gauche - largeur bande. */
     public static int collWidthPx(int sw,int sh,float density,boolean game){
-        if(sw<=sh)return (int)(168*density);
-        int frac=(int)(sw*(game?0.204f:0.16f));
-        return Math.max((int)(120*density),
-            Math.min((int)(168*density),frac));
+        // V60 : largeur exacte du cadre rouge (draft 54->70 %,
+        // partie 66,6->87 %). L'ancien plafond 168 dp elargissait la
+        // bande au-dela du cadre sur son ecran, format bizarre.
+        if(sw<=sh)return (int)(150*density);
+        return (int)(sw*(game?0.204f:0.16f));
     }
     int collWidth(int sw,int sh){
         return collWidthPx(sw,sh,
@@ -748,6 +827,15 @@ public class OverlayService extends Service {
             getResources().getDisplayMetrics().density,inGame);
         return Math.max(0,Math.min(Math.max(0,sh-dp(52)),v));
     }
+    void applyCollLayout(){
+        if(panel==null||panelLp==null||!collapsed)return;
+        int sw=getResources().getDisplayMetrics().widthPixels;
+        int sh=getResources().getDisplayMetrics().heightPixels;
+        panelLp.width=collWidth(sw,sh);panelLp.height=-2;
+        panelLp.gravity=Gravity.TOP|Gravity.END;
+        panelLp.x=collXFor(sw);panelLp.y=collYFor(sh);
+        wm.updateViewLayout(panel,panelLp);
+    }
     /** Mémorise la position courante dans l'état courant (v30). */
     void savePanelPos(){
         if(panelLp==null)return;
@@ -769,7 +857,7 @@ public class OverlayService extends Service {
     void setCollapsed(boolean c){
         if(c)panelFocusable(false,null); // réduit : jamais le clavier
         if(panel!=null&&mainBox!=null)savePanelPos(); // état sortant
-        collapsed=c;
+        collapsed=c;lastSig=null;
         if(panel==null||mainBox==null)return;
         if(mainScroll!=null)mainScroll.setVisibility(c?View.GONE:View.VISIBLE);
         if(reduceBtn!=null)reduceBtn.setText(c?"▴ Expand":"▾ Collapse");
@@ -793,13 +881,27 @@ public class OverlayService extends Service {
      *  pendant les games, même réduit, beaucoup moins visible). */
     void styleCollapsed(){
         if(panelLp==null)return;
-        panelLp.alpha=collapsed?(inGame?0.15f:prepNow?0.35f:0.55f):1f;
-        if(rootBox!=null)rootBox.setBackground(collapsed
-            ?chunky(0x00000000,14,0x00000000,0)
-            :grad(0xF20E2A66,0xF2071233,18,0xFF000000,3));
-        if(headBox!=null)headBox.setBackground(collapsed
-            ?chunky(0x33000000,10,0x00000000,0)
-            :grad(0xFF4DDBFF,BS_CYAN,10,0xFF000000,2));
+        // V60 (Tristan : reduit format bizarre, pas pratique et moche) :
+        // pilule navy lisible, un seul bouton, pas de croix, texte en
+        // une ligne. Discret en partie, lisible en draft.
+        panelLp.alpha=collapsed?(inGame?0.45f:0.92f):1f;
+        if(rootBox!=null){
+            rootBox.setBackground(collapsed
+                ?chunky(0x00000000,18,0x00000000,0)
+                :grad(0xF20E2A66,0xF2071233,18,0xFF000000,3));
+            if(collapsed)rootBox.setPadding(0,0,0,0);
+            else rootBox.setPadding(dp(7),dp(6),dp(7),dp(7));
+        }
+        if(headBox!=null){
+            headBox.setBackground(collapsed
+                ?chunky(0xE6071233,18,BS_CYAN,1)
+                :grad(0xFF4DDBFF,BS_CYAN,10,0xFF000000,2));
+            if(collapsed)headBox.setPadding(dp(10),dp(3),dp(4),dp(3));
+            else headBox.setPadding(dp(8),dp(2),dp(4),dp(2));
+        }
+        if(closeBtn!=null)
+            closeBtn.setVisibility(collapsed?View.GONE:View.VISIBLE);
+        if(headLabel!=null)headLabel.setTextSize(collapsed?12:14);
         if(reduceBtn!=null)reduceBtn.setText(collapsed?"▴":"▾ Collapse");
     }
 
@@ -821,8 +923,10 @@ public class OverlayService extends Service {
         LinearLayout.LayoutParams rlp=new LinearLayout.LayoutParams(-1,dp(46));
         rlp.setMargins(0,dp(6),0,dp(4));readBtn.setLayoutParams(rlp);
         root.addView(readBtn);
-        if(!detectStatus.isEmpty())
+        if(!detectStatus.isEmpty()&&!hasRead)
             root.addView(text(detectStatus,0xFFFF8A80,12));
+        else if(!detectStatus.isEmpty()&&detectStatus.startsWith("\u26a0"))
+            root.addView(text(detectStatus,0xFFFFD54F,11));
         // Échec de lecture : montrer ce qui a été capturé, pour distinguer
         // capture noire / mauvais écran / OCR qui rate les noms.
         if(lastFrame!=null&&!hasRead&&!detectStatus.isEmpty()&&!reading){
@@ -855,53 +959,63 @@ public class OverlayService extends Service {
         st.unavailable.addAll(preAllies);st.unavailable.addAll(preEnemies);
         st.personal=History.bonus(prefs.getStringSet("history",new HashSet<>()),
             Data.MODES[st.mode],Data.MAPS[st.mode][st.map]);
-        // V47 (demandes Tristan) : draft finie, préparation des
-        // builds. Plus de suggestions de pick, seulement le
-        // pourcentage de win et le build à prendre.
-        if(prepNow||(st.allies.size()>=3&&st.enemies.size()>=3)){
+        // V47/V60 : draft finie, preparation. Build et conseils
+        // toujours affiches, sans appui manuel : son brawler est
+        // identifie par son siege ; si le siege est inconnu, les
+        // builds des 3 allies sont affiches, le sien est dedans.
+        if(prepNow||(st.allies.size()>=3&&st.enemies.size()>=3)
+                ||(filledA>=3&&filledE>=3)){
             double wp=SeasonStats.winProb(st.mode,st.map,st.allies,st.enemies);
             recoBox.addView(label("Draft done \u00b7 prep"));
             if(wp>=0){
                 int pct=(int)Math.round(wp*100);
                 recoBox.addView(compactCard("Win chance: "+pct+"%",
-                    "Ranked season model, no elo. "
-                    +String.join(", ",st.allies)+" vs "
+                    String.join(", ",st.allies)+" vs "
                     +String.join(", ",st.enemies)+".",
                     0xFF1B5E20,0xFFE8F5E9));
                 prevTop=pct+"% win";
                 if(collapsed&&headLabel!=null)
                     headLabel.setText("\u2605 "+pct+"%");
             }
-            // V48 (demande Tristan) : conseils en game pendant la
-            // préparation, avec le pourcentage de win et le build.
-            // Courts : focus, attention, façon de jouer. Personnalisés
-            // dès qu'il a appuyé sur son brawler.
-            List<String> advice=Engine.gameAdvice(st,
-                myPick!=null&&st.allies.contains(myPick)?myPick:null);
-            if(!advice.isEmpty())
-                recoBox.addView(compactCard("In-game tips",
-                    String.join("\n",advice),0xFF263238,0xFFECEFF1));
-            if(myPick==null||!st.allies.contains(myPick)){
-                recoBox.addView(text("Press your brawler for its build:",
-                    0xFFB0BEC5,12));
-                LinearLayout row=new LinearLayout(this);
-                for(String n:new ArrayList<>(st.allies))
-                    row.addView(chip(n,false,BS_BLUE,
-                        v->{myPick=n;updateAll();}));
-                recoBox.addView(row);
-            }else{
+            boolean mine=myPick!=null&&st.allies.contains(myPick);
+            if(mine){
                 String load=Loadouts.advice(st,myPick);
                 recoBox.addView(compactCard("Build "+myPick,
                     (load!=null?load:"unknown data")+" \u2022 Gears: "
                         +Loadouts.gearsAdvice(st,myPick),
                     0xFF4A148C,0xFFF3E5F5));
+            }else{
+                StringBuilder sb=new StringBuilder();
+                for(String n:st.allies){
+                    String load=Loadouts.advice(st,n);
+                    if(sb.length()>0)sb.append("\n");
+                    sb.append(n).append(": ")
+                      .append(load!=null?load:"unknown data")
+                      .append(" \u2022 Gears: ")
+                      .append(Loadouts.gearsAdvice(st,n));
+                }
+                recoBox.addView(compactCard("Builds (press yours)",
+                    sb.length()>0?sb.toString():"allies not read yet",
+                    0xFF4A148C,0xFFF3E5F5));
                 LinearLayout row=new LinearLayout(this);
-                row.addView(chip("Change brawler",false,
-                    v->{myPick=null;updateAll();}));
-                row.addView(chip("Game started: collapse",false,BS_GREEN,
-                    v->{inGame=true;setCollapsed(true);}));
+                for(String n:new ArrayList<>(st.allies))
+                    row.addView(chip(n,false,BS_BLUE,
+                        v->{myPick=n;lastSig=null;openPanel();}));
                 recoBox.addView(row);
             }
+            List<String> advice=Engine.gameAdvice(st,mine?myPick:null);
+            if(advice.isEmpty())
+                advice=java.util.Collections.singletonList(
+                    "Play: hold your lane, play the "+Data.MODES[st.mode]
+                    +" objective, do not feed their counter-pick.");
+            recoBox.addView(compactCard("In-game tips",
+                String.join("\n",advice),0xFF263238,0xFFECEFF1));
+            LinearLayout row2=new LinearLayout(this);
+            if(mine)row2.addView(chip("Change brawler",false,
+                v->{myPick=null;lastSig=null;openPanel();}));
+            row2.addView(chip("Game started: collapse",false,BS_GREEN,
+                v->{inGame=true;lastSig=null;setCollapsed(true);openPanel();}));
+            recoBox.addView(row2);
             return;
         }
         // V36 (Tristan : trop d'infos dans l'overlay) : phase de ban
