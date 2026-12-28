@@ -468,7 +468,11 @@ public class Portraits {
         float[] banOff={-0.01f,-0.0075f,-0.005f,-0.0025f,0,0.0025f,0.005f,0.0075f,0.01f};
         float[] banDy=new float[banOff.length];
         for(int i=0;i<banOff.length;i++)banDy[i]=banOff[i]*aspect;
-        float[] banWs={0.038f,0.042f,0.046f,0.050f,0.055f};
+        // V44 : grille de tailles décalée vers le bas (0,036 remplace
+        // 0,055, jamais le meilleur crop). Avec le recalage signe
+        // interdit : 288/312 bans étiquetés, captures 24/24. Un prior
+        // offset testé donnait 287/312 en cumul, écarté.
+        float[] banWs={0.036f,0.038f,0.042f,0.046f,0.050f};
         float[] banHs=new float[banWs.length];
         for(int i=0;i<banWs.length;i++)banHs[i]=banWs[i]*aspect;
         // Bans d'abord, exclusion par camp (même ban des deux côtés possible).

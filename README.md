@@ -1,5 +1,17 @@
 # Brawl Draft Overlay
 
+V44 : grille de tailles des crops de ban décalée vers le bas
+(0,036 remplace 0,055, jamais le meilleur crop). Mesuré sur
+312 bans étiquetés (anciens écrans vidéo, écrans supplémentaires,
+15 écrans anglais, captures de Tristan) : 276/312 en v42,
+281/312 en v43, 288/312 en v44. Détail v44 : anciens écrans
+115/120, écrans supplémentaires 68/78, écrans anglais 81/90,
+captures 24/24. Un prior offset pénalisant les crops loin du
+centre nominal donnait 118/120 sur les anciens écrans sans
+recalage, mais 287/312 en cumul avec recalage : écarté, le
+cumul tailles+recalage reste le meilleur ensemble. Test
+tests/V44Test.java vert. Non testé sur son Redmi.
+
 V43 : lecture de draft entraînée sur vidéos (28 déc. 2026,
 demande Tristan « Entraîne toi encore a lire sur des videos »,
 jeu en anglais). 15 écrans ranked anglais étiquetés à la main
