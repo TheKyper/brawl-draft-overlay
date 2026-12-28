@@ -1,3 +1,20 @@
+V63 : capture reelle Tristan 28 dec. 2026, Bounty Layer Cake,
+BAN A BRAWLER TURN 6 s, aucune proposition, clignotement,
+reduit trop opaque. Causes : la premiere lecture attendait
+l'OCR complet du panneau gauche puis les portraits avant tout
+affichage, en payant en plus l'initialisation Tesseract et le
+chargement des templates pendant la phase ban ; le panneau
+etait masque 160 ms a chaque capture alors qu'il couvre la
+grille de droite, jamais les zones lues ; reduit a 92 %
+d'opacite en draft. Correctifs : etape rapide bandeau +
+haut-gauche + colonne des badges de siege, proposition de bans
+affichee immediatement, lecture complete ensuite ; OCR et
+templates prechauffes au demarrage de l'overlay ; panneau
+jamais masque en draft, masquage reserve aux scans collection
+et detail ; fond du reduit translucide, 55 % draft, 40 %
+preparation, 30 % partie, texte opaque. Test tests/V63Test.java
+vert, V62 et V61 verts. Non teste sur son Redmi.
+
 V61 : video reelle Tristan 28 dec. 2026 au soir, Gem Grab
 Undermine. Frames analysees : draft finie (Surge locke siege 5),
 puis FINAL PREPARATION 15 s, overlay alternant YOUR 3 PICKS et

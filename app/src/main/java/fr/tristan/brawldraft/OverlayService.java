@@ -100,6 +100,7 @@ public class OverlayService extends Service {
             startForeground(1,notif(),android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         else startForeground(1,notif());
         reader=new ScreenReader(this);
+        reader.warmUp(); // v63 : OCR + portraits prets avant la draft
         // Pack portraits : sans lui, picks et bans en portraits ne
         // sont jamais lus. Téléchargement auto en arrière-plan si
         // absent (v34 : Tristan ne l'avait peut-être pas).
@@ -128,7 +129,7 @@ public class OverlayService extends Service {
                 if(!reader.ready())throw new IllegalStateException("capture did not start");
                 detectStatus="Capture allowed, reading now…";
                 if(pendingRead){pendingRead=false;
-                    new Handler(Looper.getMainLooper()).postDelayed(()->readScreen(scanMode),700);}
+                    new Handler(Looper.getMainLooper()).postDelayed(()->readScreen(scanMode),150);} // v63 : phase ban courte
                 else openPanel();
             }catch(Exception e){
                 pendingRead=false;detectOk=false;
@@ -172,11 +173,15 @@ public class OverlayService extends Service {
     /** V56 : panneau masqué le temps de la capture seulement, pas
      *  détruit : moins de clignotement en lecture continue. */
     void hideForCapture(){
-        // V60 (Tristan : « on dirait que l'overlay fait une crise
-        // d'epilepsie ») : reduit, la bande est hors des zones lues
-        // (mode/map, picks, bans), on ne la masque plus du tout.
-        // Ouvert, masquage bref seulement, le panneau couvre la grille.
-        hiddenForCapture=!collapsed;
+        // V63 (Tristan : « clignote toujours », capture Bounty
+        // Layer Cake) : en draft, le panneau ouvert couvre la
+        // grille de droite, jamais les zones lues (bandeau centre,
+        // allies a gauche, ennemis en bas a gauche, pins de ban
+        // pres des slots). Le masquer a chaque capture ne servait
+        // qu'a le faire clignoter toutes les 3 s en lecture
+        // continue. Masquage seulement pour les scans collection
+        // et detail, ou le panneau couvre les noms a lire.
+        hiddenForCapture=scanMode!=0&&!collapsed;
         if(hiddenForCapture&&panel!=null)panel.setVisibility(View.INVISIBLE);
         if(bubble!=null)bubble.setVisibility(View.INVISIBLE);
     }
@@ -197,7 +202,7 @@ public class OverlayService extends Service {
             final int token=++readToken;
             armReadTimeout(token);
             new Handler(Looper.getMainLooper()).postDelayed(
-                ()->shootA11y(token,0),160);
+                ()->shootA11y(token,0),hiddenForCapture?160:0);
             return;
         }
         if(!reader.ready()){
@@ -219,8 +224,9 @@ public class OverlayService extends Service {
         hideForCapture();
         final int token=++readToken;
         armReadTimeout(token);
+        final boolean waitHide=hiddenForCapture;
         new Thread(()->{
-            try{Thread.sleep(160);}catch(Exception ignored){}
+            try{Thread.sleep(waitHide?160:0);}catch(Exception ignored){}
             Bitmap bmp=null;
             for(int n=0;n<5&&bmp==null;n++){
                 bmp=reader.grab();
@@ -279,7 +285,12 @@ public class OverlayService extends Service {
         }
         new Thread(()->{
             final List<Matcher.Word> words=(frame==null||coll==0)?null:reader.readWordsCollection(frame);
-            Matcher.Detected d=(frame==null||coll!=0)?null:reader.read(frame);
+            // V63 : proposition des le bandeau lu (phase ban),
+            // la lecture complete affine ensuite.
+            Matcher.Detected d=(frame==null||coll!=0)?null
+                :reader.read(frame,part->new Handler(Looper.getMainLooper())
+                    .post(()->{if(token==readToken&&reading)
+                        applyDetected(part,true);}));
             new Handler(Looper.getMainLooper()).post(()->{
                 if(token!=readToken)return;
                 reading=false;
@@ -444,7 +455,8 @@ public class OverlayService extends Service {
         if(old!=null)for(String s:old)if(out.size()<max)out.add(s);
         return out.size()<=max?out:new java.util.LinkedHashSet<>(neu);
     }
-    void applyDetected(Matcher.Detected d){
+    void applyDetected(Matcher.Detected d){applyDetected(d,false);}
+    void applyDetected(Matcher.Detected d,boolean partial){
         corrKind=null;corrName=null;
         if(d==null){
             detectOk=false;
@@ -529,7 +541,7 @@ public class OverlayService extends Service {
         // V61 : ecran de preparation statique. Deux lectures suffisent
         // (build et conseils affiches), on arrete la boucle : plus de
         // masquage/reapparition pendant les 15 s de preparation.
-        if(prepNow&&autoRead&&++prepReads>=2){stopAutoRead();lastSig=null;openPanel();}
+        if(!partial&&prepNow&&autoRead&&++prepReads>=2){stopAutoRead();lastSig=null;openPanel();}
     }
     Notification notif(){
         String ch="overlay";
@@ -891,12 +903,20 @@ public class OverlayService extends Service {
      *  bandeau transparents, fenêtre à 55 % d'opacité en draft,
      *  35 % en préparation, 15 % en partie (v47, demande Tristan :
      *  pendant les games, même réduit, beaucoup moins visible). */
+    /** V63 : fond du reduit, alpha selon la phase. */
+    public static int collBgColor(boolean game,boolean prep){
+        int a=game?0x4D:prep?0x66:0x8C; // 30 % / 40 % / 55 %
+        return (a<<24)|0x071233;
+    }
     void styleCollapsed(){
         if(panelLp==null)return;
         // V60 (Tristan : reduit format bizarre, pas pratique et moche) :
         // pilule navy lisible, un seul bouton, pas de croix, texte en
         // une ligne. Discret en partie, lisible en draft.
-        panelLp.alpha=collapsed?(inGame?0.45f:0.92f):1f;
+        // V63 (Tristan : « le reduit est trop opaque ») : fenetre a
+        // 100 %, fond translucide, texte opaque et lisible. Draft
+        // 55 % de fond, preparation 40 %, partie 30 %.
+        panelLp.alpha=1f;
         if(rootBox!=null){
             rootBox.setBackground(collapsed
                 ?chunky(0x00000000,18,0x00000000,0)
@@ -906,7 +926,7 @@ public class OverlayService extends Service {
         }
         if(headBox!=null){
             headBox.setBackground(collapsed
-                ?chunky(0xE6071233,18,BS_CYAN,1)
+                ?chunky(collBgColor(inGame,prepNow),18,BS_CYAN,1)
                 :grad(0xFF4DDBFF,BS_CYAN,10,0xFF000000,2));
             if(collapsed)headBox.setPadding(dp(10),dp(3),dp(4),dp(3));
             else headBox.setPadding(dp(8),dp(2),dp(4),dp(2));
@@ -914,7 +934,8 @@ public class OverlayService extends Service {
         if(closeBtn!=null)
             closeBtn.setVisibility(collapsed?View.GONE:View.VISIBLE);
         if(headLabel!=null)headLabel.setTextSize(collapsed?12:14);
-        if(reduceBtn!=null)reduceBtn.setText(collapsed?"▴":"▾ Collapse");
+        if(reduceBtn!=null){reduceBtn.setText(collapsed?"▴":"▾ Collapse");
+            reduceBtn.setAlpha(collapsed?0.75f:1f);}
     }
 
     // ---------- Écran principal : lecture d'écran uniquement ----------

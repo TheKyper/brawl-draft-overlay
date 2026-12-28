@@ -31,6 +31,18 @@ public class ScreenReader {
 
     public ScreenReader(Context c){ctx=c;}
     public boolean ready(){return projection!=null&&reader!=null;}
+    /** V63 : resultat partiel des que mode/map et phase sont lus
+     *  (petits crops), avant l'OCR complet et les portraits. En
+     *  phase ban il reste quelques secondes : la proposition de
+     *  bans doit s'afficher tout de suite, pas apres tout. */
+    public interface PartialListener{void onPartial(Matcher.Detected d);}
+    /** V63 : OCR et templates prechauffes au demarrage de l'overlay.
+     *  La premiere lecture payait copie des donnees Tesseract,
+     *  initialisation du moteur et chargement du pack portraits
+     *  pendant la phase ban : rien n'arrivait a temps. */
+    public void warmUp(){
+        new Thread(()->{initTess();Portraits.load(ctx);}).start();
+    }
 
     public void start(MediaProjection p){
         stop();
@@ -110,7 +122,8 @@ public class ScreenReader {
      * PSM 6 non inversé, bandeau haut large PSM 12. lastDiag dit
      * quelle passe a lu quoi, affiché en cas d'échec.
      */
-    public Matcher.Detected read(Bitmap bmp){
+    public Matcher.Detected read(Bitmap bmp){return read(bmp,null);}
+    public Matcher.Detected read(Bitmap bmp,PartialListener partial){
         long t0=System.currentTimeMillis();
         StringBuilder diag=new StringBuilder();
         int W0=bmp.getWidth(),H0=bmp.getHeight();
@@ -141,9 +154,29 @@ public class ScreenReader {
                 tlw.getWidth()*3/2,tlw.getHeight()*3/2,true);
             List<Matcher.Word> tw=readWords(tlBig,6,false,false);
             if(tw!=null)addShifted(fw,tw,0f,0f,0.36f,0.13f);
+            // V63 (capture reelle Tristan, Bounty Layer Cake, phase
+            // ban 6 s, aucune proposition) : la lecture attendait
+            // l'OCR du grand panneau gauche puis les portraits
+            // avant tout affichage. Etape rapide d'abord : bandeau,
+            // haut-gauche et colonne des badges de siege seulement,
+            // proposition de bans affichee immediatement. Le reste
+            // (panneau gauche, portraits) complete ensuite.
+            Bitmap seats=Bitmap.createBitmap(bmp,(int)(W0*0.26f),
+                (int)(H0*0.10f),(int)(W0*0.11f),(int)(H0*0.65f));
+            List<Matcher.Word> sw2=readWords(seats,11,false);
+            if(sw2!=null)addShifted(fw,sw2,0.26f,0.10f,0.11f,0.65f);
+            fw=dedupe(fw);
+            Matcher.Detected quick=Matcher.detect(fw);
+            if(quick.mode>=0&&partial!=null){
+                try{partial.onPartial(quick.copy());}catch(Exception ignored){}
+            }
             Bitmap left=Bitmap.createBitmap(bmp,0,(int)(H0*0.10f),
                 (int)(W0*0.37f),(int)(H0*0.88f));
-            List<Matcher.Word> lw=readWords(left,11,false);
+            // V63 : panneau gauche reduit a 70 %, les badges et
+            // pseudos restent lisibles, l'OCR coute moitie moins.
+            Bitmap leftSmall=Bitmap.createScaledBitmap(left,
+                left.getWidth()*7/10,left.getHeight()*7/10,true);
+            List<Matcher.Word> lw=readWords(leftSmall,11,false);
             if(lw!=null)addShifted(fw,lw,0f,0.10f,0.37f,0.88f);
             fw=dedupe(fw);
             Matcher.Detected fast=Matcher.detect(fw);

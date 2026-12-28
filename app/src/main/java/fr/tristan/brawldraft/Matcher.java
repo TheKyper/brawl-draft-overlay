@@ -43,6 +43,26 @@ public class Matcher {
         // Tristan via son siege, sans appui manuel en preparation.
         public String[] allyBySlot=new String[3], enemyBySlot=new String[3];
         public List<String> raw=new ArrayList<>();
+        // V63 : copie pour le resultat partiel rapide (bandeau lu),
+        // pendant que la lecture complete continue en arriere-plan
+        // sur l'objet d'origine sans course avec l'affichage.
+        public Detected copy(){
+            Detected d=new Detected();
+            d.mode=mode;d.map=map;d.nextSeat=nextSeat;d.teamFirst=teamFirst;
+            d.yourTurn=yourTurn;d.banTurn=banTurn;d.finalPrep=finalPrep;
+            d.filledKnown=filledKnown;
+            d.allySeats=allySeats.clone();d.enemySeats=enemySeats.clone();
+            d.allyFilled=allyFilled.clone();d.enemyFilled=enemyFilled.clone();
+            d.allyLocked=allyLocked.clone();d.enemyLocked=enemyLocked.clone();
+            d.bans=new LinkedHashSet<>(bans);
+            d.allies=new LinkedHashSet<>(allies);
+            d.enemies=new LinkedHashSet<>(enemies);
+            d.preAllies=new LinkedHashSet<>(preAllies);
+            d.preEnemies=new LinkedHashSet<>(preEnemies);
+            d.allyBySlot=allyBySlot.clone();d.enemyBySlot=enemyBySlot.clone();
+            d.raw=new ArrayList<>(raw);
+            return d;
+        }
     }
 
     static String norm(String s){
