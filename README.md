@@ -1,5 +1,17 @@
 # Brawl Draft Overlay
 
+V48 : conseils en game pendant la préparation (demande Tristan
+28 déc. 2026, après le vocal de Maxime sur son overlay Claude :
+conseils sur la game, qui focus, de qui se méfier). Carte
+« Conseils en game » affichée en préparation avec le pourcentage
+de win et le build, trois lignes courtes, noms en anglais :
+Focus (ennemi à tomber en premier, counter de Tristan, support
+ou thrower en priorité, pas le tank), Attention (celui qui le
+counter, sinon plus grosse menace), Joue (lane, combo allié,
+objectif du mode). Conseils d'équipe avant l'appui sur son
+brawler, personnalisés ensuite. Test tests/V48Test.java vert,
+V47 vert. Non testé sur son Redmi.
+
 V47 : entraînement saison continué + préparation (demandes Tristan
 28 déc. 2026 : « Continue a l'entrainer, est ce que ça sert
 vraiment a savoir quoi pick ? », « Donne moi le pourcentage de

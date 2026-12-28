@@ -650,6 +650,81 @@ public class Engine {
         out.add(obj);
         return out;
     }
+    /** Conseils en game pendant la préparation (v48, demande Tristan
+     *  28 déc. 2026, comme l'overlay de Maxime : qui focus, de qui se
+     *  méfier, quoi jouer selon le matchup). Trois lignes courtes,
+     *  noms en anglais. myPick peut être null avant qu'il appuie sur
+     *  son brawler : conseils d'équipe, puis personnalisés. */
+    public static List<String> gameAdvice(State s,String myPick){
+        List<String> out=new ArrayList<>();
+        if(s.enemies.isEmpty())return out;
+        Set<String> mine=myPick!=null&&Data.COUNTERS.get(myPick)!=null
+            ?Data.COUNTERS.get(myPick):Collections.emptySet();
+        // Focus : l'ennemi à tomber en premier. On favorise celui que
+        // Tristan counter, les supports qui soignent et les throwers
+        // qui zonent, on évite de focus le tank et celui qui le counter.
+        String focus=null;double best=-1e9;String focusWhy="";
+        for(String e:s.enemies){
+            Data.B eb=Data.BY_NAME.get(e);if(eb==null)continue;
+            double sc=eb.meta+SeasonStats.banThreat(s.mode,s.map,e)*40;
+            String why="plus grosse menace en face";
+            if(mine.contains(e)){sc+=34;why="tu le counters";}
+            else for(String a:s.allies){
+                Set<String> c=Data.COUNTERS.get(a);
+                if(c!=null&&c.contains(e)){sc+=11;why=a+" le counter";break;}
+            }
+            if(eb.cls==Data.SUPPORT||Data.has(e,Data.T_HEAL)){
+                sc+=15;if(!mine.contains(e))why="support, coupe le heal d'abord";}
+            if(eb.cls==Data.THROWER){sc+=9;
+                if(!mine.contains(e))why="thrower, ne le laisse pas zoner";}
+            if(eb.cls==Data.TANK)sc-=13;
+            Set<String> ec=Data.COUNTERS.get(e);
+            if(myPick!=null&&ec!=null&&ec.contains(myPick))sc-=22;
+            if(sc>best){best=sc;focus=e;focusWhy=why;}
+        }
+        if(focus!=null)out.add("Focus : "+focus+" · "+focusWhy+".");
+        // Attention : de qui se méfier. D'abord celui qui counter
+        // Tristan, sinon la plus grosse menace restante.
+        String danger=counterAlert(s,myPick);String dangerWhy=null;
+        if(danger!=null)dangerWhy="il te counter, garde tes distances";
+        if(danger==null){
+            double bd=-1e9;
+            for(String e:s.enemies){
+                if(e.equals(focus))continue;
+                Data.B eb=Data.BY_NAME.get(e);if(eb==null)continue;
+                double sc=eb.meta+SeasonStats.banThreat(s.mode,s.map,e)*40;
+                if(eb.cls==Data.SPACE||Data.has(e,Data.T_INVIS))sc+=8;
+                if(sc>bd){bd=sc;danger=e;}
+            }
+            if(danger!=null){
+                Data.B db=Data.BY_NAME.get(danger);
+                dangerWhy=db.cls==Data.THROWER?"thrower derrière les murs, contourne-le"
+                    :Data.has(danger,Data.T_INVIS)?"peut arriver invisible, garde ton gadget"
+                    :db.cls==Data.SPACE?"peut te jump dessus, reste groupé"
+                    :Data.has(danger,Data.T_CC)?"son contrôle peut te lock, joue les murs"
+                    :"plus gros dégâts en face, ne trade pas seul";
+            }
+        }
+        if(danger!=null)out.add("Attention : "+danger+" · "+dangerWhy+".");
+        // Joue : lane de Tristan si connue, combo allié, objectif mode.
+        StringBuilder play=new StringBuilder("Joue : ");
+        int lane=myPick!=null?Data.laneOf(s.mode,s.map,myPick):-1;
+        if(lane==0)play.append("mid. ");
+        else if(lane==1)play.append("side lane, gagne ton duel. ");
+        for(Object[] cb:Data.COMBOS){
+            if(s.allies.contains((String)cb[0])&&s.allies.contains((String)cb[1])){
+                play.append("Combo ").append(cb[0]).append(" + ")
+                    .append(cb[1]).append(". ");break;}
+        }
+        play.append(s.mode==0?"Protège le porteur de gemmes."
+            :s.mode==1?"Crée l'ouverture avant de tirer."
+            :s.mode==2?"Dégâts au coffre d'abord."
+            :s.mode==3?"Tiens la zone, pas de chase."
+            :s.mode==4?"Pas de première étoile offerte."
+            :"Première élimination décisive.");
+        out.add(play.toString());
+        return out;
+    }
     /** Ennemi qui counter directement le pick envisagé, ou null. */
     public static String counterAlert(State s,String envisaged){
         if(envisaged==null)return null;

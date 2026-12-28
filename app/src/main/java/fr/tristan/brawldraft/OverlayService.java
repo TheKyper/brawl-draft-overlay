@@ -702,6 +702,15 @@ public class OverlayService extends Service {
                 if(collapsed&&headLabel!=null)
                     headLabel.setText("\u2605 "+pct+" %");
             }
+            // V48 (demande Tristan) : conseils en game pendant la
+            // préparation, avec le pourcentage de win et le build.
+            // Courts : focus, attention, façon de jouer. Personnalisés
+            // dès qu'il a appuyé sur son brawler.
+            List<String> advice=Engine.gameAdvice(st,
+                myPick!=null&&st.allies.contains(myPick)?myPick:null);
+            if(!advice.isEmpty())
+                recoBox.addView(compactCard("Conseils en game",
+                    String.join("\n",advice),0xFF263238,0xFFECEFF1));
             if(myPick==null||!st.allies.contains(myPick)){
                 recoBox.addView(text("Appuie sur ton brawler pour son build :",
                     0xFFB0BEC5,12));
