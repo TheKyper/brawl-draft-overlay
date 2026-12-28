@@ -102,6 +102,48 @@ public class PoolUi {
             }).start();
         });
         sec.addView(importBtn);
+        // v52 : import sans clé depuis Brawl Time Ninja (tag seul,
+        // hypercharges et buffies inclus, absents de l'API officielle).
+        Button siteBtn=BsStyle.button(ctx,
+            "Import from Brawl Time Ninja (no key needed)",
+            BsStyle.GREEN,0xFF1B7A12,16);
+        siteBtn.setOnClickListener(v->{
+            String tag=ApiImport.normalizeTag(tagIn.getText().toString());
+            if(tag==null){importStatus.setText("Invalid tag: copy it from "
+                +"your in-game profile (it starts with #).");return;}
+            prefs.edit().putString("apiTag","#"+tag).apply();
+            siteBtn.setEnabled(false);
+            importStatus.setText("Importing from Brawl Time Ninja…");
+            new Thread(()->{
+                try{
+                    ApiImport.Result r=ApiImport.fetchSite(tag);
+                    Map<String,Collection.Info> coll=Collection.load(prefs);
+                    List<String> changes=ApiImport.mergeApi(coll,r.found,
+                        System.currentTimeMillis()/1000);
+                    Collection.save(prefs,coll);
+                    int added=0;
+                    for(Map.Entry<String,Collection.Info> e:r.found.entrySet())
+                        if(e.getValue().power==11&&pool.add(e.getKey()))added++;
+                    save();
+                    Collection.recordChanges(prefs,changes,true);
+                    String msg="✅ "+r.name+": "+r.found.size()+" brawlers imported, "
+                        +r.power11+" at level 11 ("+added+" added to pool), "
+                        +changes.size()+" change(s) saved."
+                        +(r.unknown.isEmpty()?"":" Not recognized: "+r.unknown);
+                    ((android.app.Activity)ctx).runOnUiThread(()->{
+                        siteBtn.setEnabled(true);
+                        importStatus.setText(msg); fill();});
+                }catch(Exception e){
+                    ((android.app.Activity)ctx).runOnUiThread(()->{
+                        siteBtn.setEnabled(true);
+                        importStatus.setText("❌ "+e.getMessage());});
+                }
+            }).start();
+        });
+        sec.addView(siteBtn);
+        sec.addView(text("No key route: your public Brawl Time Ninja "
+            +"profile is read with your tag only. It also brings "
+            +"Hypercharges and Buffies, which the official API hides.",14));
         Button devBtn=BsStyle.button(ctx,
             "Create my API key (developer.brawlstars.com)",
             BsStyle.BLUE,0xFF003399,14);

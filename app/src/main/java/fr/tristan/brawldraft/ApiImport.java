@@ -144,6 +144,105 @@ public class ApiImport {
         return changes;
     }
 
+    // ---- Import sans clé depuis un site public (v52, demande Tristan
+    // 28 déc. 2026 : « Est ce que tu peux pas tirer les données de mes
+    // brawlers de ce site ? »). Brawl Time Ninja affiche le profil
+    // complet par tag seul, données embarquées en JSON dans la page :
+    // niveau, gadgets, star powers, gears, ET hypercharges + buffies,
+    // que l'API officielle ne donne pas. Aucune clé, aucun compte.
+    // Le tag reste saisi par Tristan, jamais codé en dur ni publié.
+    public static final String SITE="https://brawltime.ninja/profile/";
+
+    /** Extrait l'objet JSON équilibré qui commence à l'index donné. */
+    static String balanced(String s,int start){
+        int depth=0; boolean inStr=false,esc=false;
+        for(int i=start;i<s.length();i++){
+            char c=s.charAt(i);
+            if(inStr){
+                if(esc)esc=false;
+                else if(c=='\\')esc=true;
+                else if(c=='"')inStr=false;
+            }else if(c=='"')inStr=true;
+            else if(c=='{')depth++;
+            else if(c=='}'&&--depth==0)return s.substring(start,i+1);
+        }
+        return null;
+    }
+
+    /** Parse la page profil Brawl Time Ninja : cherche le dictionnaire
+     *  "brawlers" dont les entrées portent un niveau (power). */
+    public static Result parseSite(String html){
+        Result r=new Result();
+        int t=html.indexOf("<title>");
+        if(t>=0){
+            int e=html.indexOf(" Brawl Stars Profile",t);
+            if(e>t)r.name=html.substring(t+7,e).trim();
+        }
+        String needle="\"brawlers\":{";
+        for(int at=html.indexOf(needle);at>=0;at=html.indexOf(needle,at+1)){
+            String js=balanced(html,at+needle.length()-1);
+            if(js==null)continue;
+            Map<String,Object> dict;
+            try{dict=Json.obj(Json.parse(js));}catch(Exception ex){continue;}
+            boolean hasPower=false;
+            for(Object v:dict.values())
+                if(v instanceof Map&&((Map<?,?>)v).containsKey("power"))
+                    {hasPower=true;break;}
+            if(!hasPower)continue;
+            for(Object v:dict.values()){
+                if(!(v instanceof Map))continue;
+                Map<String,Object> b=Json.obj(v);
+                String apiName=Json.str(b,"name","");
+                String name=canonical(apiName);
+                if(name==null){if(!apiName.isEmpty())r.unknown.add(apiName);continue;}
+                Collection.Info i=new Collection.Info();
+                int power=(int)Json.num(b,"power",-1);
+                if(power>0)i.power=Math.min(11,power);
+                i.gadgets=count(b,"gadgets",2);
+                i.stars=count(b,"starPowers",2);
+                i.gears=count(b,"gears",2);
+                i.gearNames=gearNames(b);
+                i.hyper=count(b,"hyperCharges",1);
+                Object buff=b.get("buffies");
+                if(buff instanceof Map){
+                    int n=0;
+                    for(Object x:((Map<?,?>)buff).values())
+                        if(Boolean.TRUE.equals(x))n++;
+                    i.buffies=Math.min(3,n);
+                }
+                r.found.put(name,i);
+                if(i.power==11)r.power11++;
+            }
+            if(!r.found.isEmpty())return r;
+        }
+        return r;
+    }
+
+    /** Récupère le profil public par tag seul, sans clé API. */
+    public static Result fetchSite(String tag)throws Exception{
+        HttpURLConnection c=(HttpURLConnection)new URL(SITE+tag).openConnection();
+        c.setConnectTimeout(20000); c.setReadTimeout(30000);
+        c.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 14)");
+        c.setRequestProperty("Accept","text/html");
+        int code=c.getResponseCode();
+        InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();
+        String body="";
+        if(in!=null){
+            ByteArrayOutputStream bos=new ByteArrayOutputStream();
+            byte[] buf=new byte[16384]; int n;
+            while((n=in.read(buf))>0)bos.write(buf,0,n);
+            body=new String(bos.toByteArray(),StandardCharsets.UTF_8);
+        }
+        if(code==404)throw new Exception("Tag not found on Brawl Time Ninja (404). Check the tag.");
+        if(code!=200)throw new Exception("Brawl Time Ninja unreachable ("+code+"), try again later.");
+        Result r=parseSite(body);
+        if(r.found.isEmpty())throw new Exception(
+            "No brawler data found on your Brawl Time Ninja page. "
+            +"Open brawltime.ninja once with your tag, then retry.");
+        r.tag="#"+tag;
+        return r;
+    }
+
     /** Récupère le profil via le proxy RoyaleAPI avec la clé de
      *  Tristan. Lève une exception avec un message clair en français. */
     public static Result fetch(String tag,String token)throws Exception{
