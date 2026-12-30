@@ -1,3 +1,38 @@
+V68 : entrainement maximal 29 dec. 2026 avant reset tokens
+(demande Tristan). Contient la v67 anti-fermeture non publiee.
+Picks : poids saison par siege exact (0,0 a 2,3) + flex + scorer
+MLP H384, gain juge MLP +0,31 a +0,61 pt selon le siege sur
+positions inedites 24-25 dec., confirme en simulation dynamique
+(train-29dec-picks/REPORT.md). Bans : table reentrainee en
+simulation realiste, ennemi qui vise les menaces, gain prudent
++0,1 a +0,3 pt (train-29dec-bans/REPORT.md). Counters, combos et
+tops : 46 changements deepdraft valides contre la saison, +0,009
+pt, 21 rejets motives (train-29dec-validate/REPORT.md). Saison :
+aucune donnee fraiche apres le 25 dec., recette actuelle deja a
+l'optimum (61,52 % -> 61,54 % en variante, non integree).
+deepdraft Eclipse ferme aux agents (robots.txt ai-train=no) :
+aucun contournement. Tests V68, V67, V66, V65 verts ; V64 a un
+echec preexistant (chaine de garde changee en v65, test perime).
+Non teste sur son Redmi.
+
+V66 : Tristan signale « L'appli se ferme toute seule » apres la
+v65, puis « Trouve toutes les autres erreurs et corrigé les a
+chaque fois que tu fais une update vérifie tout ». Causes :
+exceptions non rattrapees dans les threads de lecture (OCR natif,
+portraits), Error natifs non absorbes (catch Exception seulement),
+donnees distantes qui ecrasaient Data.ALL par clear()+addAll()
+pendant que d'autres threads le lisaient
+(ConcurrentModification), vues fenetre et onDestroy sans garde,
+decode saison sans controle de longueur, installeur explicite
+perdu en v65. Correctifs : CrashLog (toute erreur absorbee et
+journalisee, derniere erreur visible dans l'appli, fatale
+journalisee avant fermeture), echange atomique des donnees,
+dimensions distantes validees, index bornes, bitmaps recycles.
+Audit complet avant publication : build, signature meme
+certificat, chunks reassembles SHA OK, tests V66 et V65 verts,
+manifeste racine verifie en version 66 apres envoi unique.
+Non teste sur son Redmi.
+
 V64 : video reelle Tristan 29 dec. 2026, Bounty Shooting Star,
 alternance pick/ban et SEAT 1/2/4, portrait pack missing or
 outdated, picks lockes sans nom, ban Chester pour mauvaise
