@@ -1,3 +1,20 @@
+V70 : Tristan 30 dec. 2026, « Fais moi une interface aussi
+propre soignee et fonctionnelle que Maxime, ne sois pas econome
+en tokens ». Refonte interface appli + overlay sans copier code
+ni assets de Bulle Draft : palette neutre sombre, cartes plates
+a lisere fin, une action principale par carte, etats reels
+visibles, titres Lilita One (police libre OFL recuperee chez
+Google Fonts, licence embarquee), portraits des templates deja
+embarques dans les tuiles du pool et les cartes de reco, textes
+raccourcis, import sans cle en action principale, icone
+bleu/rouge/jaune. Geometrie overlay inchangee : reduit cadres
+rouges presque invisible, lecture continue, bans ordonnes,
+top 3, build chiffres et conseils en preparation, tout en
+anglais, press et non tap. Audit complet : build signe meme
+certificat que v69, tests V70, V69, V68, V66, V65, V61 verts,
+apercus appli-v70-apercu.jpg et overlay-v70-apercu.jpg.
+Non teste sur son Redmi.
+
 V69 : Tristan 30 dec. 2026, capture reelle v66 : « Update
 failed: downloaded file unreadable », Retry update v68,
 Accessibility off. « L'accessibilite se desactive encore, je ne
