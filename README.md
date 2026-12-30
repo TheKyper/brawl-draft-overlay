@@ -1,3 +1,14 @@
+V71 : audit UI complet apres refonte v70, derniers details :
+import sans cle en premier, Clear all en rouge, glyphes check/
+cross sobres, barre de progression teintee, ecran d'erreur de
+demarrage style, bulle bornee a l'ecran, position memorisee,
+annulation de geste geree, alpha bulle mis a jour selon la
+phase, chip du reduit sans fond (plus de pilule dans la pilule),
+descriptions d'accessibilite sur bulle, reduit et fermeture.
+Code mort correction/scan laisse tel quel : le rebrancher est un
+changement fonctionnel separe, a valider en vraie draft.
+Tests V71, V70, V69, V68, V66, V65, V61 verts.
+
 V70 : Tristan 30 dec. 2026, « Fais moi une interface aussi
 propre soignee et fonctionnelle que Maxime, ne sois pas econome
 en tokens ». Refonte interface appli + overlay sans copier code
