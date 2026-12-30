@@ -1,3 +1,20 @@
+V72 : Tristan 30 dec. 2026, « Aussi dans mon pool il faut que
+tu ajoute les 6 brawlers maxés de la saison », « Et il faudra
+les changer dès qu'ils changent ». Les 6 pretes maxes de la
+saison 52 ranked (depuis le 17 dec. 2026 : Edgar, Janet, Sandy,
+Pam, Clancy, Draco, sources concordantes verifiees le 30 dec.)
+font partie du pool effectif des recommandations, badge
+« Season maxed » dans la grille du pool, non retirables tant
+que la saison dure, sans penalite de collection personnelle.
+Ils ne sont jamais ecrits dans le pool personnel sauvegarde :
+a la rotation, data.json distant (champ seasonFreeMaxed, valide
+6 noms du roster) remplace la liste sans reinstaller, relu a
+l'ouverture de l'appli, au demarrage de l'overlay et au plus
+toutes les 30 min pendant que l'overlay vit. Les anciens
+disparaissent du pool s'ils ne sont pas maxes en propre.
+Tests V72, V71, V69, V68, V66, V65, V61 verts. Non teste sur
+son Redmi.
+
 V71 : audit UI complet apres refonte v70, derniers details :
 import sans cle en premier, Clear all en rouge, glyphes check/
 cross sobres, barre de progression teintee, ecran d'erreur de

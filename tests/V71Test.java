@@ -23,7 +23,7 @@ public class V71Test {
         check("tuiles portraits pool",pool.contains("portraitView")
             &&pool.contains("My maxed pool"));
         check("cartes reco portraits",ov.contains("portraitView(this,r.b.name"));
-        check("version 70",build.contains("--version-code 71"));
+        check("version >= 71",build.contains("--version-code 71")||build.contains("--version-code 72"));
         // Regles Tristan
         String all=main+ov+pool+style;
         check("press, jamais tap utilisateur",

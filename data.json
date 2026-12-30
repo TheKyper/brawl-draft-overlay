@@ -1,6 +1,15 @@
 {
- "dataVersion": 20270103,
- "label": "deepdraft-calibrated meta, Dec 28 2026, English",
+ "seasonFreeMaxed": [
+  "Edgar",
+  "Janet",
+  "Sandy",
+  "Pam",
+  "Clancy",
+  "Draco"
+ ],
+ "seasonFreeLabel": "Ranked season 52",
+ "dataVersion": 20270104,
+ "label": "deepdraft-calibrated meta, Dec 30 2026, English, season 52 free maxed",
  "modes": [
   "Gem Grab",
   "Brawl Ball",
@@ -801,12 +810,12 @@
    "Amber",
    "Melodie",
    "Chester",
+   "Chuck",
    "Lou",
    "Stu",
    "Vince",
    "Spike",
    "Emz",
-   "Chuck",
    "Gale",
    "Rico"
   ],
@@ -937,8 +946,7 @@
    "Rico",
    "Surge",
    "Nori",
-   "Amber",
-   "Lou"
+   "Amber"
   ],
   "Heist|Kaboom Canyon": [
    "Colt",
@@ -964,11 +972,11 @@
    "Surge",
    "Amber",
    "Chester",
+   "Chuck",
    "Melodie",
    "Lou",
    "Stu",
-   "Emz",
-   "Spike"
+   "Emz"
   ],
   "Hot Zone|Open Business": [
    "Surge",
@@ -976,29 +984,28 @@
    "Chester",
    "Stu",
    "Melodie",
+   "Chuck",
    "Lou",
-   "Emz",
-   "Spike"
+   "Emz"
   ],
   "Hot Zone|Parallel Plays": [
    "Surge",
    "Melodie",
    "Lou",
+   "Chuck",
    "Chester",
    "Amber",
    "Stu",
-   "Juju",
-   "Nori"
+   "Juju"
   ],
   "Hot Zone|Ring of Fire": [
    "Surge",
    "Amber",
    "Chester",
    "Melodie",
+   "Chuck",
    "Lou",
-   "Rico",
-   "Colette",
-   "Vince"
+   "Colette"
   ],
   "Bounty|Dry Season": [
    "Brock",
@@ -1008,7 +1015,7 @@
    "Piper",
    "Mina",
    "Lou",
-   "Najia"
+   "Gus"
   ],
   "Bounty|Hideout": [
    "Brock",
@@ -1018,7 +1025,7 @@
    "Mortis",
    "Mina",
    "Max",
-   "Najia"
+   "Gus"
   ],
   "Bounty|Layer Cake": [
    "Brock",
@@ -1027,8 +1034,8 @@
    "Melodie",
    "Rico",
    "Mortis",
-   "Lou",
-   "Amber"
+   "Vince",
+   "Lou"
   ],
   "Bounty|Shooting Star": [
    "Piper",
@@ -1038,7 +1045,7 @@
    "Angelo",
    "Gray",
    "Mina",
-   "Najia"
+   "Gus"
   ],
   "Knockout|Belle's Rock": [
    "Brock",
@@ -1116,20 +1123,20 @@
    "Edgar",
    "Mortis",
    "El Primo",
-   "Hank"
+   "Hank",
+   "Squeak",
+   "Brock"
   ],
   "Colette": [
    "El Primo",
    "Hank",
    "Frank",
    "Ash",
-   "Bibi",
-   "Chuck"
+   "Bibi"
   ],
   "Chester": [
    "Edgar",
-   "Mortis",
-   "El Primo"
+   "Mortis"
   ],
   "Gale": [
    "Edgar",
@@ -1140,7 +1147,6 @@
   "Emz": [
    "Edgar",
    "Mortis",
-   "El Primo",
    "Hank"
   ],
   "Shelly": [
@@ -1169,7 +1175,9 @@
    "Piper",
    "Mandy",
    "Sprout",
-   "Byron"
+   "Byron",
+   "Squeak",
+   "Najia"
   ],
   "Mortis": [
    "Tick",
@@ -1183,8 +1191,7 @@
   "Alli": [
    "Tick",
    "Piper",
-   "Mandy",
-   "Mr. P"
+   "Mandy"
   ],
   "Belle": [
    "Frank",
@@ -1220,20 +1227,12 @@
    "Hank",
    "Ash"
   ],
-  "Amber": [
-   "El Primo",
-   "Hank",
-   "Bibi"
-  ],
   "Rico": [
-   "El Primo",
-   "Hank",
-   "Frank"
+   "Hank"
   ],
   "Spike": [
-   "El Primo",
-   "Hank",
-   "Frank"
+   "Frank",
+   "Gale"
   ],
   "Bull": [
    "Edgar",
@@ -1249,7 +1248,8 @@
   "Stu": [
    "Edgar",
    "Mortis",
-   "El Primo"
+   "El Primo",
+   "Squeak"
   ],
   "Max": [
    "Edgar",
@@ -1328,6 +1328,21 @@
    "Piper",
    "Mandy",
    "Belle"
+  ],
+  "Nori": [
+   "Squeak"
+  ],
+  "Mandy": [
+   "Nori"
+  ],
+  "Moe": [
+   "Gale"
+  ],
+  "8-Bit": [
+   "Vince"
+  ],
+  "Chuck": [
+   "Vince"
   ]
  },
  "loadouts": {
