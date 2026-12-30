@@ -1,3 +1,34 @@
+V69 : Tristan 30 dec. 2026, capture reelle v66 : « Update
+failed: downloaded file unreadable », Retry update v68,
+Accessibility off. « L'accessibilite se desactive encore, je ne
+veux plus jamais ce probleme, de meme pour l'update in app qui
+marche pas ». Causes : (1) morceaux v68 encodes chacun
+separement (padding au milieu), decodeur v66 strict en echec en
+boucle alors que chaque morceau etait valide ; (2) accessibilite
+d'une appli sideloadee reinitialisee par HyperOS a chaque update,
+aucun code ne peut la reactiver ; (3) confirmation d'installation
+lancee depuis un BroadcastReceiver en arriere-plan, bloquee en
+silence (BAL/HyperOS) ; maj en attente d'autorisation perdue si
+le processus mourait pendant le reglage ; appui Update pendant la
+verification de demarrage rendu perime ; 90 morceaux en serie sur
+connexion faible. Correctifs : service d'accessibilite supprime,
+capture MediaProjection seule comme Bulle Draft de Maxime, un
+accord systeme par session demande au demarrage de l'overlay,
+lecture continue sur le meme VirtualDisplay, plus rien a
+reactiver apres une update ; decodeur de morceaux tolerant aux
+deux formats, release v69 au format global lisible par la v66
+(verifie : reassemblage ancien algorithme = SHA conforme) ;
+confirmation d'installation via InstallActivity au premier plan,
+ecran de reessai clair, APK verifie garde ; maj en attente
+persistee et relancee au retour ; callbacks de verification en
+file ; telechargement parallele 6 flux avec reprise ; APK reduit
+par zipalign -z (zopfli) 4,03 -> 3,88 Mo pour un seul envoi
+GitHub. Audit complet : aucun service d'accessibilite dans le
+manifeste de l'APK, meme certificat que v66/v68, alignement OK,
+tests V69, V68, V66, V65, V61 verts. Non teste sur son Redmi :
+sa v66 doit recevoir la v69 par Update dans l'appli, ensuite
+plus d'accessibilite a reactiver, jamais.
+
 V68 : entrainement maximal 29 dec. 2026 avant reset tokens
 (demande Tristan). Contient la v67 anti-fermeture non publiee.
 Picks : poids saison par siege exact (0,0 a 2,3) + flex + scorer

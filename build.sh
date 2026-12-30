@@ -12,7 +12,7 @@ cd build/aar && unzip -q ../../libs/tesseract4android.aar && cd ../..
 $BT/aapt2 compile --dir app/src/main/res -o build/res.zip
 $BT/aapt2 link -o build/base.apk -I $AJ --manifest app/src/main/AndroidManifest.xml \
   -A app/src/main/assets \
-  --min-sdk-version 26 --target-sdk-version 34 --version-code 68 --version-name 68.0 \
+  --min-sdk-version 26 --target-sdk-version 34 --version-code 69 --version-name 69.0 \
   build/res.zip
 $JAVA_HOME/bin/javac -g:none -encoding UTF-8 -source 8 -target 8 -cp $AJ:build/aar/classes.jar \
   -d build/classes app/src/main/java/fr/tristan/brawldraft/*.java
@@ -23,12 +23,12 @@ cd build/dex && zip -9 -q ../unsigned.apk classes.dex && cd ../..
 mkdir -p build/lib/arm64-v8a
 cp build/aar/jni/arm64-v8a/*.so build/lib/arm64-v8a/
 cd build && zip -9 -q unsigned.apk lib/arm64-v8a/*.so && cd ..
-$BT/zipalign -f 4 build/unsigned.apk build/aligned.apk
+$BT/zipalign -z -f 4 build/unsigned.apk build/aligned.apk
 if [ ! -f debug.keystore ]; then
   $JAVA_HOME/bin/keytool -genkeypair -keystore debug.keystore -storepass android -keypass android \
     -alias debug -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=BrawlDraft Debug" >/dev/null 2>&1
 fi
 $BT/apksigner sign --v1-signing-enabled false --ks debug.keystore --ks-pass pass:android --key-pass pass:android \
-  --out BrawlDraftOverlay-v68.apk build/aligned.apk
-$BT/apksigner verify BrawlDraftOverlay-v68.apk && echo SIGN_OK
-ls -la BrawlDraftOverlay-v68.apk
+  --out BrawlDraftOverlay-v69.apk build/aligned.apk
+$BT/apksigner verify BrawlDraftOverlay-v69.apk && echo SIGN_OK
+ls -la BrawlDraftOverlay-v69.apk
