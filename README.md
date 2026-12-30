@@ -1,3 +1,34 @@
+V73 : Tristan 30 dec. 2026, capture reelle Knockout Belle's
+Rock, « Nothing detected, Text read 0 words », « Ça ne marche
+toujours pas, prends tout le temps que tu veux, autant de
+tokens que tu veux mais réglé le problème une fois pour toute,
+la prochaine fois que je teste je ne veux aucun message
+d'erreurs, aucun problème ». Cause racine trouvee et prouvee
+par simulation : depuis la v69 l'accord de capture est demande
+au demarrage depuis l'appli, en portrait, et le VirtualDisplay
+prenait les dimensions portrait du moment. Le jeu paysage etait
+reduit entre deux enormes bandes noires, tous les crops en
+fractions paysage tombaient dans le noir (crop bandeau 100 %
+noir en simulation), OCR a 0 mot a chaque partie. Correctifs,
+a la maniere de Bulle Draft de Maxime sans copier son code :
+surface de capture toujours paysage aux dimensions natives,
+ecran entier impose (createConfigForDefaultDisplay, Android
+14+), resize si le contenu capture change, frame portrait ou
+noire rejetee et recalee ; mode lu par la couleur du bandeau
+(mesuree sur ses captures : Gem Grab violet, Hot Zone rouge,
+Bounty cyan, Knockout orange, distance <= 8 sur 6 captures
+reelles), proposition de bans immediate sans attendre l'OCR ;
+OCR seulement sur petits crops (bandeau, haut-gauche, badges),
+plus jamais d'OCR plein ecran en draft ; bans et picks par
+templates embarques, matching saute si aucun pin. Aucun
+message d'erreur en draft : statut toujours vide, dernieres
+recommandations gardees, reessais silencieux sans plafond
+d'echecs, frame absente = reessai puis nouvel accord systeme,
+preparation jamais quittee sur lectures vides, bulle qui
+demarre la lecture continue a l'ouverture. Tests V73, V72,
+V71, V69, V68, V66, V65, V61 verts. Non teste sur son Redmi :
+son test en vraie draft dira.
+
 V72 : Tristan 30 dec. 2026, « Aussi dans mon pool il faut que
 tu ajoute les 6 brawlers maxés de la saison », « Et il faudra
 les changer dès qu'ils changent ». Les 6 pretes maxes de la

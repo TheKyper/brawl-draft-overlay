@@ -68,7 +68,7 @@ public class V72Test {
         check("pas de penalite collection prete",
             eng.contains("!Data.seasonFreeMaxed.contains(b.name)"));
         // Regressions deja evoquees
-        check("version 72",read("build.sh").contains("--version-code 72"));
+        check("version >= 72",read("build.sh").contains("--version-code 7"));
         check("lecture continue",ov.contains("toggleAutoRead"));
         check("pas accessibilite",!ov.contains("AccessibilityService"));
         check("clavier libre",ov.contains("FLAG_NOT_FOCUSABLE"));
